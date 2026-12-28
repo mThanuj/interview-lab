@@ -2,8 +2,8 @@
 
 ## Current state (2026-12-28)
 
-- **Phase 0:** approved and committed locally (`64b2132`, `198d585`). Not pushed.
-- **Phase 1:** verified on the owner's terminal (`./mvnw verify`, JDK 25). Approved by the owner. Committed locally as `a0c9d0d`. Not pushed.
+- **Phase 0:** approved and committed locally (`64b2132`, `198d585`).
+- **Phase 1:** verified on the owner's terminal (`./mvnw verify`, JDK 25). Approved by the owner. Committed locally as `a0c9d0d`.
 - **Phase 2:** verified on the owner's terminal: `./mvnw verify` BUILD SUCCESS, 33 `lab-curriculum` tests, 0 failures, 0 errors. Approved by the owner. Committed locally as `e8ed051` (approval recorded in `5e04f2e`).
 - **Phase 3:** verified under Maven (all profiles and the negative controls). Approved by the owner. Committed locally as `06b62b1`. Pushed to `origin` from 2026-12-28 (D-031).
 - **Phase 4:** plan being drafted; no code until the owner approves it.
