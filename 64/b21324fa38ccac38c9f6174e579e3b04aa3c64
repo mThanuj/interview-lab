@@ -1,0 +1,40 @@
+docs/architecture/README.md
+  h_2d5efb96d9194b 1-55
+docs/architecture/adr/0001-java-25-and-maven-wrapper.md
+  h_2d5efb96d9194b 1-18
+docs/architecture/adr/0002-reference-overlays-and-exercise-tags.md
+  h_2d5efb96d9194b 1-25
+docs/architecture/adr/0003-unit-metadata-yaml-jackson.md
+  h_2d5efb96d9194b 1-24
+docs/architecture/adr/0004-progress-store-versioned-json.md
+  h_2d5efb96d9194b 1-20
+docs/architecture/adr/0005-cli-picocli.md
+  h_2d5efb96d9194b 1-23
+docs/architecture/adr/0006-public-dependencies-and-git-identity.md
+  h_2d5efb96d9194b 1-27
+docs/curriculum/COVERAGE_MATRIX.md
+  h_2d5efb96d9194b 1-30
+docs/curriculum/ROADMAP.md
+  h_2d5efb96d9194b 1-35
+docs/planning/DECISION_LOG.md
+  h_2d5efb96d9194b 1-30
+docs/planning/IMPLEMENTATION_PLAN.md
+  h_2d5efb96d9194b 1-51
+docs/planning/KNOWN_LIMITATIONS.md
+  h_2d5efb96d9194b 1-26
+docs/planning/PROGRESS.md
+  h_2d5efb96d9194b 1-34
+docs/planning/PROJECT_SPEC.md
+  h_2d5efb96d9194b 1-91
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "64b21324fa38ccac38c9f6174e579e3b04aa3c64",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
