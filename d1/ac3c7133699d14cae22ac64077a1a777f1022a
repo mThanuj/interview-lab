@@ -1,0 +1,55 @@
+docs/architecture/adr/0004-progress-store-versioned-json.md
+  s_a938fd3595b8fe::t_fb12232bf2ab79 13-17
+docs/curriculum/MASTERY_RULES.md
+  s_a938fd3595b8fe::t_a59796db1f1653 1-42
+docs/planning/PROGRESS.md
+  s_a938fd3595b8fe::t_49842c8282e725 9-10
+tooling/lab-progress/pom.xml
+  s_a938fd3595b8fe::t_157a58ef34fac0 19-22
+tooling/lab-progress/src/main/java/com/interviewlab/lab/progress/Attempt.java
+  s_a938fd3595b8fe::t_01779a51f506bb 1-42
+tooling/lab-progress/src/main/java/com/interviewlab/lab/progress/MasteryRules.java
+  s_a938fd3595b8fe::t_d94d6ccf88a76a 1-87
+tooling/lab-progress/src/main/java/com/interviewlab/lab/progress/Migrations.java
+  s_a938fd3595b8fe::t_e51b03b8dacbf6 1-45
+tooling/lab-progress/src/main/java/com/interviewlab/lab/progress/Outcome.java
+  s_a938fd3595b8fe::t_23ff999e06c33f 1-11
+tooling/lab-progress/src/main/java/com/interviewlab/lab/progress/Profile.java
+  s_a938fd3595b8fe::t_ba5bf8c48cdb7c 1-8
+tooling/lab-progress/src/main/java/com/interviewlab/lab/progress/ProgressFile.java
+  s_a938fd3595b8fe::t_a3816f90b4b823 1-54
+tooling/lab-progress/src/main/java/com/interviewlab/lab/progress/ProgressStore.java
+  s_a938fd3595b8fe::t_7254f958618047 1-239
+tooling/lab-progress/src/main/java/com/interviewlab/lab/progress/ProgressStoreException.java
+  s_a938fd3595b8fe::t_93fb0a8cd05059 1-30
+tooling/lab-progress/src/main/java/com/interviewlab/lab/progress/UnitProgress.java
+  s_a938fd3595b8fe::t_034b439b177617 1-57
+tooling/lab-progress/src/main/java/com/interviewlab/lab/progress/UnitStatus.java
+  s_a938fd3595b8fe::t_7f65b7e1c45791 1-8
+tooling/lab-progress/src/main/java/com/interviewlab/lab/progress/package-info.java
+  s_a938fd3595b8fe::t_bb88dfb8a47b06 4-5
+tooling/lab-progress/src/test/java/com/interviewlab/lab/progress/MasteryRulesTest.java
+  s_a938fd3595b8fe::t_5dd77888fdf983 1-330
+tooling/lab-progress/src/test/java/com/interviewlab/lab/progress/ProgressModelTest.java
+  s_a938fd3595b8fe::t_693bde3702b208 1-112
+tooling/lab-progress/src/test/java/com/interviewlab/lab/progress/ProgressStoreTest.java
+  s_a938fd3595b8fe::t_6b19fd45b4911b 1-397
+tooling/lab-progress/src/test/resources/golden/progress-v1.json
+  s_a938fd3595b8fe::t_79996ec5a82f61 1-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "d1ac3c7133699d14cae22ac64077a1a777f1022a",
+  "prompts": {},
+  "sessions": {
+    "s_a938fd3595b8fe": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7ff195d7-74cb-4f25-9c6a-704e1ba4dd98",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
