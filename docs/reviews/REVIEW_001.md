@@ -78,6 +78,6 @@ Two defects were found only because the strict tooling refused to count a result
 
 ## Not verified
 
-- GitHub Actions: `verification.yml` has not run yet, so its jobs are unverified until the first push runs it. The three scripts it calls were run locally, offline.
+- GitHub Actions: `verification.yml` was not run when this report was written. After the push (`6407695`) its first run (id 52336762494) passed all three jobs. The three scripts it calls were also run locally, offline.
 - Windows: the scripts are bash. `lab.cmd` and a Windows run of any script are unverified.
 - Online Maven: runs here used `-o`. The online `learner-verify` run from the owner's terminal (earlier in Phase 3) predates these changes.

@@ -3,10 +3,10 @@
 ## Current state (2026-12-28)
 
 - **Phases 0 to 3:** approved by the owner and pushed to `origin`.
-- **Independent Review 001:** all six findings addressed in the working tree (see `docs/reviews/REVIEW_001.md`). Status is "committed and pushed" only once the commit hash is recorded below.
+- **Independent Review 001:** all six findings addressed, committed and pushed as `6407695`. Report: `docs/reviews/REVIEW_001.md`. Awaiting the owner's review.
 - **Phase 4:** plan approved. Tasks 1 (progress store) and 2 (mastery rules) are committed and pushed (`d1ac3c7`). Tasks 3 to 6 (CLI skeleton, read-only commands, action commands, docs and gates) are **paused** until the Review 001 push is done; they must use the new run-identity verdict API (ADR-0008).
 - **Phase 5:** not started. It needs the owner's approval.
-- **CI:** the first run (`./mvnw -B verify`) on `3408b9d` passed. The new `verification.yml` workflow has **not run on GitHub yet**; treat its jobs as unverified until a run is recorded here.
+- **CI:** `ci.yml` (`./mvnw -B verify`) passed on `3408b9d`, `d1ac3c7`, and `6407695`. The new `verification.yml` run on `6407695` (GitHub Actions run 52336762494) passed all three jobs: reference overlay verification, learner-authored tests executed, and negative controls killed.
 
 ### Outstanding commitments (not built)
 
@@ -16,7 +16,7 @@
 | PIT mutation testing, and a CI job that enforces a score | OD-005 |
 | `assessment` Maven profile and assessment execution | OD-005 |
 | `UNCOVERED_FAILURE` validator check | OD-005 |
-| Windows verification; a run of `verification.yml` on GitHub | `KNOWN_LIMITATIONS.md` |
+| Windows verification | `KNOWN_LIMITATIONS.md` |
 | Licence (OD-001); docs portal tool (OD-002) | `DECISION_LOG.md` |
 
 ### Current evidence (Review 001 working tree, JDK 25 Temurin, Maven wrapper 3.9.16, offline `-o`)
@@ -33,7 +33,7 @@ All rows are **verified here** unless marked otherwise.
 | `tooling/scripts/learner-tests-check.sh` | 4 stages pass. With the old `groups=exercise` filter restored it fails at stage 1, which reproduces F-003 |
 | Fault injection | verdict classifier 8 of 8 mutants killed; verification checker 12 of 12 |
 
-**Not verified:** the `verification.yml` workflow on GitHub, Windows, an online Maven run after these changes, and everything under "Outstanding commitments".
+**Not verified:** Windows, an online Maven run after these changes, and everything under "Outstanding commitments".
 
 **Known test-tier limit:** `NC-DS-ARRAY-002-09` is killed only by the quick tier, so it is not a completion-check kill. See `KNOWN_LIMITATIONS.md`.
 

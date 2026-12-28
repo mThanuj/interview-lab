@@ -16,7 +16,7 @@
 
 ## Verification limits (Independent Review 001)
 
-- **The `verification.yml` workflow has not run on GitHub.** The jobs `reference`, `learner`, and `controls` are unverified until a run is recorded in `PROGRESS.md`.
+- **`verification.yml` has run once on GitHub** (commit `6407695`, all three jobs passed). One run is not a track record; it has not been seen failing on a real defect in CI.
 - **No mutation testing.** PIT is not integrated, so the claim that tests are strong rests on 31 hand-written negative controls and on fault injection of the tooling. Hand-written controls cannot prove the absence of other surviving defects (OD-005).
 - **No property-based library.** Randomised tests use seeded `java.util.Random`, with no shrinking (OD-005).
 - **Assessment execution and `UNCOVERED_FAILURE` are not built** (OD-005).
