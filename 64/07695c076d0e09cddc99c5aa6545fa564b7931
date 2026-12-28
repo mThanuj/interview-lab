@@ -1,0 +1,105 @@
+.github/workflows/verification.yml
+  s_a938fd3595b8fe::t_72cf4835ee8210 1-82
+AGENTS.md
+  s_a938fd3595b8fe::t_a5603d9cbc4c6f 43,45-47
+README.md
+  s_a938fd3595b8fe::t_c8c8d5970065f4 5,28-36,41-46,49
+curriculum/020-data-structures/010-foundation/010-arrays/010-fundamentals/010-array-basics/verification.yaml
+  s_a938fd3595b8fe::t_9c15b200bc986f 76,78-86,107-108,143-146
+curriculum/020-data-structures/010-foundation/010-arrays/020-traversal/010-array-traversal/verification.yaml
+  s_a938fd3595b8fe::t_d5e8cf5d04a305 67-68,71,73-79,91-99,101-104,135-140
+docs/architecture/README.md
+  s_a938fd3595b8fe::t_cba384f8f1f998 40-45
+docs/architecture/adr/0002-reference-overlays-and-exercise-tags.md
+  s_a938fd3595b8fe::t_63761e700e6acd 17
+docs/architecture/adr/0008-verification-run-identity-and-verdict-trust.md
+  s_a938fd3595b8fe::t_22a669499af0e1 1-23
+docs/curriculum/EXERCISE_AUTHORING_STANDARD.md
+  s_a938fd3595b8fe::t_854d3427cbddb3 34-36,41-42
+docs/planning/DECISION_LOG.md
+  s_a938fd3595b8fe::t_abb015904cf49d 37-41,49
+docs/planning/IMPLEMENTATION_PLAN.md
+  s_a938fd3595b8fe::t_b81eb22253d079 13-17,27-30
+docs/planning/KNOWN_LIMITATIONS.md
+  s_a938fd3595b8fe::t_db8c311a01c679 15-26,37
+docs/planning/PROGRESS.md
+  s_a938fd3595b8fe::t_5876fd4c6e2149 5-40,82,96,152
+docs/reviews/REVIEW_001.md
+  s_a938fd3595b8fe::t_ba5cfc63b61fe0 1-83
+modules/020-data-structures/pom.xml
+  s_a938fd3595b8fe::t_4d5f93c9df0a3c 41-49,53,55-67,79-80,104-111,143-144,169-170
+modules/020-data-structures/src/test/java/com/interviewlab/datastructures/l010_foundation/t010_arrays/s010_fundamentals/ArrayBasicsFullTest.java
+  s_a938fd3595b8fe::t_b6224594261fa1 93-94,104,119-144,163-165,167-169,176,185,187,231-238
+modules/020-data-structures/src/test/java/com/interviewlab/datastructures/l010_foundation/t010_arrays/s020_traversal/ArrayTraversalFullTest.java
+  s_a938fd3595b8fe::t_30205566c39c5f 61-91,153,155,173-174,185,187,189-190,217,219,230,266-269,271,273-276,292
+modules/020-data-structures/src/test/java/com/interviewlab/datastructures/l010_foundation/t010_arrays/s020_traversal/ArrayTraversalTest.java
+  s_a938fd3595b8fe::t_e259cd91fcc5ea 136-156
+reference-solutions/020-data-structures/negative-controls/NC-DS-ARRAY-001-13/com/interviewlab/datastructures/l010_foundation/t010_arrays/s010_fundamentals/ArrayBasics.java
+  s_a938fd3595b8fe::t_09b35a0e83c3a7 1-54
+reference-solutions/020-data-structures/negative-controls/NC-DS-ARRAY-001-14/com/interviewlab/datastructures/l010_foundation/t010_arrays/s010_fundamentals/ArrayBasics.java
+  s_a938fd3595b8fe::t_d6f8d5a1068146 1-54
+reference-solutions/020-data-structures/negative-controls/NC-DS-ARRAY-001-15/com/interviewlab/datastructures/l010_foundation/t010_arrays/s010_fundamentals/ArrayBasics.java
+  s_a938fd3595b8fe::t_460aa5efd51e44 1-57
+reference-solutions/020-data-structures/negative-controls/NC-DS-ARRAY-001-16/com/interviewlab/datastructures/l010_foundation/t010_arrays/s010_fundamentals/ArrayBasics.java
+  s_a938fd3595b8fe::t_864619087dc7b3 1-56
+reference-solutions/020-data-structures/negative-controls/NC-DS-ARRAY-002-10/com/interviewlab/datastructures/l010_foundation/t010_arrays/s020_traversal/ArrayTraversal.java
+  s_a938fd3595b8fe::t_336c643d269fb2 1-59
+reference-solutions/020-data-structures/negative-controls/NC-DS-ARRAY-002-11/com/interviewlab/datastructures/l010_foundation/t010_arrays/s020_traversal/ArrayTraversal.java
+  s_a938fd3595b8fe::t_2e2951045da49a 1-63
+reference-solutions/020-data-structures/negative-controls/NC-DS-ARRAY-002-12/com/interviewlab/datastructures/l010_foundation/t010_arrays/s020_traversal/ArrayTraversal.java
+  s_a938fd3595b8fe::t_07ce848ead7b14 1-69
+reference-solutions/020-data-structures/negative-controls/NC-DS-ARRAY-002-13/com/interviewlab/datastructures/l010_foundation/t010_arrays/s020_traversal/ArrayTraversal.java
+  s_a938fd3595b8fe::t_ca2ca6e119d4d8 1-61
+reference-solutions/020-data-structures/negative-controls/NC-DS-ARRAY-002-14/com/interviewlab/datastructures/l010_foundation/t010_arrays/s020_traversal/ArrayTraversal.java
+  s_a938fd3595b8fe::t_cf9fddc1ebd03e 1-61
+reference-solutions/020-data-structures/negative-controls/NC-DS-ARRAY-002-15/com/interviewlab/datastructures/l010_foundation/t010_arrays/s020_traversal/ArrayTraversal.java
+  s_a938fd3595b8fe::t_67f1eaef7dddb6 1-59
+tooling/lab-curriculum/src/main/java/com/interviewlab/lab/curriculum/model/VerificationSpec.java
+  s_a938fd3595b8fe::t_8335e833a91ee5 48-60,69-83
+tooling/lab-curriculum/src/main/java/com/interviewlab/lab/curriculum/validate/TestSourceInspector.java
+  s_a938fd3595b8fe::t_094643dc2ebe59 1-162
+tooling/lab-curriculum/src/main/java/com/interviewlab/lab/curriculum/validate/UnitTestPlan.java
+  s_a938fd3595b8fe::t_330377b1bdd20a 1-65
+tooling/lab-curriculum/src/main/java/com/interviewlab/lab/curriculum/validate/VerificationChecker.java
+  s_a938fd3595b8fe::t_82dee620a87fa2 10,12,15,19-20,32-37,44,48-50,77-82,89-90,98,102-103,105-106,114-136,141-161,164-277,279-281,284-320,329-359,362,366-385,389-391,398-402,410,414-415,417,421-424,426-433,435-459,488-491
+tooling/lab-curriculum/src/test/java/com/interviewlab/lab/curriculum/validate/UnitTestPlanTest.java
+  s_a938fd3595b8fe::t_c1256f890265a5 1-90
+tooling/lab-curriculum/src/test/java/com/interviewlab/lab/curriculum/validate/VerificationCheckTest.java
+  s_a938fd3595b8fe::t_f0df321447a4a4 13-16,23-70,74-90,96-98,102-104,108-120,123-130,141-162,164-168,172-181,184-190,192-194,196-206,211-214,216-221,225-242,244-247,251-254,256-259,263-266,268-271,275-278,280-283,287-290,292-295,299-302,304-307,311-317,319-322,326-423,425-459,465,467-468,470-570
+tooling/lab-verify/src/main/java/com/interviewlab/lab/verify/ReportCheck.java
+  s_a938fd3595b8fe::t_b0ae9c66285b15 1-67
+tooling/lab-verify/src/main/java/com/interviewlab/lab/verify/SurefireVerdicts.java
+  s_a938fd3595b8fe::t_3f00d36cfb478a 6-9,11-12,24-35,39-41,46-52,54-55,59-95,98,107,113-131,133-135,137,142,145-148,150-153,175-178,184-193,205-215,217-220,230-237
+tooling/lab-verify/src/main/java/com/interviewlab/lab/verify/Verdict.java
+  s_a938fd3595b8fe::t_93a8d65c911166 3,5,7,9-16
+tooling/lab-verify/src/main/java/com/interviewlab/lab/verify/VerdictReport.java
+  s_a938fd3595b8fe::t_3d0d03c26a2903 3-21
+tooling/lab-verify/src/main/java/com/interviewlab/lab/verify/VerificationRequest.java
+  s_a938fd3595b8fe::t_706e6e454bcb11 1-35
+tooling/lab-verify/src/test/java/com/interviewlab/lab/verify/ReportCheckTest.java
+  s_a938fd3595b8fe::t_e2b7a32092fac6 1-73
+tooling/lab-verify/src/test/java/com/interviewlab/lab/verify/SurefireVerdictsTest.java
+  s_a938fd3595b8fe::t_24ea9795a9d6e1 9,13-17,20-26,29-78,80-83,86-88,90-98,100,102-120,123-130,132,134-139,143-154,156-163,165-169,173-179,181-188,190-195,199-203,205-213,215-222,226-230,232-239,241-245,249-256,258-261,263-267,271-275,277-281,285-288,290,292-297,301-310,312-318,321-322,324-331,333-339
+tooling/scripts/learner-tests-check.sh
+  s_a938fd3595b8fe::t_3ea5d4eea4f6bf 1-113
+tooling/scripts/negative-controls.sh
+  s_a938fd3595b8fe::t_8798b36dfa6339 2-13,16-17,25,27-29,33-64,68,74,79-98
+tooling/scripts/reference-verify.sh
+  s_a938fd3595b8fe::t_aee66165800315 1-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "6407695c076d0e09cddc99c5aa6545fa564b7931",
+  "prompts": {},
+  "sessions": {
+    "s_a938fd3595b8fe": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7ff195d7-74cb-4f25-9c6a-704e1ba4dd98",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
