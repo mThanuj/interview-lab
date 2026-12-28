@@ -134,6 +134,27 @@ class ArrayTraversalTest {
   }
 
   @Test
+  void transposeNeverReturnsTheInputOrReusesAnInputRowEvenWhenTheShapeAllowsIt() {
+    // A 1x1 matrix and a symmetric square matrix are their own transpose in value, which makes
+    // returning the input (or one of its rows) tempting. The result must still be independent.
+    int[][][] shapes = {{{7}}, {{1, 2}, {2, 1}}, {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}};
+    for (int[][] matrix : shapes) {
+      int[][] snapshot = java.util.Arrays.stream(matrix).map(int[]::clone).toArray(int[][]::new);
+
+      int[][] result = ArrayTraversal.transpose(matrix);
+
+      assertThat(result).isNotSameAs(matrix);
+      for (int[] resultRow : result) {
+        for (int[] inputRow : matrix) {
+          assertThat(resultRow).isNotSameAs(inputRow);
+        }
+      }
+      result[0][0] = 99;
+      assertThat(matrix).isDeepEqualTo(snapshot);
+    }
+  }
+
+  @Test
   void transposeReportsTheFirstRowWhoseLengthDiffersFromRowZero() {
     assertThatThrownBy(() -> ArrayTraversal.transpose(new int[][] {{1, 2}, {3}}))
         .isInstanceOf(IllegalArgumentException.class)

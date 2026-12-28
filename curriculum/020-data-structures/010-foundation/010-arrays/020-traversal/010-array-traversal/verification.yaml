@@ -64,12 +64,19 @@ properties:
     statement: "prefixSums(a ++ b) begins with prefixSums(a) (metamorphic)"
     status: sampled
     bounds: "seed 20261228; 500 trials; lengths 0..29, values in [-1000, 1000)"
+    seed: 20261228
+    trials: 500
     tests: [ArrayTraversalFullTest#prefixOfAConcatenationStartsWithThePrefixesOfTheFirstPart]
   - id: PR-NO-MUTATION
-    statement: "neither method modifies its input, including when it throws; prefixSums returns a different array object than its input"
+    statement: "neither method modifies its input, including when it throws; prefixSums returns a different array object than its input. Each check snapshots the input and computes the expected result from the snapshot before calling the method"
     status: exhaustive
-    bounds: "same inputs as C-PRE-01 and C-TRA-01"
-    tests: [ArrayTraversalFullTest#prefixSumsMatchTheOracleForEveryArray, ArrayTraversalFullTest#transposeMatchesTheOracleForEveryRectangularMatrix]
+    bounds: "same inputs as C-PRE-01, C-TRA-01 and C-TRA-02"
+    tests: [ArrayTraversalFullTest#prefixSumsMatchTheOracleForEveryArray, ArrayTraversalFullTest#transposeMatchesTheOracleForEveryRectangularMatrix, ArrayTraversalFullTest#transposeRejectsEveryJaggedShapeAndNamesTheFirstDeviatingRow]
+  - id: PR-TRA-NO-ALIAS
+    statement: "no row of the transposed result is a row of the input or of another result row, and overwriting every cell of the result leaves the input unchanged. This covers square and symmetric shapes, where returning the input itself would otherwise pass the value checks"
+    status: exhaustive
+    bounds: "same matrices as C-TRA-01 and every rectangular shape in C-TRA-02 (rows and columns 0..3 and the jagged-length vectors that are rectangular)"
+    tests: [ArrayTraversalFullTest#transposeMatchesTheOracleForEveryRectangularMatrix, ArrayTraversalFullTest#transposeRejectsEveryJaggedShapeAndNamesTheFirstDeviatingRow, ArrayTraversalTest#transposeNeverReturnsTheInputOrReusesAnInputRowEvenWhenTheShapeAllowsIt]
 oracles:
   - id: O-PRE-BIGINTEGER
     statement: "prefix sums computed with BigInteger as the oracle for prefixSums"
@@ -81,11 +88,20 @@ oracles:
     status: exhaustive
     bounds: "same as C-TRA-01"
     tests: [ArrayTraversalFullTest#transposeMatchesTheOracleForEveryRectangularMatrix]
-  - id: O-RANDOM
-    statement: "random arrays up to length 200 and random matrices up to 40x40 compared with the oracles; fixed seed 20261228"
+  - id: O-RANDOM-ARRAYS
+    statement: "random arrays up to length 200 compared with the prefix-sum oracle, with the input snapshot and unchanged-input checks"
     status: sampled
-    bounds: "seed 20261228; 2000 array trials, 300 matrix trials"
-    tests: [ArrayTraversalFullTest#sampledArraysAgreeWithThePrefixSumOracle, ArrayTraversalFullTest#sampledMatricesAgreeWithTheTransposeOracle]
+    bounds: "seed 20261228; 2000 trials"
+    seed: 20261228
+    trials: 2000
+    tests: [ArrayTraversalFullTest#sampledArraysAgreeWithThePrefixSumOracle]
+  - id: O-RANDOM-MATRICES
+    statement: "random matrices up to 40x40 compared with the transpose oracle, with the snapshot, unchanged-input and aliasing checks"
+    status: sampled
+    bounds: "seed 20261228; 300 trials"
+    seed: 20261228
+    trials: 300
+    tests: [ArrayTraversalFullTest#sampledMatricesAgreeWithTheTransposeOracle]
 failureScenarios:
   - id: F-PRE-OVERFLOW
     statement: "a prefix outside the int range throws ArithmeticException and leaves the input unchanged"
@@ -116,6 +132,12 @@ negativeControls:
   - { id: NC-DS-ARRAY-002-07, defect: "transpose allocates the result with swapped dimensions" }
   - { id: NC-DS-ARRAY-002-08, defect: "transpose reports the wrong row index in its message" }
   - { id: NC-DS-ARRAY-002-09, defect: "transpose checks shape before nulls" }
+  - { id: NC-DS-ARRAY-002-10, defect: "prefixSums turns its input into the prefix sums in place and returns a copy" }
+  - { id: NC-DS-ARRAY-002-11, defect: "prefixSums mutates its input before throwing ArithmeticException" }
+  - { id: NC-DS-ARRAY-002-12, defect: "transpose returns the input matrix itself when it is square and symmetric" }
+  - { id: NC-DS-ARRAY-002-13, defect: "transpose of a 1x1 matrix reuses the input row" }
+  - { id: NC-DS-ARRAY-002-14, defect: "transpose returns the correct result but zeroes the input rows afterwards" }
+  - { id: NC-DS-ARRAY-002-15, defect: "transpose mutates the input before rejecting a jagged matrix" }
 mutation:
   tool: pit
   status: not-run

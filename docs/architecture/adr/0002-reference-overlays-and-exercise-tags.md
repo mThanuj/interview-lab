@@ -14,7 +14,7 @@ Learners need compilable starters, provided tests that detect incomplete work, a
 
 ## Decision
 
-Option 1. Exercise verification tests carry the JUnit tag `exercise` and run only in `learner-verify` and `reference-verify`. Starters throw `NotImplementedYet`, so a failure with that exception is reported as incomplete, and any other failure is reported as incorrect.
+Option 1. Exercise verification tests carry the JUnit tag `exercise` and run only in the verification profiles (`learner-quick`, `learner-verify`, `learner-stress`, `reference-verify`), never in the default build. Each profile builds in its own `target/<profile>` directory (amended by Review 001, ADR-0008). Starters throw `NotImplementedYet`, so a failure with that exception is reported as incomplete, and any other failure is reported as incorrect.
 
 A validator checks that every starter class has a reference class with the same fully qualified name.
 

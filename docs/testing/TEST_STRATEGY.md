@@ -11,7 +11,7 @@ How the [verification policy](VERIFICATION_POLICY.md) is carried out in this rep
 | Exercise tests, full (exhaustive, sampled, metamorphic) | same (`*FullTest`) | `exercise`, `full` | `learner-verify`, `reference-verify` |
 | Exercise tests, stress | same (`*StressTest`) | `exercise`, `stress` | `learner-stress`, `reference-verify` |
 | Learner-authored tests | `modules/<domain>/src/test/learner/java` | none | `learner-verify` |
-| Negative controls | `reference-solutions/<domain>/negative-controls/<NC-ID>/` | n/a | `tooling/scripts/negative-controls.sh` |
+| Negative controls | `reference-solutions/<domain>/negative-controls/<NC-ID>/` | n/a | `tooling/scripts/negative-controls.sh`, and the `controls` CI job |
 | Assessment tests | `modules/<domain>/src/test/java` | `assessment` | `assessment` profile **(proposed)** |
 | Mutation testing | PIT over the reference overlay | n/a | `mutation` profile **(proposed)** |
 
@@ -21,14 +21,16 @@ The default build (`./mvnw verify`) excludes the `exercise` tag, so unfinished l
 
 Use `-pl modules/<domain> -am` so the `lab-support` dependency is built from the reactor.
 
+Each verification profile builds in its own directory, `target/<profile>` (property `lab.build.directory`), so reports from one mode can never be mistaken for another's. Surefire stamps every report with `lab.run.id`, `lab.verification.mode`, and `lab.main.source.directory`.
+
 | Profile | Code under test | Tests | Status |
 |---|---|---|---|
 | default | starters (compile only) | tooling | built |
 | `learner-quick` | starters | `exercise` minus `full` and `stress`. Fast feedback; **not** the completion check | built |
-| `learner-verify` | starters | `exercise` minus `stress`, plus learner tests. **The completion check** | built |
+| `learner-verify` | starters | every `exercise` test except `stress`, with **no include filter**, plus learner-authored tests (which carry no tag). **The completion check** | built |
 | `learner-stress` | starters | `exercise` and `stress` | built |
 | `reference-verify` | reference overlay, or `-Dreference.sourceDirectory=<dir>` | every `exercise` test | built |
-| negative controls | each control over the reference, via `-Dreference.sourceDirectory` | every `exercise` test; each control must fail | built as `tooling/scripts/negative-controls.sh` |
+| negative controls | each control over the reference, via `-Dreference.sourceDirectory`, each run in an isolated build directory with a unique run id | every `exercise` test; each control must fail, and the pre-flight run of the unmodified reference must be `COMPLETE` | built as `tooling/scripts/negative-controls.sh` |
 | `mutation` | reference overlay | PIT | proposed |
 | `assessment` | starters | `assessment` | proposed |
 
@@ -40,6 +42,7 @@ Use `-pl modules/<domain> -am` so the `lab-support` dependency is built from the
 | Exhaustive and seeded random generation | plain JUnit with a fixed `java.util.Random` seed, written into the tests | built. No generator library, so no automatic shrinking of counterexamples |
 | Property-based testing with shrinking | jqwik 1.10.2 | proposed. JUnit 6 compatibility is unconfirmed until a real run |
 | Mutation testing | PIT 1.31.1 + pitest-junit5-plugin 1.2.3 | proposed. JUnit 6 compatibility is unconfirmed until a real run. |
+| Reference verdict, learner-test execution check | `tooling/scripts/reference-verify.sh`, `tooling/scripts/learner-tests-check.sh` | built |
 | Negative-control runner | `tooling/scripts/negative-controls.sh`, which swaps each control over the reference and runs `reference-verify` | built |
 | Differential oracles | written in the test sources, deliberately simpler than the reference (for example, `long` or `BigInteger` arithmetic, brute force) | proposed per exercise |
 
@@ -66,7 +69,7 @@ contracts:
     statement: "sumRange returns the exact sum of values[from..to)"
     status: exhaustive            # exhaustive | tested | sampled | reasoned | unverified
     bounds: "all arrays of length 0..5 over {MIN, -1, 0, 1, MAX}, all valid ranges"
-    tests: [ArrayBasicsTest#sumRangeMatchesLongOracleExhaustively]
+    tests: [ArrayBasicsFullTest#sumRangeMatchesTheExactSumForEveryArrayAndEveryRange]
 partitions: [...]                # id, description, tests
 boundaries: [...]                # id, value, tests
 properties: [...]                # id, statement, tests
@@ -87,10 +90,27 @@ Validator checks:
 |---|---|
 | `MISSING_VERIFICATION` | a unit with `starter` has no `verification.yaml` |
 | `INVALID_VERIFICATION` | unknown keys, unknown status, or an `exhaustive` claim with no `bounds` |
-| `MISSING_TEST_REF` | a listed `Class#method` does not exist in the module's test sources |
-| `MISSING_NEGATIVE_CONTROL` | a listed control has no overlay directory, or a control directory is not listed |
+| `MISSING_TEST_REF` | a listed `Class#method` does not exist in the module's test sources. Test sources are parsed (JDK `javac` parser), not text-searched; the method must be an executable test, not disabled, in a class tagged `exercise`, and the class must appear by exact name (no wildcards) in `tests.selectors` |
+| `MISSING_NEGATIVE_CONTROL` | a listed control has no overlay directory, or a control directory is not listed. Also checked: id prefix `NC-<unit>-`, no duplicates, non-empty defect text, Java sources present with the `// NEGATIVE CONTROL <id>:` header, each source replaces an overlay class |
 | `UNCOVERED_FAILURE` | **(proposed, not built)** an exception message written in a starter's Javadoc is not named in any `failureScenarios` entry |
 
 ## Verdicts
 
-`tooling/lab-verify` classifies Surefire results: a failure mentioning `NotImplementedYet` anywhere in its type, message, or body is **incomplete** (AssertJ wraps unexpected exceptions, so the type alone is not enough), any other failure is **incorrect**, and all passing is **complete**. `SurefireVerdicts.classify(reportsDir, selectors)` restricts the verdict to one unit's test classes, using the selectors in its `unit.yaml`. One gap remains: jqwik reports failures in its own format, so a fixture is needed before property tests are relied on for verdicts.
+`tooling/lab-verify` classifies Surefire results through `SurefireVerdicts.classify(VerificationRequest)`. A verdict is one of:
+
+| Verdict | Meaning | Counts as progress |
+|---|---|---|
+| `COMPLETE` | every required test class ran, with the declared number of tests, and all passed | yes |
+| `INCOMPLETE` | a failure mentions `NotImplementedYet` anywhere in its type, message, or body (AssertJ wraps unexpected exceptions, so the type alone is not enough), and no other failure exists | no |
+| `INCORRECT` | at least one failure that is not `NotImplementedYet` | no |
+| `UNVERIFIED` | the evidence cannot be trusted (see below) | no, and it is never reported as success |
+
+The request names the reports directory, the mode, a run id, the main source root, the required test classes (derived from `unit.yaml` selectors and tags by `UnitTestPlan`), and the Maven exit code. Only reports whose stamped `lab.run.id` matches are used. The verdict is `UNVERIFIED` when: no matching report exists; a required class did not run; the stamped mode or normalised source root differs from the request; a report declares more tests than it contains (partial report); or Maven's exit code contradicts the reports (for example, exit 0 although tests failed, or a non-zero exit with no failing test). Reports under another run id are listed as ignored, not merged. See ADR-0008.
+
+`ReportCheck` is the command-line entry point the scripts use. Exit codes: 0 `COMPLETE`, 2 `INCOMPLETE`, 3 `INCORRECT`, 4 `UNVERIFIED`, 1 usage.
+
+One gap remains: jqwik reports failures in its own format, so a fixture is needed before property tests are relied on for verdicts (OD-005).
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs `./mvnw -B verify`. `.github/workflows/verification.yml` adds `reference` (reference verdict must be `COMPLETE`) and `learner` (`learner-tests-check.sh`: learner-authored tests execute in `learner-verify` and are excluded from the default build and `reference-verify`) on every push and pull request, and `controls` (all negative controls must be killed) on pushes to `main`, weekly, and on demand (it is skipped on pull requests). **The verification workflow has not run on GitHub yet**; see `PROGRESS.md` for its first recorded result. There is no mutation job because PIT is not integrated.

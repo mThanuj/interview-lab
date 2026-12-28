@@ -90,8 +90,8 @@ class ArrayBasicsFullTest {
 
   private static void checkSumRange(int[] values, int from, int to) {
     int[] before = values.clone();
-    boolean valid = from >= 0 && to <= values.length && from <= to;
-    String context = "sumRange(" + describe(values) + ", " + from + ", " + to + ")";
+    boolean valid = from >= 0 && to <= before.length && from <= to;
+    String context = "sumRange(" + describe(before) + ", " + from + ", " + to + ")";
 
     if (!valid) {
       try {
@@ -101,7 +101,7 @@ class ArrayBasicsFullTest {
         assertThat(e).as(context).hasMessage("invalid range: from=%d, to=%d, length=%d".formatted(from, to, values.length));
       }
     } else {
-      Integer expected = oracleSum(values, from, to);
+      Integer expected = oracleSum(before, from, to);
       if (expected == null) {
         try {
           ArrayBasics.sumRange(values, from, to);
@@ -114,6 +114,32 @@ class ArrayBasicsFullTest {
       }
     }
     assertThat(values).as("input unchanged after " + context).containsExactly(before);
+  }
+
+  /**
+   * Every check below follows the same order: snapshot the input, compute the expected result from
+   * the snapshot, call the method under test, then compare. The oracle never reads an input that the
+   * method under test has had a chance to modify.
+   */
+  private static void checkReversedCopy(int[] values) {
+    int[] snapshot = values.clone();
+    int[] expected = oracleReverse(snapshot);
+
+    int[] result = ArrayBasics.reversedCopy(values);
+
+    assertThat(result).as("reversedCopy(%s)", describe(snapshot)).containsExactly(expected);
+    assertThat(result).as("a new array for %s", describe(snapshot)).isNotSameAs(values);
+    assertThat(values).as("input unchanged by reversedCopy(%s)", describe(snapshot)).containsExactly(snapshot);
+  }
+
+  private static void checkIndexOfFirstNegative(int[] values) {
+    int[] snapshot = values.clone();
+    int expected = oracleFirstNegative(snapshot);
+
+    int actual = ArrayBasics.indexOfFirstNegative(values);
+
+    assertThat(actual).as("indexOfFirstNegative(%s)", describe(snapshot)).isEqualTo(expected);
+    assertThat(values).as("input unchanged by indexOfFirstNegative(%s)", describe(snapshot)).containsExactly(snapshot);
   }
 
   // ---- exhaustive tests ----------------------------------------------------------------------
@@ -134,23 +160,20 @@ class ArrayBasicsFullTest {
   void reversedCopyMatchesTheOracleForEveryArray() {
     forEveryArray(
         values -> {
-          int[] before = values.clone();
+          checkReversedCopy(values);
+          // Reversing the result must give back the original, and must not change the result.
+          int[] original = values.clone();
           int[] result = ArrayBasics.reversedCopy(values);
-
-          assertThat(result).as("reversedCopy(%s)", describe(values)).containsExactly(oracleReverse(values));
-          assertThat(result).isNotSameAs(values);
-          assertThat(values).as("input unchanged").containsExactly(before);
-          assertThat(ArrayBasics.reversedCopy(result)).as("reversing twice restores %s", describe(values)).containsExactly(before);
+          int[] resultSnapshot = result.clone();
+          assertThat(ArrayBasics.reversedCopy(result)).as("reversing twice restores %s", describe(original)).containsExactly(original);
+          assertThat(result).as("the argument of the second reversal is unchanged").containsExactly(resultSnapshot);
         });
   }
 
   @Test
   void indexOfFirstNegativeMatchesTheOracleForEveryArray() {
     forEveryArray(
-        values ->
-            assertThat(ArrayBasics.indexOfFirstNegative(values))
-                .as("indexOfFirstNegative(%s)", describe(values))
-                .isEqualTo(oracleFirstNegative(values)));
+        ArrayBasicsFullTest::checkIndexOfFirstNegative);
   }
 
   @Test
@@ -159,7 +182,9 @@ class ArrayBasicsFullTest {
     forEveryArray(
         values -> {
           int n = values.length;
+          int[] snapshot = values.clone();
           int[] reversed = ArrayBasics.reversedCopy(values);
+          assertThat(values).as("input unchanged by reversedCopy(%s)", describe(snapshot)).containsExactly(snapshot);
           for (int from = 0; from <= n; from++) {
             for (int to = from; to <= n; to++) {
               Integer original = oracleSum(values, from, to);
@@ -201,13 +226,16 @@ class ArrayBasicsFullTest {
       int[] values = randomArray(random, distribution, length);
       String context = "seed=" + SEED + " trial=" + trial + " distribution=" + distribution + " length=" + length;
 
-      assertThat(ArrayBasics.reversedCopy(values)).as(context).containsExactly(oracleReverse(values));
-      assertThat(ArrayBasics.indexOfFirstNegative(values)).as(context).isEqualTo(oracleFirstNegative(values));
-
       int from = random.nextInt(length + 1);
       int to = from + random.nextInt(length - from + 1);
-      checkSumRange(values, from, to);
-      checkSumRange(values, 0, length);
+      try {
+        checkReversedCopy(values);
+        checkIndexOfFirstNegative(values);
+        checkSumRange(values, from, to);
+        checkSumRange(values, 0, length);
+      } catch (AssertionError e) {
+        throw new AssertionError(context + ": " + e.getMessage(), e);
+      }
     }
   }
 }

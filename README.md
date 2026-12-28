@@ -2,7 +2,7 @@
 
 A repository-first Java learning environment for software engineering and interview preparation. Everything you need is in this repository: lessons, starter code, provided tests, hints, and reference solutions.
 
-**Status:** Phase 1 (build foundation). There is no curriculum content yet. See `docs/planning/PROGRESS.md`.
+**Status:** Phases 0 to 3 are approved: build foundation, curriculum infrastructure, and one verified vertical slice (arrays: `DS-ARRAY-001`, `DS-ARRAY-002`). Phase 4 (learning CLI and progress store) is in progress. See `docs/planning/PROGRESS.md` for current evidence and `docs/planning/KNOWN_LIMITATIONS.md` for what is not yet verified.
 
 ## Requirements
 
@@ -25,17 +25,28 @@ Windows:
 C:\absolute\path\to\InterviewLab\mvnw.cmd -B verify
 ```
 
-`verify` compiles everything, runs the unit tests, and runs the repository integrity checks. It does not run exercise tests yet, since no exercises exist.
+`verify` compiles everything (starters included), runs the tooling tests, and runs the repository integrity and curriculum checks. It deliberately does not run exercise tests, so unfinished learner work never breaks it.
+
+To check an exercise, use a verification profile. `learner-verify` is the completion check:
+
+```bash
+/absolute/path/to/InterviewLab/mvnw -B -P learner-verify -pl modules/020-data-structures -am verify
+```
+
+On the unmodified starters it fails by design, and every failure is `NotImplementedYet`. See `docs/testing/TEST_STRATEGY.md` for all profiles and scripts.
 
 ## Repository layout
 
 ```text
-tooling/      build-independent tools: support code, curriculum validators, progress store
-docs/         planning, curriculum, and architecture documents (ADRs in docs/architecture/adr/)
-.github/      CI workflow (public GitHub Actions only)
+tooling/             support code, curriculum validators, progress store, verdict classifier, scripts
+modules/             starter code and provided tests per domain (today: 020-data-structures)
+curriculum/          unit metadata, lessons, hints, assessments, verification.yaml per unit
+reference-solutions/ reference overlays and negative controls (kept off the learner compile path)
+docs/                planning, testing, curriculum, review reports, architecture (ADRs in docs/architecture/adr/)
+.github/             CI workflows (public GitHub Actions only)
 ```
 
-Curriculum, starters, and CLI directories are added in later phases. See `docs/planning/IMPLEMENTATION_PLAN.md`.
+The CLI and documentation portal are added in later phases. See `docs/planning/IMPLEMENTATION_PLAN.md`.
 
 ## Public dependencies only
 

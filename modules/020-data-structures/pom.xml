@@ -38,10 +38,33 @@
     <reference.sourceDirectory>${project.basedir}/../../reference-solutions/020-data-structures/src/main/java</reference.sourceDirectory>
     <!-- The main source root. Profiles cannot set sourceDirectory, so reference-verify overrides this property instead. -->
     <main.source.directory>src/main/java</main.source.directory>
+    <!--
+      Where this module builds. Every verification profile builds in its own directory
+      (target/<profile>), so reference and learner class files and reports never mix and one mode's
+      reports can never be read as another's. The negative-controls script gives each control its own.
+    -->
+    <lab.build.directory>${project.basedir}/target</lab.build.directory>
+    <!-- Stamped into every Surefire report so a verdict can reject stale or foreign reports. -->
+    <lab.verification.mode>default</lab.verification.mode>
+    <lab.run.id>none</lab.run.id>
   </properties>
 
   <build>
+    <directory>${lab.build.directory}</directory>
     <sourceDirectory>${main.source.directory}</sourceDirectory>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <systemPropertyVariables>
+            <lab.verification.mode>${lab.verification.mode}</lab.verification.mode>
+            <lab.run.id>${lab.run.id}</lab.run.id>
+            <lab.main.source.directory>${project.build.sourceDirectory}</lab.main.source.directory>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
+    </plugins>
   </build>
 
   <profiles>
@@ -53,6 +76,8 @@
       <id>learner-quick</id>
       <properties>
         <surefire.excludedGroups>none-excluded</surefire.excludedGroups>
+        <lab.verification.mode>learner-quick</lab.verification.mode>
+        <lab.build.directory>${project.basedir}/target/learner-quick</lab.build.directory>
       </properties>
       <build>
         <plugins>
@@ -76,7 +101,14 @@
     <profile>
       <id>learner-verify</id>
       <properties>
-        <surefire.excludedGroups>none-excluded</surefire.excludedGroups>
+        <!--
+          No include filter: every test runs except those tagged stress. This includes the
+          exercise tests (quick and full) and every learner-authored test, tagged or not.
+          A `groups` filter here would silently drop untagged learner tests (Review 001, F-003).
+        -->
+        <surefire.excludedGroups>stress</surefire.excludedGroups>
+        <lab.verification.mode>learner-verify</lab.verification.mode>
+        <lab.build.directory>${project.basedir}/target/learner-verify</lab.build.directory>
       </properties>
       <build>
         <plugins>
@@ -99,14 +131,6 @@
               </execution>
             </executions>
           </plugin>
-          <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-surefire-plugin</artifactId>
-            <configuration>
-              <groups>exercise</groups>
-              <excludedGroups>stress</excludedGroups>
-            </configuration>
-          </plugin>
         </plugins>
       </build>
     </profile>
@@ -116,6 +140,8 @@
       <id>learner-stress</id>
       <properties>
         <surefire.excludedGroups>none-excluded</surefire.excludedGroups>
+        <lab.verification.mode>learner-stress</lab.verification.mode>
+        <lab.build.directory>${project.basedir}/target/learner-stress</lab.build.directory>
       </properties>
       <build>
         <plugins>
@@ -140,6 +166,8 @@
       <properties>
         <surefire.excludedGroups>none-excluded</surefire.excludedGroups>
         <main.source.directory>${reference.sourceDirectory}</main.source.directory>
+        <lab.build.directory>${project.basedir}/target/reference-verify</lab.build.directory>
+        <lab.verification.mode>reference-verify</lab.verification.mode>
       </properties>
       <build>
         <plugins>

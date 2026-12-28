@@ -58,6 +58,37 @@ class ArrayTraversalFullTest {
     }
   }
 
+  private static int[][] deepCopy(int[][] matrix) {
+    return Arrays.stream(matrix).map(int[]::clone).toArray(int[][]::new);
+  }
+
+  /**
+   * Snapshot first, expected result from the snapshot, then the call. Also checks that the input is
+   * unchanged, that no row of the result is a row of the input, and that changing every cell of the
+   * result leaves the input alone (so the result is independent, whatever the shape).
+   */
+  private static void checkTranspose(int[][] matrix, String context) {
+    int[][] snapshot = deepCopy(matrix);
+    int[][] expected = oracleTranspose(snapshot);
+
+    int[][] result = ArrayTraversal.transpose(matrix);
+
+    assertThat(result).as("transpose of %s %s", Arrays.deepToString(snapshot), context).isDeepEqualTo(expected);
+    assertThat(matrix).as("input unchanged by transpose of %s", Arrays.deepToString(snapshot)).isDeepEqualTo(snapshot);
+    for (int i = 0; i < result.length; i++) {
+      for (int[] inputRow : matrix) {
+        assertThat(result[i]).as("result row %d shares a row with the input %s", i, Arrays.deepToString(snapshot)).isNotSameAs(inputRow);
+      }
+      for (int j = 0; j < i; j++) {
+        assertThat(result[i]).as("result rows %d and %d are the same array", i, j).isNotSameAs(result[j]);
+      }
+    }
+    for (int[] row : result) {
+      Arrays.fill(row, 42);
+    }
+    assertThat(matrix).as("input unchanged after the result is overwritten, for %s", Arrays.deepToString(snapshot)).isDeepEqualTo(snapshot);
+  }
+
   /** The prefix sums, or null if any prefix does not fit in an int. */
   static int[] oraclePrefixSums(int[] values) {
     int[] result = new int[values.length];
@@ -119,7 +150,9 @@ class ArrayTraversalFullTest {
           SMALL,
           length,
           values -> {
+            int[] snapshot = values.clone();
             int[] prefixes = ArrayTraversal.prefixSums(values);
+            assertThat(values).as("input unchanged").containsExactly(snapshot);
             assertThat(prefixes[0]).isEqualTo(values[0]);
             for (int i = 1; i < values.length; i++) {
               assertThat(prefixes[i] - prefixes[i - 1]).as("difference at %d in %s", i, Arrays.toString(values)).isEqualTo(values[i]);
@@ -137,10 +170,8 @@ class ArrayTraversalFullTest {
         if (r * c == 0) {
           // No cells to enumerate: a single matrix of this shape.
           int[][] matrix = new int[r][c];
-          int[][] copy = Arrays.stream(matrix).map(int[]::clone).toArray(int[][]::new);
-          int[][] result = ArrayTraversal.transpose(matrix);
-          assertThat(result).as("%dx%d", r, c).isEmpty();
-          assertThat(matrix).isDeepEqualTo(copy);
+          checkTranspose(matrix, "(%dx%d)".formatted(r, c));
+          assertThat(ArrayTraversal.transpose(matrix)).as("%dx%d", r, c).isEmpty();
           continue;
         }
         forEveryArray(
@@ -151,13 +182,12 @@ class ArrayTraversalFullTest {
               for (int i = 0; i < r; i++) {
                 matrix[i] = Arrays.copyOfRange(cells, i * c, (i + 1) * c);
               }
-              int[][] before = Arrays.stream(matrix).map(int[]::clone).toArray(int[][]::new);
+              int[][] before = deepCopy(matrix);
+
+              checkTranspose(matrix, "(%dx%d)".formatted(r, c));
 
               int[][] result = ArrayTraversal.transpose(matrix);
-
-              assertThat(result).as("transpose of %s", Arrays.deepToString(matrix)).isDeepEqualTo(oracleTranspose(matrix));
-              assertThat(matrix).as("input unchanged").isDeepEqualTo(before);
-              assertThat(ArrayTraversal.transpose(result)).as("transposing twice restores %s", Arrays.deepToString(matrix)).isDeepEqualTo(before);
+              assertThat(ArrayTraversal.transpose(result)).as("transposing twice restores %s", Arrays.deepToString(before)).isDeepEqualTo(before);
             });
       }
     }
@@ -184,8 +214,9 @@ class ArrayTraversalFullTest {
               }
             }
             String context = "row lengths " + Arrays.toString(lengths);
+            int[][] snapshot = deepCopy(matrix);
             if (firstDeviation < 0) {
-              assertThat(ArrayTraversal.transpose(matrix)).as(context).isDeepEqualTo(oracleTranspose(matrix));
+              checkTranspose(matrix, context);
             } else {
               final int deviating = firstDeviation;
               try {
@@ -196,6 +227,7 @@ class ArrayTraversalFullTest {
                     .as(context)
                     .hasMessage("matrix is not rectangular: row %d has length %d, expected %d".formatted(deviating, lengths[deviating], lengths[0]));
               }
+              assertThat(matrix).as("input unchanged after a rejected " + context).isDeepEqualTo(snapshot);
             }
           });
     }
@@ -231,9 +263,17 @@ class ArrayTraversalFullTest {
       int[] b = random.ints(random.nextInt(30), -1000, 1000).toArray();
       int[] joined = IntStream.concat(Arrays.stream(a), Arrays.stream(b)).toArray();
 
-      int[] whole = ArrayTraversal.prefixSums(joined);
+      int[] joinedSnapshot = joined.clone();
+      int[] aSnapshot = a.clone();
+      int[] expectedPrefixOfA = oraclePrefixSums(aSnapshot);
 
-      assertThat(Arrays.copyOf(whole, a.length)).as("seed=%d trial=%d", SEED, trial).containsExactly(ArrayTraversal.prefixSums(a));
+      int[] whole = ArrayTraversal.prefixSums(joined);
+      int[] partOnly = ArrayTraversal.prefixSums(a);
+
+      assertThat(Arrays.copyOf(whole, a.length)).as("seed=%d trial=%d", SEED, trial).containsExactly(partOnly);
+      assertThat(partOnly).as("seed=%d trial=%d", SEED, trial).containsExactly(expectedPrefixOfA);
+      assertThat(joined).as("input unchanged").containsExactly(joinedSnapshot);
+      assertThat(a).as("input unchanged").containsExactly(aSnapshot);
     }
   }
 
@@ -249,7 +289,7 @@ class ArrayTraversalFullTest {
           row[c] = random.nextInt();
         }
       }
-      assertThat(ArrayTraversal.transpose(matrix)).as("seed=%d trial=%d %dx%d", SEED, trial, rows, columns).isDeepEqualTo(oracleTranspose(matrix));
+      checkTranspose(matrix, "seed=%d trial=%d %dx%d".formatted(SEED, trial, rows, columns));
     }
   }
 }

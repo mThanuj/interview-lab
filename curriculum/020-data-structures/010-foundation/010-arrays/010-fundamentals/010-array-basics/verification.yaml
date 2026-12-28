@@ -73,10 +73,17 @@ properties:
     bounds: "every array of length 0..5 over {MIN_VALUE, -1, 0, 1, MAX_VALUE}, every valid (from, to)"
     tests: [ArrayBasicsFullTest#reversingTheArrayMirrorsTheRangeAndKeepsTheSum]
   - id: PR-NO-MUTATION
-    statement: "no method modifies its input array, including when it throws"
+    statement: "no method modifies its input array, including when sumRange throws. Each check snapshots the input and computes the expected result from the snapshot before calling the method, so a method that changes its input cannot influence the oracle"
     status: exhaustive
-    bounds: "same arrays as C-SUM-01 and C-REV-01"
-    tests: [ArrayBasicsFullTest#sumRangeMatchesTheExactSumForEveryArrayAndEveryRange, ArrayBasicsFullTest#reversedCopyMatchesTheOracleForEveryArray]
+    bounds: "same arrays as C-SUM-01, C-REV-01 and C-NEG-01"
+    tests: [ArrayBasicsFullTest#sumRangeMatchesTheExactSumForEveryArrayAndEveryRange, ArrayBasicsFullTest#reversedCopyMatchesTheOracleForEveryArray, ArrayBasicsFullTest#indexOfFirstNegativeMatchesTheOracleForEveryArray]
+  - id: PR-NO-MUTATION-SAMPLED
+    statement: "the same snapshot-first, unchanged-input checks on random arrays up to length 200"
+    status: sampled
+    bounds: "seed 20261228; 2000 trials"
+    seed: 20261228
+    trials: 2000
+    tests: [ArrayBasicsFullTest#sampledArraysAgreeWithTheOracles]
 oracles:
   - id: O-SUM-BIGINTEGER
     statement: "sum computed with BigInteger, which cannot overflow, as the oracle for sumRange"
@@ -97,6 +104,8 @@ oracles:
     statement: "random arrays up to length 200 in five value distributions, compared with all three oracles; fixed seed 20261228, 2000 trials"
     status: sampled
     bounds: "seed 20261228; 2000 trials"
+    seed: 20261228
+    trials: 2000
     tests: [ArrayBasicsFullTest#sampledArraysAgreeWithTheOracles]
 failureScenarios:
   - id: F-NULL
@@ -131,6 +140,10 @@ negativeControls:
   - { id: NC-DS-ARRAY-001-10, defect: "sumRange includes the element at toExclusive" }
   - { id: NC-DS-ARRAY-001-11, defect: "sumRange rejects an empty range at the end of the array" }
   - { id: NC-DS-ARRAY-001-12, defect: "sumRange reports the wrong values in its error message" }
+  - { id: NC-DS-ARRAY-001-13, defect: "reversedCopy returns the correct result but zeroes its input afterwards" }
+  - { id: NC-DS-ARRAY-001-14, defect: "indexOfFirstNegative returns the correct index but overwrites the negative element with 0" }
+  - { id: NC-DS-ARRAY-001-15, defect: "sumRange returns the correct sum but overwrites the summed range with 0" }
+  - { id: NC-DS-ARRAY-001-16, defect: "sumRange mutates the input before rejecting an invalid range" }
 mutation:
   tool: pit
   status: not-run

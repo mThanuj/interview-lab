@@ -2,12 +2,42 @@
 
 ## Current state (2026-12-28)
 
-- **Phase 0:** approved and committed locally (`64b2132`, `198d585`).
-- **Phase 1:** verified on the owner's terminal (`./mvnw verify`, JDK 25). Approved by the owner. Committed locally as `a0c9d0d`.
-- **Phase 2:** verified on the owner's terminal: `./mvnw verify` BUILD SUCCESS, 33 `lab-curriculum` tests, 0 failures, 0 errors. Approved by the owner. Committed locally as `e8ed051` (approval recorded in `5e04f2e`).
-- **Phase 3:** verified under Maven (all profiles and the negative controls). Approved by the owner. Committed locally as `06b62b1`. Pushed to `origin` from 2026-12-28 (D-031).
-- **Phase 4:** plan approved 2026-12-28. Tasks 1 (progress store) and 2 (mastery rules) done: 63 `lab-progress` tests pass under Maven; 12 injected faults (4 store, 8 rules) are each caught by a failing test. Paused for Independent Review 001 before any verdict-driven work.
-- **CI:** first GitHub Actions run (`./mvnw -B verify`) on `3408b9d` passed.
+- **Phases 0 to 3:** approved by the owner and pushed to `origin`.
+- **Independent Review 001:** all six findings addressed in the working tree (see `docs/reviews/REVIEW_001.md`). Status is "committed and pushed" only once the commit hash is recorded below.
+- **Phase 4:** plan approved. Tasks 1 (progress store) and 2 (mastery rules) are committed and pushed (`d1ac3c7`). Tasks 3 to 6 (CLI skeleton, read-only commands, action commands, docs and gates) are **paused** until the Review 001 push is done; they must use the new run-identity verdict API (ADR-0008).
+- **Phase 5:** not started. It needs the owner's approval.
+- **CI:** the first run (`./mvnw -B verify`) on `3408b9d` passed. The new `verification.yml` workflow has **not run on GitHub yet**; treat its jobs as unverified until a run is recorded here.
+
+### Outstanding commitments (not built)
+
+| Item | Where tracked |
+|---|---|
+| jqwik property tests, with a classifier fixture for its report format | OD-005 |
+| PIT mutation testing, and a CI job that enforces a score | OD-005 |
+| `assessment` Maven profile and assessment execution | OD-005 |
+| `UNCOVERED_FAILURE` validator check | OD-005 |
+| Windows verification; a run of `verification.yml` on GitHub | `KNOWN_LIMITATIONS.md` |
+| Licence (OD-001); docs portal tool (OD-002) | `DECISION_LOG.md` |
+
+### Current evidence (Review 001 working tree, JDK 25 Temurin, Maven wrapper 3.9.16, offline `-o`)
+
+All rows are **verified here** unless marked otherwise.
+
+| Command | Result |
+|---|---|
+| `./mvnw -o -B verify` (default) | BUILD SUCCESS, 6 modules. lab-support 1, lab-curriculum 99, lab-progress 63, lab-verify 33 tests, 0 failures. Exercise tests excluded |
+| `tooling/scripts/reference-verify.sh 020-data-structures` | `COMPLETE passed=63`, exit 0 |
+| `-P learner-quick` / `learner-verify` / `learner-stress` | fail as intended: 46 / 58 / 5 tests, every failure `NotImplementedYet` |
+| Real `learner-verify` reports through `ReportCheck` | `INCOMPLETE incomplete=58`, exit 2. The same reports under another run id, or quick reports offered as completion evidence, give `UNVERIFIED` |
+| `tooling/scripts/negative-controls.sh 020-data-structures` | pre-flight `COMPLETE` (63); 31 controls, 0 survived, each killed by named test classes |
+| `tooling/scripts/learner-tests-check.sh` | 4 stages pass. With the old `groups=exercise` filter restored it fails at stage 1, which reproduces F-003 |
+| Fault injection | verdict classifier 8 of 8 mutants killed; verification checker 12 of 12 |
+
+**Not verified:** the `verification.yml` workflow on GitHub, Windows, an online Maven run after these changes, and everything under "Outstanding commitments".
+
+**Known test-tier limit:** `NC-DS-ARRAY-002-09` is killed only by the quick tier, so it is not a completion-check kill. See `KNOWN_LIMITATIONS.md`.
+
+> **Historical reports.** Everything below this line records what was verified at the time it was written. Counts (47, 62, 21 and similar) and statements such as "nothing is pushed" were true then and are **superseded** by the current state above. They are kept as an audit trail and are not edited, except for explicit "superseded" notes.
 
 ## Verification evidence
 
@@ -49,7 +79,7 @@ The harness runs were done with `javac` and a throwaway `/tmp` program. They don
 
 ## Next step
 
-See the end of this file (Phase 3).
+*Superseded.* See "Current state" at the top.
 
 ## Phase 2 status
 
@@ -63,7 +93,7 @@ See the end of this file (Phase 3).
 
 ## Phase 3 status (vertical slice): approved
 
-Approved 2026-12-28, then amended the same day after the owner's verification policy (D-023, D-025 to D-030). Nothing from Phase 3 is committed or pushed.
+Approved 2026-12-28, then amended the same day after the owner's verification policy (D-023, D-025 to D-030). *Superseded:* committed as `06b62b1` and pushed. The counts below (62 tests, 21 controls) were later changed by Review 001 (63 tests, 31 controls).
 
 ### What exists
 
@@ -119,4 +149,4 @@ Other audit findings, all fixed: the first `ArrayTraversalTest` did not compile 
 
 ### Next step
 
-Phase 4 plan, for the owner's approval. Pushes happen at verified task boundaries (D-031).
+*Superseded.* See "Current state" at the top.

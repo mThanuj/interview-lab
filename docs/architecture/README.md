@@ -37,8 +37,12 @@ Reference solutions are overlays for the same packages as the starters. The `ref
 | Profile | Runs |
 |---|---|
 | default | compile starters, unit and component tests, tooling and architecture tests, integrity checks |
-| `learner-verify` | exercise tests for selected units |
-| `reference-verify` | exercise tests against reference overlays |
+| `learner-quick` | quick-tier exercise tests against starters (fast feedback, not completion) |
+| `learner-verify` | quick and full tiers plus learner-authored tests against starters; the completion check |
+| `learner-stress` | stress-tier tests against starters |
+| `reference-verify` | every exercise test against reference overlays |
+
+Each verification profile builds in its own `target/<profile>` directory and stamps its Surefire reports with a run id, mode, and source root, so a verdict can be tied to the run that produced it (ADR-0008).
 | `integration` | Testcontainers tests through Failsafe |
 | `quality` | property, concurrency, mutation, and static analysis |
 | `benchmarks` | JMH |

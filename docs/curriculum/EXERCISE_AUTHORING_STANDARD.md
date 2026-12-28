@@ -31,11 +31,15 @@ Apply each technique where it fits, or record why it does not:
 - [ ] For stateful exercises: operation sequences, model-based tests, failure atomicity, and recovery.
 - [ ] For concurrent exercises: deterministic coordination, not stress alone.
 - [ ] Exception tests check type, exact message, resulting state, and absence of side effects.
+- [ ] Oracles are snapshot-first: copy the input, compute the expected value from the copy, call the code under test, then compare the result and check the input is unchanged. Where a method may return a new object, also check it does not alias the input (including nested rows).
+- [ ] Every sampled or random test uses a fixed seed that appears in the test source, names the seed and trial in its failure message, and records `seed` and `trials` on its claim in `verification.yaml`.
+- [ ] Every test class cited in `verification.yaml` is listed in `tests.selectors` by its exact class name (no wildcards), is tagged `exercise`, and runs at least one test. An `exhaustive` or `sampled` claim cites at least one test in a `full`- or `stress`-tagged class.
 
 ## 4. Negative controls
 
 - [ ] At least the following defects are written as controls, where applicable: a naive wrong answer, a hardcoded sample output, a missed edge case, an off-by-one at each end, missing validation, an invalid state change, and the exercise's common mistakes.
-- [ ] Every control fails at least one provided test.
+- [ ] Every control fails at least one provided test, and the killing test is in the completion check (`learner-verify`), not only the quick tier.
+- [ ] Each control is a directory `negative-controls/<NC-ID>/` whose id starts `NC-<unit>-`, whose Java sources replace overlay classes, and whose first line is `// NEGATIVE CONTROL <id>: <defect>`. The defect text in `verification.yaml` must match what the control does.
 - [ ] Mutation testing on the reference: every non-equivalent mutant is killed, or the survivor is documented with a reason.
 
 ## 5. Reference solution

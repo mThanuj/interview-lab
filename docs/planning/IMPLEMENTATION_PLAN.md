@@ -10,11 +10,11 @@ Every phase that publishes exercises or assessments must meet [`docs/testing/VER
 
 | Phase | Goal | Status |
 |---|---|---|
-| 0 | Architecture and planning | Approved 2026-12-28; committed locally as 64b2132 |
-| 1 | Repository and build foundation | Approved 2026-12-28; committed locally as a0c9d0d |
-| 2 | Curriculum infrastructure (metadata schema, DAG, validators, templates) | Approved 2026-12-28; committed locally as e8ed051 |
-| 3 | Complete vertical slice (array fundamentals and traversal, end to end) | Approved 2026-12-28; committed locally as 06b62b1. jqwik, PIT, `assessment` profile, and `UNCOVERED_FAILURE` remain open (OD-005) |
-| 4 | Learning CLI and progress foundation | Plan awaiting the owner's approval |
+| 0 | Architecture and planning | Approved 2026-12-28; commit 64b2132 |
+| 1 | Repository and build foundation | Approved 2026-12-28; commit a0c9d0d |
+| 2 | Curriculum infrastructure (metadata schema, DAG, validators, templates) | Approved 2026-12-28; commit e8ed051 |
+| 3 | Complete vertical slice (array fundamentals and traversal, end to end) | Approved 2026-12-28; commit 06b62b1. Reworked by Independent Review 001 (see below). jqwik, PIT, `assessment` profile, and `UNCOVERED_FAILURE` remain open (OD-005) |
+| 4 | Learning CLI and progress foundation | Plan approved 2026-12-28. Tasks 1-2 (progress store, mastery rules) pushed in d1ac3c7. Tasks 3-6 paused until the Review 001 push |
 | 5 | Documentation portal | Not started |
 | 6 | Core computer science curriculum | Not started |
 | 7 | Advanced Java engineering (internals, concurrency, advanced testing, LLD, performance) | Not started |
@@ -23,6 +23,10 @@ Every phase that publishes exercises or assessments must meet [`docs/testing/VER
 | 10 | Capstones and interview preparation | Not started |
 | 11 | Advanced learning management (spaced repetition, regression, migration tooling, AI context packages) | Not started |
 | 12 | Comprehensive verification and refinement | Not started |
+
+## Independent Review 001 (inserted between Phase 4 tasks 2 and 3)
+
+An independent review of baseline `3408b9d` found false COMPLETE verdicts, oracle input-mutation and aliasing gaps, learner-authored tests not executed, a weak `verification.yaml` checker, reference/control checks not in CI, and stale documents. Six findings (F-001 to F-006) are resolved in `docs/reviews/REVIEW_001.md`; the verdict-trust design is ADR-0008. Phase 4 tasks 3 to 6 build on the new `VerificationRequest` API, so they resume only after this work is pushed.
 
 ## Phase 1 — Repository and build foundation
 

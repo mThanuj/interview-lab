@@ -34,6 +34,11 @@ Accepted decisions, newest last. Each decision that changes the architecture als
 | D-029 | 2026-12-28 | The curriculum domain folder is `020-data-structures`, matching the module and the spec. | Accepted | Phase 3 |
 | D-030 | 2026-12-28 | Module Maven commands use `-pl modules/<module> -am` so the `lab-support` dependency resolves from the reactor. | Accepted | Phase 3 |
 | D-031 | 2026-12-28 | The owner lifted the push hold and asked for periodic pushes to `origin`. Push at verified task boundaries, never force-push, run the host scan first. Supersedes OD-003. | Accepted | Phase 4 |
+| D-032 | 2026-12-28 | Verdicts are trusted only when tied to one run: each verification profile builds in `target/<profile>`, Surefire stamps `lab.run.id`, mode, and source root, and `SurefireVerdicts.classify(VerificationRequest)` checks them along with required classes, declared test counts, and the Maven exit code. A new verdict `UNVERIFIED` (exit 4) never counts as progress. | Accepted | ADR-0008, Review 001 F-001 |
+| D-033 | 2026-12-28 | `learner-verify` has no include filter (only `stress` is excluded), so learner-authored tests, which carry no tag, execute. | Accepted | Review 001 F-003 |
+| D-034 | 2026-12-28 | Oracles are snapshot-first (copy input, compute expected from the copy, call, compare, check input unchanged); methods that may return a new object get an aliasing check. Published starter Javadoc contracts were not changed. | Accepted | Review 001 F-002 |
+| D-035 | 2026-12-28 | `verification.yaml` gains `seed` and `trials` per claim and `mutation` result fields. `VerificationChecker` parses test sources, requires cited classes to be in `tests.selectors` by exact name, tagged `exercise`, and executable, requires `full` or `stress` evidence for `exhaustive` and `sampled` claims, and validates negative-control ids, headers, and overlay targets. | Accepted | Review 001 F-004 |
+| D-036 | 2026-12-28 | Negative-control runs are isolated (own build directory, unique run id) and judged through `ReportCheck`. A control counts as killed only by a real failing test; the pre-flight run of the unmodified reference must be `COMPLETE`. A `verification.yml` workflow runs reference, learner, and control checks in CI. | Accepted, workflow not yet run on GitHub | Review 001 F-005 |
 
 ## Open decisions
 
@@ -41,4 +46,4 @@ Accepted decisions, newest last. Each decision that changes the architecture als
 |---|---|---|
 | OD-001 | Licence: MIT or Apache-2.0 | Phase 1, step 9 |
 | OD-002 | Documentation portal tool. MkDocs Material is the leading candidate, but it needs Python. | Phase 5 |
-| OD-005 | Remaining amended-plan items: jqwik, PIT mutation testing, `assessment` profile, `UNCOVERED_FAILURE` check. Approved in principle; needs a real run to confirm JUnit 6 compatibility. | Phase 3 follow-up or Phase 4 |
+| OD-005 | Remaining amended-plan items (retained as explicit commitments by Review 001): jqwik, PIT mutation testing, `assessment` profile, `UNCOVERED_FAILURE` check. Approved in principle; needs a real run to confirm JUnit 6 compatibility. | Phase 3 follow-up or Phase 4 |

@@ -45,8 +45,19 @@ public record VerificationSpec(
   /** The input domain of one method. */
   public record InputDomain(String method, String valid, String invalid, String limits) {}
 
-  /** One verified claim. {@code tests} are {@code Class#method} references. */
-  public record Item(String id, String statement, String status, String bounds, List<String> tests) {
+  /**
+   * One verified claim. {@code tests} are {@code Class#method} references. An exhaustive claim
+   * states its {@code bounds}. A sampled claim records the {@code seed} and number of {@code trials}
+   * so the run can be reproduced.
+   */
+  public record Item(
+      String id,
+      String statement,
+      String status,
+      String bounds,
+      Long seed,
+      Integer trials,
+      List<String> tests) {
     public Item {
       tests = tests == null ? List.of() : tests;
     }
@@ -55,6 +66,19 @@ public record VerificationSpec(
   /** A deliberately defective implementation the tests must reject. */
   public record NegativeControl(String id, String defect) {}
 
-  /** The latest mutation-testing result, or {@code not-run}. */
-  public record Mutation(String tool, String status, String notes) {}
+  /** Allowed mutation statuses. */
+  public static final java.util.Set<String> MUTATION_STATUSES = java.util.Set.of("not-run", "run");
+
+  /**
+   * The latest mutation-testing result, or {@code not-run}. A run records when it happened, how
+   * many mutants were generated, how many were killed, and the resulting score in percent.
+   */
+  public record Mutation(
+      String tool,
+      String status,
+      String notes,
+      String runAt,
+      Integer total,
+      Integer killed,
+      Double score) {}
 }
