@@ -82,6 +82,10 @@ Markdown is the source of truth. A locally generated, searchable portal may be b
 
 Upstream holds the authoritative curriculum. Learners fork and clone. Personal progress is git-ignored by default. Curriculum updates never overwrite learner code. Breaking changes use new unit IDs. No telemetry.
 
+## Exercise verification (mandatory)
+
+Every exercise, assessment, and reference solution follows [`docs/testing/VERIFICATION_POLICY.md`](../testing/VERIFICATION_POLICY.md): input-domain analysis, exhaustive, boundary, property, differential, randomised, stress, metamorphic, and mutation techniques where relevant, negative controls, and a per-exercise verification matrix. Full verification, not quick verification, decides completion. An exercise is not published as verified while a known materially incorrect implementation passes its tests.
+
 ## Process
 
 Contract-driven, test-first, with a human approval gate after every phase. Verification evidence is recorded for every claim.

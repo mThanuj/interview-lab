@@ -213,7 +213,8 @@ class CurriculumValidatorTest {
         UNIT,
         validYaml() + "starter:\n  mainRoot: modules/missing/src/main/java\n  package: com.x\n");
 
-    assertThat(codes()).containsExactly("MISSING_PATH");
+    // A unit with a starter also needs verification.yaml, so MISSING_VERIFICATION is expected too.
+    assertThat(codes()).containsExactlyInAnyOrder("MISSING_PATH", "MISSING_VERIFICATION");
   }
 
   @Test

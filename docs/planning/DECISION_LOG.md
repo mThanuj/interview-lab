@@ -20,6 +20,20 @@ Accepted decisions, newest last. Each decision that changes the architecture als
 | D-014 | 2026-12-28 | Planning documents live at the paths in the owner's specification, not at the skill default path. | Accepted | Planning README |
 | D-015 | 2026-12-28 | Tooling never writes learner code. Published starters are frozen. Breaking contract changes receive a new unit ID. | Accepted | Architecture README |
 | D-016 | 2026-12-28 | Phase 0 documents are committed locally only after the owner approves them. Nothing is pushed until the owner asks. | Accepted, applied (64b2132) | IMPLEMENTATION_PLAN |
+| D-017 | 2026-12-28 | Exercise verification tests stay in `src/test/java`, tagged `@Tag("exercise")`, and are excluded from the default build. This deviates from the `src/test/unit/java` layout in the spec's section 12. Learner tests use the spec's `src/test/learner/java`. | Accepted | Phase 3 |
+| D-018 | 2026-12-28 | `NotImplementedYet` lives in `lab-support`. The verdict classifier lives in a new module, `tooling/lab-verify`, so the Maven tests and the later CLI share one implementation. | Accepted | Phase 3 |
+| D-019 | 2026-12-28 | The reference overlay is swapped in with a profile-level `sourceDirectory` in the domain module (`reference-verify`). Learner tests are added with build-helper only in `learner-verify`. | Accepted | Phase 3 |
+| D-020 | 2026-12-28 | A failing test is INCOMPLETE if `NotImplementedYet` appears in its failure type, message, or body. Assertion libraries wrap unexpected exceptions, so the type alone is not enough. Any other failure is INCORRECT. | Accepted | Phase 3 |
+| D-021 | 2026-12-28 | The curriculum validator adds `OVERLAY_MISMATCH`: a unit's starter and reference overlay must contain the same `.java` files at the same relative paths. | Accepted | Phase 3 |
+| D-022 | 2026-12-28 | `build-helper-maven-plugin` 3.9.0 is added, and only the data-structures module uses it. | Accepted | Phase 3 |
+| D-023 | 2026-12-28 | The Exercise Verification Policy (`docs/testing/VERIFICATION_POLICY.md`) is mandatory for every exercise, assessment, and reference solution. | Accepted | Policy |
+| D-024 | 2026-12-28 | The public GitHub repository exists at `github.com/mThanuj/interview-lab` (created on the personal account, not the work host). `origin` is set locally. Pushing is held until the owner approves. | Accepted | OD-003 |
+| D-025 | 2026-12-28 | `sumRange` returns the exact sum and throws `ArithmeticException` only if that exact sum does not fit in `int`; partial sums are irrelevant (resolves OD-004). `prefixSums` throws if any prefix does not fit, because each prefix is itself an output. | Accepted | Phase 3 |
+| D-026 | 2026-12-28 | Javadoc contracts now also state: `reversedCopy` and `prefixSums` always return a new array; `sumRange` checks null before bounds; `transpose` checks nulls before shape and reports the first row differing from row 0. These clarify behaviour the first draft left unspecified. | Accepted | Phase 3 |
+| D-027 | 2026-12-28 | Exercise tests have three tiers by tag: quick (`exercise`), full (`exercise`+`full`), stress (`exercise`+`stress`). `learner-verify` (quick+full) is the completion check. | Accepted | Phase 3 |
+| D-028 | 2026-12-28 | Every unit with starter code needs `verification.yaml`, enforced by the curriculum validator (`MISSING_VERIFICATION`, `INVALID_VERIFICATION`, `MISSING_TEST_REF`, `MISSING_NEGATIVE_CONTROL`). Negative controls live under `reference-solutions/<module>/negative-controls/`. | Accepted | Phase 3 |
+| D-029 | 2026-12-28 | The curriculum domain folder is `020-data-structures`, matching the module and the spec. | Accepted | Phase 3 |
+| D-030 | 2026-12-28 | Module Maven commands use `-pl modules/<module> -am` so the `lab-support` dependency resolves from the reactor. | Accepted | Phase 3 |
 
 ## Open decisions
 
@@ -27,4 +41,5 @@ Accepted decisions, newest last. Each decision that changes the architecture als
 |---|---|---|
 | OD-001 | Licence: MIT or Apache-2.0 | Phase 1, step 9 |
 | OD-002 | Documentation portal tool. MkDocs Material is the leading candidate, but it needs Python. | Phase 5 |
-| OD-003 | Create the public GitHub repository and push. | After Phase 0 review |
+| OD-003 | Push to `github.com/mThanuj/interview-lab` (repo created; owner chose to hold the push). | When the owner asks |
+| OD-005 | Remaining amended-plan items: jqwik, PIT mutation testing, `assessment` profile, `UNCOVERED_FAILURE` check. Approved in principle; needs a real run to confirm JUnit 6 compatibility. | Phase 3 follow-up or Phase 4 |

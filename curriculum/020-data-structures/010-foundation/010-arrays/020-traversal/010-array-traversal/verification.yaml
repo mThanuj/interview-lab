@@ -1,0 +1,127 @@
+# Verification metadata for DS-ARRAY-002. See docs/testing/VERIFICATION_POLICY.md.
+# Statuses: exhaustive | tested | sampled | reasoned | unverified.
+schemaVersion: 1
+unit: DS-ARRAY-002
+inputDomain:
+  - method: ArrayTraversal.prefixSums
+    valid: "any non-null int[], any int values, where every prefix sum fits in int"
+    invalid: "null"
+    limits: "every prefix sum must fit in int; otherwise ArithmeticException"
+  - method: ArrayTraversal.transpose
+    valid: "non-null int[][] with non-null rows of equal length (rectangular), including 0 rows or 0 columns"
+    invalid: "null matrix or null row (checked first); rows of unequal length"
+    limits: "result has columns rows of length rows; 0 rows or 0 columns gives an empty array"
+contracts:
+  - id: C-PRE-01
+    statement: "prefixSums returns the exact prefix sums as a new array, or throws ArithmeticException exactly when some prefix does not fit in int"
+    status: exhaustive
+    bounds: "every array of length 0..5 over {MIN_VALUE, -1, 0, 1, MAX_VALUE} (3,906 arrays)"
+    tests: [ArrayTraversalFullTest#prefixSumsMatchTheOracleForEveryArray]
+  - id: C-PRE-02
+    statement: "prefixSums rejects null"
+    status: tested
+    tests: [ArrayTraversalTest#prefixSumsRejectNull]
+  - id: C-TRA-01
+    statement: "transpose returns result[c][r] == matrix[r][c] for every rectangular matrix, and an empty array for 0 rows or 0 columns"
+    status: exhaustive
+    bounds: "every matrix with 0..3 rows and 0..3 columns over {-1, 0, 1}"
+    tests: [ArrayTraversalFullTest#transposeMatchesTheOracleForEveryRectangularMatrix]
+  - id: C-TRA-02
+    statement: "transpose rejects every jagged matrix with the exact message naming the first row whose length differs from row 0"
+    status: exhaustive
+    bounds: "every vector of 1..4 row lengths, each length from 0 to 3"
+    tests: [ArrayTraversalFullTest#transposeRejectsEveryJaggedShapeAndNamesTheFirstDeviatingRow]
+  - id: C-TRA-03
+    statement: "null checks come before shape checks: a null row is a NullPointerException even in a jagged matrix"
+    status: tested
+    tests: [ArrayTraversalTest#transposeChecksNullRowsBeforeShape, ArrayTraversalTest#transposeRejectsNullMatrixAndNullRows]
+partitions:
+  - id: P-TRA-SHAPE
+    statement: "wide, tall, square, single row, single column, single cell, no rows, no columns"
+    status: tested
+    tests: [ArrayTraversalTest#transposeSwapsRowsAndColumnsForWideAndTallMatrices, ArrayTraversalTest#transposeHandlesSquareRowAndColumnMatrices, ArrayTraversalTest#transposeOfEmptyMatrixOrMatrixWithNoColumnsIsAnEmptyArray]
+  - id: P-TRA-JAGGED
+    statement: "first row longer, first row shorter, deviation at row 1, 2, and 3, zero-length row among non-empty rows"
+    status: tested
+    tests: [ArrayTraversalTest#transposeReportsTheFirstRowWhoseLengthDiffersFromRowZero, ArrayTraversalTest#transposeRejectsAZeroLengthRowAmongNonEmptyRows]
+boundaries:
+  - id: B-PRE-LIMITS
+    statement: "prefix sums exactly at, and one past, Integer.MIN_VALUE and Integer.MAX_VALUE, including overflow only at the last position"
+    status: tested
+    tests: [ArrayTraversalTest#prefixSumsAcceptSumsExactlyAtTheIntLimits, ArrayTraversalTest#prefixSumsThrowWhenAnyPrefixDoesNotFitInInt]
+properties:
+  - id: PR-TRA-TWICE
+    statement: "transposing a non-empty rectangular matrix twice restores it"
+    status: exhaustive
+    bounds: "same matrices as C-TRA-01 with at least one row and one column"
+    tests: [ArrayTraversalFullTest#transposeMatchesTheOracleForEveryRectangularMatrix]
+  - id: PR-PRE-DIFF
+    statement: "prefix[i] - prefix[i-1] == values[i], and prefix[0] == values[0]"
+    status: exhaustive
+    bounds: "every array of length 1..5 over {-1, 0, 1}"
+    tests: [ArrayTraversalFullTest#prefixSumsSatisfyTheDifferenceProperty]
+  - id: PR-PRE-CONCAT
+    statement: "prefixSums(a ++ b) begins with prefixSums(a) (metamorphic)"
+    status: sampled
+    bounds: "seed 20261228; 500 trials; lengths 0..29, values in [-1000, 1000)"
+    tests: [ArrayTraversalFullTest#prefixOfAConcatenationStartsWithThePrefixesOfTheFirstPart]
+  - id: PR-NO-MUTATION
+    statement: "neither method modifies its input, including when it throws; prefixSums returns a different array object than its input"
+    status: exhaustive
+    bounds: "same inputs as C-PRE-01 and C-TRA-01"
+    tests: [ArrayTraversalFullTest#prefixSumsMatchTheOracleForEveryArray, ArrayTraversalFullTest#transposeMatchesTheOracleForEveryRectangularMatrix]
+oracles:
+  - id: O-PRE-BIGINTEGER
+    statement: "prefix sums computed with BigInteger as the oracle for prefixSums"
+    status: exhaustive
+    bounds: "same as C-PRE-01"
+    tests: [ArrayTraversalFullTest#prefixSumsMatchTheOracleForEveryArray]
+  - id: O-TRA-STREAMS
+    statement: "transpose built with IntStream index arithmetic as the oracle for transpose"
+    status: exhaustive
+    bounds: "same as C-TRA-01"
+    tests: [ArrayTraversalFullTest#transposeMatchesTheOracleForEveryRectangularMatrix]
+  - id: O-RANDOM
+    statement: "random arrays up to length 200 and random matrices up to 40x40 compared with the oracles; fixed seed 20261228"
+    status: sampled
+    bounds: "seed 20261228; 2000 array trials, 300 matrix trials"
+    tests: [ArrayTraversalFullTest#sampledArraysAgreeWithThePrefixSumOracle, ArrayTraversalFullTest#sampledMatricesAgreeWithTheTransposeOracle]
+failureScenarios:
+  - id: F-PRE-OVERFLOW
+    statement: "a prefix outside the int range throws ArithmeticException and leaves the input unchanged"
+    status: exhaustive
+    bounds: "same as C-PRE-01"
+    tests: [ArrayTraversalFullTest#prefixSumsMatchTheOracleForEveryArray, ArrayTraversalTest#prefixSumsLeaveTheInputUnchangedWhenTheyThrow]
+  - id: F-TRA-NULL
+    statement: "null matrix or null row throws NullPointerException"
+    status: tested
+    tests: [ArrayTraversalTest#transposeRejectsNullMatrixAndNullRows]
+  - id: F-TRA-JAGGED
+    statement: "a jagged matrix throws IllegalArgumentException with the exact message and is left unchanged"
+    status: exhaustive
+    bounds: "same as C-TRA-02"
+    tests: [ArrayTraversalFullTest#transposeRejectsEveryJaggedShapeAndNamesTheFirstDeviatingRow, ArrayTraversalTest#transposeLeavesTheInputUnchangedWhenItThrows]
+stress:
+  - id: S-LARGE
+    statement: "prefixSums is correct on 5,000,000 elements, and transpose on a 1500 x 1200 matrix. No timing is asserted"
+    status: tested
+    tests: [ArrayTraversalStressTest#prefixSumsAreCorrectOnALargeArray, ArrayTraversalStressTest#transposeIsCorrectOnALargeMatrix]
+negativeControls:
+  - { id: NC-DS-ARRAY-002-01, defect: "prefixSums wraps around on overflow" }
+  - { id: NC-DS-ARRAY-002-02, defect: "prefixSums is exclusive (omits the current element)" }
+  - { id: NC-DS-ARRAY-002-03, defect: "prefixSums overwrites its input in place" }
+  - { id: NC-DS-ARRAY-002-04, defect: "transpose checks rectangularity for only the first two rows" }
+  - { id: NC-DS-ARRAY-002-05, defect: "transpose never checks rectangularity" }
+  - { id: NC-DS-ARRAY-002-06, defect: "transpose returns an array of empty rows when there are no columns" }
+  - { id: NC-DS-ARRAY-002-07, defect: "transpose allocates the result with swapped dimensions" }
+  - { id: NC-DS-ARRAY-002-08, defect: "transpose reports the wrong row index in its message" }
+  - { id: NC-DS-ARRAY-002-09, defect: "transpose checks shape before nulls" }
+mutation:
+  tool: pit
+  status: not-run
+  notes: "PIT has not been run. The negative controls above are hand-written defects, not a substitute for mutation testing."
+limitations:
+  - "Complexity (linear time for prefixSums, O(rows x columns) for transpose) is reasoned from the reference solution and is not machine-checked. The exercise states it as guidance, not as a contract."
+  - "Exhaustive coverage is bounded: prefix arrays of length 0..5 over five values, matrices up to 3x3 over {-1, 0, 1}, jagged shapes up to 4 rows of length 0..3. Larger inputs are covered by sampled and stress tests only."
+  - "A jagged matrix whose first deviating row is the same under 'compare to row 0' and 'compare to the previous row' cannot be told apart by any test: those two implementations are behaviourally equivalent, so there is no negative control for it."
+  - "Concurrency is out of scope: the methods are pure functions of their arguments."

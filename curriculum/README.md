@@ -8,7 +8,7 @@ A unit sits five levels deep:
 
 ```text
 curriculum/
-└── 010-data-structures/          domain
+└── 020-data-structures/          domain
     └── 010-foundation/           level
         └── 010-arrays/           topic
             └── 010-fundamentals/ subtopic

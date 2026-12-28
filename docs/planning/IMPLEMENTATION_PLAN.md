@@ -2,14 +2,18 @@
 
 Each phase ends with a verification report and a human approval gate. The next phase does not start until the owner approves.
 
+## Standing requirement: verification policy
+
+Every phase that publishes exercises or assessments must meet [`docs/testing/VERIFICATION_POLICY.md`](../testing/VERIFICATION_POLICY.md) and the [authoring standard](../curriculum/EXERCISE_AUTHORING_STANDARD.md) as part of its acceptance criteria. A unit is not complete until its `verification.yaml`, negative controls, and mutation results are in place and verified by a real run.
+
 ## Phase summary
 
 | Phase | Goal | Status |
 |---|---|---|
 | 0 | Architecture and planning | Approved 2026-12-28; committed locally as 64b2132 |
-| 1 | Repository and build foundation | Pending approval |
-| 2 | Curriculum infrastructure (metadata schema, DAG, validators, templates) | Not started |
-| 3 | Complete vertical slice (array fundamentals and traversal, end to end) | Not started |
+| 1 | Repository and build foundation | Approved 2026-12-28; committed locally as a0c9d0d |
+| 2 | Curriculum infrastructure (metadata schema, DAG, validators, templates) | Approved 2026-12-28; committed locally as e8ed051 |
+| 3 | Complete vertical slice (array fundamentals and traversal, end to end) | In progress. Verification gaps found; amended plan awaiting approval |
 | 4 | Learning CLI and progress foundation | Not started |
 | 5 | Documentation portal | Not started |
 | 6 | Core computer science curriculum | Not started |

@@ -1,0 +1,39 @@
+schemaVersion: 1
+id: DS-ARRAY-001
+title: Array basics
+domain: data-structures
+level: foundation
+topic: arrays
+subtopic: fundamentals
+order: 10
+prerequisites: []
+objectives:
+  - Explain how an array stores elements and why index access is constant time
+  - Write methods that copy, reverse, and sum arrays without modifying their input
+  - Validate ranges and report overflow according to a written contract
+competencies:
+  - implementation
+  - testing
+effort: 2h
+exercises:
+  - DS-ARRAY-001-E1
+patterns: []
+docs: README.md
+hints: hints/
+assessment: assessment.md
+infrastructure: []
+starter:
+  mainRoot: modules/020-data-structures/src/main/java
+  package: com.interviewlab.datastructures.l010_foundation.t010_arrays.s010_fundamentals
+tests:
+  selectors:
+    - com.interviewlab.datastructures.l010_foundation.t010_arrays.s010_fundamentals.ArrayBasicsTest
+    - com.interviewlab.datastructures.l010_foundation.t010_arrays.s010_fundamentals.ArrayBasicsFullTest
+    - com.interviewlab.datastructures.l010_foundation.t010_arrays.s010_fundamentals.ArrayBasicsStressTest
+reference:
+  overlay: reference-solutions/020-data-structures/src/main/java
+  required: true
+revision:
+  authoredAt: 2026-12-28
+  lastReviewed: 2026-12-28
+curriculumVersion: 1

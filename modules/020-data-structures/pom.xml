@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>com.interviewlab</groupId>
+    <artifactId>interview-lab</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <relativePath>../../pom.xml</relativePath>
+  </parent>
+
+  <artifactId>data-structures</artifactId>
+  <name>Data Structures</name>
+  <description>Starter code, verification tests, and reference overlay for the data-structures domain.</description>
+
+  <dependencies>
+    <dependency>
+      <groupId>com.interviewlab</groupId>
+      <artifactId>lab-support</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.assertj</groupId>
+      <artifactId>assertj-core</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <properties>
+    <!-- The directory compiled by reference-verify. The negative-controls script overrides it. -->
+    <reference.sourceDirectory>${project.basedir}/../../reference-solutions/020-data-structures/src/main/java</reference.sourceDirectory>
+    <!-- The main source root. Profiles cannot set sourceDirectory, so reference-verify overrides this property instead. -->
+    <main.source.directory>src/main/java</main.source.directory>
+  </properties>
+
+  <build>
+    <sourceDirectory>${main.source.directory}</sourceDirectory>
+  </build>
+
+  <profiles>
+    <!--
+      Quick learner verification: the exercise tests without the exhaustive, sampled, and stress
+      tiers. Fast feedback while you work. Passing it does NOT mean the exercise is complete.
+    -->
+    <profile>
+      <id>learner-quick</id>
+      <properties>
+        <surefire.excludedGroups>none-excluded</surefire.excludedGroups>
+      </properties>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+              <groups>exercise</groups>
+              <excludedGroups>full | stress</excludedGroups>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+
+    <!--
+      Full learner verification: quick plus the exhaustive and sampled tiers, and your own tests in
+      src/test/learner/java. THIS is the completion check. Expected to fail until the starters are
+      implemented.
+    -->
+    <profile>
+      <id>learner-verify</id>
+      <properties>
+        <surefire.excludedGroups>none-excluded</surefire.excludedGroups>
+      </properties>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>build-helper-maven-plugin</artifactId>
+            <version>${build.helper.plugin.version}</version>
+            <executions>
+              <execution>
+                <id>add-learner-test-source</id>
+                <phase>generate-test-sources</phase>
+                <goals>
+                  <goal>add-test-source</goal>
+                </goals>
+                <configuration>
+                  <sources>
+                    <source>src/test/learner/java</source>
+                  </sources>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+              <groups>exercise</groups>
+              <excludedGroups>stress</excludedGroups>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+
+    <!-- Stress learner verification: large inputs only. Run after learner-verify passes. -->
+    <profile>
+      <id>learner-stress</id>
+      <properties>
+        <surefire.excludedGroups>none-excluded</surefire.excludedGroups>
+      </properties>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+              <groups>exercise &amp; stress</groups>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+
+    <!--
+      Reference verification: compiles the reference overlay (or the directory given by
+      -Dreference.sourceDirectory) in place of the starters and runs every exercise test, including
+      stress. Every test must pass for the real overlay.
+    -->
+    <profile>
+      <id>reference-verify</id>
+      <properties>
+        <surefire.excludedGroups>none-excluded</surefire.excludedGroups>
+        <main.source.directory>${reference.sourceDirectory}</main.source.directory>
+      </properties>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+              <groups>exercise</groups>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
+</project>

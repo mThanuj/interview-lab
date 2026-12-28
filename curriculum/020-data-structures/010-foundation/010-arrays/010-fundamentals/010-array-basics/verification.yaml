@@ -1,0 +1,141 @@
+# Verification metadata for DS-ARRAY-001. See docs/testing/VERIFICATION_POLICY.md.
+# Statuses: exhaustive | tested | sampled | reasoned | unverified.
+schemaVersion: 1
+unit: DS-ARRAY-001
+inputDomain:
+  - method: ArrayBasics.reversedCopy
+    valid: "any non-null int[], length 0 up to the JVM limit, any int values"
+    invalid: "null"
+    limits: "no value limits; result is a new array of the same length"
+  - method: ArrayBasics.sumRange
+    valid: "non-null int[]; 0 <= from <= to <= length"
+    invalid: "null (checked first); from < 0; to > length; from > to"
+    limits: "exact sum of the range must fit in int; partial sums are irrelevant"
+  - method: ArrayBasics.indexOfFirstNegative
+    valid: "any non-null int[]"
+    invalid: "null"
+    limits: "result is -1 or an index in [0, length)"
+contracts:
+  - id: C-REV-01
+    statement: "reversedCopy returns the elements in reverse order, as a new array, leaving the input unchanged"
+    status: exhaustive
+    bounds: "every array of length 0..5 over {MIN_VALUE, -1, 0, 1, MAX_VALUE} (3,906 arrays)"
+    tests: [ArrayBasicsFullTest#reversedCopyMatchesTheOracleForEveryArray]
+  - id: C-REV-02
+    statement: "reversedCopy rejects null; returns a fresh array even for length 0 and 1"
+    status: tested
+    tests: [ArrayBasicsTest#reversedCopyRejectsNull, ArrayBasicsTest#reversedCopyAlwaysReturnsANewArrayEvenForShortInput]
+  - id: C-SUM-01
+    statement: "sumRange returns the exact sum of values[from..to), or throws ArithmeticException exactly when that sum does not fit in int"
+    status: exhaustive
+    bounds: "every array of length 0..5 over {MIN_VALUE, -1, 0, 1, MAX_VALUE}, and every (from, to) with from and to in [-2, length + 2]"
+    tests: [ArrayBasicsFullTest#sumRangeMatchesTheExactSumForEveryArrayAndEveryRange]
+  - id: C-SUM-02
+    statement: "an intermediate partial sum that overflows does not matter if the exact sum fits"
+    status: tested
+    tests: [ArrayBasicsTest#sumRangeReturnsTheExactSumWhenItFitsEvenIfPartialSumsOverflow]
+  - id: C-SUM-03
+    statement: "sumRange rejects null before checking bounds, and invalid bounds with the exact documented message"
+    status: tested
+    tests: [ArrayBasicsTest#sumRangeChecksNullBeforeBounds, ArrayBasicsTest#sumRangeRejectsInvalidBoundsWithExactMessage]
+  - id: C-NEG-01
+    statement: "indexOfFirstNegative returns the first index holding a negative value, or -1; zero is not negative"
+    status: exhaustive
+    bounds: "every array of length 0..5 over {MIN_VALUE, -1, 0, 1, MAX_VALUE}"
+    tests: [ArrayBasicsFullTest#indexOfFirstNegativeMatchesTheOracleForEveryArray]
+partitions:
+  - id: P-SUM-RANGE
+    statement: "empty range / single element / whole array / interior range / bounds at, below, and above the limits"
+    status: tested
+    tests: [ArrayBasicsTest#sumRangeOfEmptyRangeIsZeroAtEveryValidPosition, ArrayBasicsTest#sumRangeCoversWholeArrayFirstElementAndLastElement, ArrayBasicsTest#sumRangeIsHalfOpenAndIgnoresElementsOutsideTheRange]
+  - id: P-NEG-POSITION
+    statement: "negative at the first, a middle, and the last position; none; several"
+    status: tested
+    tests: [ArrayBasicsTest#indexOfFirstNegativeFindsANegativeAtEveryPosition, ArrayBasicsTest#indexOfFirstNegativeReturnsTheFirstOfSeveral]
+boundaries:
+  - id: B-INT-LIMITS
+    statement: "sums exactly at, and one past, Integer.MIN_VALUE and Integer.MAX_VALUE"
+    status: tested
+    tests: [ArrayBasicsTest#sumRangeAcceptsSumsExactlyAtTheIntLimits, ArrayBasicsTest#sumRangeThrowsWhenTheExactSumDoesNotFitInInt]
+  - id: B-RANGE-BOUNDS
+    statement: "from = -1 and to = length + 1; from > length; Integer.MIN_VALUE and MAX_VALUE as bounds"
+    status: tested
+    tests: [ArrayBasicsTest#sumRangeRejectsBoundsJustOutsideTheValidRange, ArrayBasicsTest#sumRangeRejectsExtremeIntBounds]
+properties:
+  - id: PR-REV-TWICE
+    statement: "reversing twice restores the original array"
+    status: exhaustive
+    bounds: "same 3,906 arrays as C-REV-01"
+    tests: [ArrayBasicsFullTest#reversedCopyMatchesTheOracleForEveryArray]
+  - id: PR-SUM-MIRROR
+    statement: "sumRange(reverse(v), n - to, n - from) equals sumRange(v, from, to) (metamorphic)"
+    status: exhaustive
+    bounds: "every array of length 0..5 over {MIN_VALUE, -1, 0, 1, MAX_VALUE}, every valid (from, to)"
+    tests: [ArrayBasicsFullTest#reversingTheArrayMirrorsTheRangeAndKeepsTheSum]
+  - id: PR-NO-MUTATION
+    statement: "no method modifies its input array, including when it throws"
+    status: exhaustive
+    bounds: "same arrays as C-SUM-01 and C-REV-01"
+    tests: [ArrayBasicsFullTest#sumRangeMatchesTheExactSumForEveryArrayAndEveryRange, ArrayBasicsFullTest#reversedCopyMatchesTheOracleForEveryArray]
+oracles:
+  - id: O-SUM-BIGINTEGER
+    statement: "sum computed with BigInteger, which cannot overflow, as the oracle for sumRange"
+    status: exhaustive
+    bounds: "same as C-SUM-01"
+    tests: [ArrayBasicsFullTest#sumRangeMatchesTheExactSumForEveryArrayAndEveryRange]
+  - id: O-NEG-STREAM
+    statement: "first negative found with an IntStream filter, as the oracle for indexOfFirstNegative"
+    status: exhaustive
+    bounds: "same as C-NEG-01"
+    tests: [ArrayBasicsFullTest#indexOfFirstNegativeMatchesTheOracleForEveryArray]
+  - id: O-REV-COLLECTIONS
+    statement: "Collections.reverse on a boxed list, as the oracle for reversedCopy"
+    status: exhaustive
+    bounds: "same as C-REV-01"
+    tests: [ArrayBasicsFullTest#reversedCopyMatchesTheOracleForEveryArray]
+  - id: O-RANDOM
+    statement: "random arrays up to length 200 in five value distributions, compared with all three oracles; fixed seed 20261228, 2000 trials"
+    status: sampled
+    bounds: "seed 20261228; 2000 trials"
+    tests: [ArrayBasicsFullTest#sampledArraysAgreeWithTheOracles]
+failureScenarios:
+  - id: F-NULL
+    statement: "null input throws NullPointerException from every method; null is checked before bounds in sumRange"
+    status: tested
+    tests: [ArrayBasicsTest#reversedCopyRejectsNull, ArrayBasicsTest#indexOfFirstNegativeRejectsNull, ArrayBasicsTest#sumRangeChecksNullBeforeBounds]
+  - id: F-RANGE
+    statement: "invalid bounds throw IllegalArgumentException with the exact message and leave the input unchanged"
+    status: exhaustive
+    bounds: "every array of length 0..5 over the alphabet, every (from, to) in [-2, length + 2]"
+    tests: [ArrayBasicsFullTest#sumRangeMatchesTheExactSumForEveryArrayAndEveryRange]
+  - id: F-OVERFLOW
+    statement: "an exact sum outside the int range throws ArithmeticException"
+    status: exhaustive
+    bounds: "same as C-SUM-01"
+    tests: [ArrayBasicsFullTest#sumRangeMatchesTheExactSumForEveryArrayAndEveryRange]
+stress:
+  - id: S-LARGE
+    statement: "all three methods are correct on arrays of 5,000,000 elements. No timing is asserted"
+    status: tested
+    tests: [ArrayBasicsStressTest#reversedCopyIsCorrectOnALargeArray, ArrayBasicsStressTest#sumRangeIsCorrectOverALargeArray, ArrayBasicsStressTest#indexOfFirstNegativeFindsTheLastElementOfALargeArray]
+negativeControls:
+  - { id: NC-DS-ARRAY-001-01, defect: "indexOfFirstNegative skips the last element" }
+  - { id: NC-DS-ARRAY-001-02, defect: "indexOfFirstNegative skips the first element" }
+  - { id: NC-DS-ARRAY-001-03, defect: "indexOfFirstNegative is hardcoded to the sample input" }
+  - { id: NC-DS-ARRAY-001-04, defect: "indexOfFirstNegative treats zero as negative" }
+  - { id: NC-DS-ARRAY-001-05, defect: "reversedCopy returns its input for length 0 or 1" }
+  - { id: NC-DS-ARRAY-001-06, defect: "reversedCopy reverses in place" }
+  - { id: NC-DS-ARRAY-001-07, defect: "sumRange wraps around on overflow" }
+  - { id: NC-DS-ARRAY-001-08, defect: "sumRange throws on a partial-sum overflow even when the exact sum fits" }
+  - { id: NC-DS-ARRAY-001-09, defect: "sumRange does not reject from > to" }
+  - { id: NC-DS-ARRAY-001-10, defect: "sumRange includes the element at toExclusive" }
+  - { id: NC-DS-ARRAY-001-11, defect: "sumRange rejects an empty range at the end of the array" }
+  - { id: NC-DS-ARRAY-001-12, defect: "sumRange reports the wrong values in its error message" }
+mutation:
+  tool: pit
+  status: not-run
+  notes: "PIT has not been run. The negative controls above are hand-written defects, not a substitute for mutation testing."
+limitations:
+  - "Complexity (linear time, O(1) extra space for sumRange and indexOfFirstNegative) is reasoned from the reference solution and is not machine-checked. The exercise states it as guidance, not as a contract."
+  - "Exhaustive coverage is bounded: arrays of length 0..5 over five values. Longer arrays and other values are covered by sampled and stress tests only."
+  - "Concurrency is out of scope: the methods are pure functions of their arguments."

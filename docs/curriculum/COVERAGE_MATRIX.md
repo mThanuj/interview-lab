@@ -7,7 +7,7 @@ Status values: **Not started**, **Planned** (scope approved, no units), **In pro
 | Domain | Directory | Spec § | Levels | Units | Status |
 |---|---|---|---|---|---|
 | Java fundamentals | `010-java-fundamentals` | 5.4 | foundation → capstone | 0 | Not started |
-| Data structures | `020-data-structures` | 5.1 | foundation → capstone | 0 | Not started |
+| Data structures | `020-data-structures` | 5.1 | foundation → capstone | 2 | In progress (foundation: arrays) |
 | Algorithms | `030-algorithms` | 5.2 | foundation → capstone | 0 | Not started |
 | Problem solving | `040-problem-solving` | 5.3 | foundation → capstone | 0 | Not started |
 | Java internals | `050-java-internals` | 5.4 | foundation → capstone | 0 | Not started |
@@ -27,4 +27,5 @@ Every unit gets one row here when it is added. A unit is added only when it maps
 
 | Unit ID | Concepts | Competencies | Objectives | Prerequisites | Mastery criteria | Exercises | Assessments | Coverage status |
 |---|---|---|---|---|---|---|---|---|
-| _none yet_ | | | | | | | | |
+| DS-ARRAY-001 | implementation of contiguous arrays, half-open ranges, copy semantics, overflow | implementation, testing | Explain indexing; copy and sum with contracts; report overflow and invalid ranges | none | Assessment passed unaided; exercise tests pass under `learner-verify` | DS-ARRAY-001-E1 | assessment.md | Authored; reference verified (pending owner run) |
+| DS-ARRAY-002 | running totals, two-dimensional traversal, jagged-input rejection | implementation, testing | Compute prefix sums in one pass; transpose a rectangular matrix | DS-ARRAY-001 | Assessment passed unaided; exercise tests pass under `learner-verify` | DS-ARRAY-002-E1 | assessment.md | Authored; reference verified (pending owner run) |

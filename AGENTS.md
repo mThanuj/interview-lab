@@ -1,0 +1,47 @@
+# Instructions for AI assistants and contributors
+
+Interview Lab is a repository-first Java learning environment. It is fully usable without any AI assistant. These instructions apply to any assistant, and to humans, working on the repository itself.
+
+## Ground rules
+
+- **Public sources only.** Use only public registries and hosts: Maven Central, public GitHub, public package registries. Do not add any internal or private host, mirror, tool, or path anywhere. `NonPublicHostScanner` runs in the default build and fails on violations.
+- **Identity.** Commit with the repository's own identity (`git config user.name` / `user.email` as set locally). Do not add AI attribution lines to commits, PR bodies, docs, or code comments.
+- **No telemetry, no hidden network calls.** Nothing in the repo may send learner data anywhere.
+- **Never overwrite learner work.** Tooling and assistants must not modify a learner's implementation under `modules/`. Published starters are frozen: change them only in a backward-compatible way, and record contract changes in the decision log.
+- **Never push or publish without the owner's explicit approval.** Work is committed locally.
+
+## Process
+
+- Work happens in phases with human approval gates. Read `docs/planning/IMPLEMENTATION_PLAN.md` and `docs/planning/PROGRESS.md` first. Do not start the next phase until the owner approves.
+- Test first. Do not claim anything passes without running it and seeing the output. Report what was verified and what was not.
+- Never disable, skip, or weaken a test to get a green build.
+- Record decisions in `docs/planning/DECISION_LOG.md` and keep `PROGRESS.md` current.
+
+## Exercise verification is mandatory
+
+Every exercise, assessment, and reference solution follows `docs/testing/VERIFICATION_POLICY.md` and the checklist in `docs/curriculum/EXERCISE_AUTHORING_STANDARD.md`. In short:
+
+- Analyse the input domain before writing tests. Record it in the unit's `verification.yaml`.
+- Examples from the problem statement are never sufficient. Cover partitions, boundaries, invalid input, exact exception messages, and failure atomicity.
+- Use exhaustive tests where the domain is small, property and differential tests with independent oracles, seeded random tests, and metamorphic relations. Label each claim `exhaustive`, `tested`, `sampled`, `reasoned`, or `unverified`. Never call sampled coverage exhaustive.
+- Write negative controls (deliberately defective implementations) under `reference-solutions/<module>/negative-controls/`. Every control must fail at least one provided test. An exercise is not "verified" while a known materially incorrect implementation passes.
+- Full verification (`-P learner-verify`), not quick verification, decides completion.
+- The reference solution must pass every exercise test, including stress, under `-P reference-verify`.
+- Contracts in Javadoc must be exact: types, messages, validation order, and overflow semantics. Tests enforce documented behaviour only.
+
+## Building and checking
+
+JDK 25 is required; set `JAVA_HOME` to it. Use the Maven Wrapper from the repository root.
+
+| Purpose | Command |
+|---|---|
+| Default build (tooling, integrity, curriculum validation, starters compile) | `./mvnw -B verify` |
+| Quick learner check | `./mvnw -P learner-quick -pl modules/<module> -am verify` |
+| Full learner check (completion) | `./mvnw -P learner-verify -pl modules/<module> -am verify` |
+| Stress learner check | `./mvnw -P learner-stress -pl modules/<module> -am verify` |
+| Reference solutions | `./mvnw -P reference-verify -pl modules/<module> -am verify` |
+| Negative controls | `tooling/scripts/negative-controls.sh <module>` |
+
+## Optional assistant roles
+
+When a learner asks for help, respect their learning mode. By default act as a Socratic mentor: ask guiding questions, point to the relevant hint level, and do not reveal a solution unless the learner explicitly asks. Keep assisted and unassisted attempts distinct. Context sent to any assistant must contain only what the learner selects.

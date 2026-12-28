@@ -1,0 +1,41 @@
+schemaVersion: 1
+id: DS-ARRAY-002
+title: Array traversal
+domain: data-structures
+level: foundation
+topic: arrays
+subtopic: traversal
+order: 10
+prerequisites:
+  - DS-ARRAY-001
+objectives:
+  - Walk an array once while carrying state from one element to the next
+  - Traverse a two-dimensional array and build its transpose
+  - Reject jagged input before doing any work
+competencies:
+  - implementation
+  - testing
+effort: 2h
+exercises:
+  - DS-ARRAY-002-E1
+patterns:
+  - prefix sums
+docs: README.md
+hints: hints/
+assessment: assessment.md
+infrastructure: []
+starter:
+  mainRoot: modules/020-data-structures/src/main/java
+  package: com.interviewlab.datastructures.l010_foundation.t010_arrays.s020_traversal
+tests:
+  selectors:
+    - com.interviewlab.datastructures.l010_foundation.t010_arrays.s020_traversal.ArrayTraversalTest
+    - com.interviewlab.datastructures.l010_foundation.t010_arrays.s020_traversal.ArrayTraversalFullTest
+    - com.interviewlab.datastructures.l010_foundation.t010_arrays.s020_traversal.ArrayTraversalStressTest
+reference:
+  overlay: reference-solutions/020-data-structures/src/main/java
+  required: true
+revision:
+  authoredAt: 2026-12-28
+  lastReviewed: 2026-12-28
+curriculumVersion: 1

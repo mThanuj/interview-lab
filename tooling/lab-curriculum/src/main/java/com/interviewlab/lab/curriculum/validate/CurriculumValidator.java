@@ -4,9 +4,12 @@ import com.interviewlab.lab.curriculum.load.UnitLoader;
 import com.interviewlab.lab.curriculum.load.UnitLoader.LoadedUnit;
 import com.interviewlab.lab.curriculum.model.UnitMetadata;
 import com.interviewlab.lab.curriculum.model.Violation;
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -43,6 +46,7 @@ public final class CurriculumValidator {
     for (LoadedUnit unit : loaded.units()) {
       checkUnit(unit, curriculum, repoRoot, out);
     }
+    out.addAll(VerificationChecker.check(loaded.units(), repoRoot));
     checkDuplicates(loaded.units(), out);
     checkGraph(loaded.units(), out);
     out.addAll(LinkChecker.check(curriculum));
@@ -50,7 +54,7 @@ public final class CurriculumValidator {
   }
 
   private static void checkUnit(
-      LoadedUnit unit, Path curriculum, Path repoRoot, List<Violation> out) {
+      LoadedUnit unit, Path curriculum, Path repoRoot, List<Violation> out) throws IOException {
     UnitMetadata m = unit.metadata();
     Path file = unit.unitFile();
 
@@ -91,6 +95,53 @@ public final class CurriculumValidator {
     checkLayout(unit, curriculum, out);
     checkFiles(unit, out);
     checkStarterAndReference(unit, repoRoot, out);
+    checkOverlay(unit, repoRoot, out);
+  }
+
+  /**
+   * A reference overlay mirrors its starter: the same {@code .java} files, at the same relative paths.
+   * Only checked when both trees exist; a missing tree is reported by checkStarterAndReference.
+   */
+  private static void checkOverlay(LoadedUnit unit, Path repoRoot, List<Violation> out)
+      throws IOException {
+    UnitMetadata m = unit.metadata();
+    if (m.starter() == null
+        || m.reference() == null
+        || !notBlank(m.starter().mainRoot())
+        || !notBlank(m.reference().overlay())) {
+      return;
+    }
+    Path starter = repoRoot.resolve(m.starter().mainRoot());
+    Path overlay = repoRoot.resolve(m.reference().overlay());
+    if (!Files.isDirectory(starter) || !Files.isDirectory(overlay)) {
+      return;
+    }
+    Set<String> starterFiles = javaFiles(starter);
+    Set<String> overlayFiles = javaFiles(overlay);
+    for (String file : starterFiles) {
+      if (!overlayFiles.contains(file)) {
+        out.add(
+            new Violation(
+                "OVERLAY_MISMATCH", unit.unitFile(), "reference overlay is missing " + file));
+      }
+    }
+    for (String file : overlayFiles) {
+      if (!starterFiles.contains(file)) {
+        out.add(
+            new Violation(
+                "OVERLAY_MISMATCH",
+                unit.unitFile(),
+                "reference overlay has " + file + " with no starter counterpart"));
+      }
+    }
+  }
+
+  private static Set<String> javaFiles(Path root) throws IOException {
+    try (Stream<Path> walk = Files.walk(root)) {
+      return walk.filter(p -> p.toString().endsWith(".java") && Files.isRegularFile(p))
+          .map(p -> root.relativize(p).toString().replace(File.separatorChar, '/'))
+          .collect(Collectors.toCollection(TreeSet::new));
+    }
   }
 
   /** A unit sits at domain/level/topic/subtopic/unit. Each directory's name matches the metadata. */
