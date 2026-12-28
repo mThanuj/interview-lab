@@ -4,7 +4,7 @@
 
 - **Phase 0:** approved and committed locally (`64b2132`, `198d585`). Not pushed.
 - **Phase 1:** verified on the owner's terminal (`./mvnw verify`, JDK 25). Approved by the owner. Committed locally as `a0c9d0d`. Not pushed.
-- **Phase 2:** verified on the owner's terminal: `./mvnw verify` BUILD SUCCESS, 33 `lab-curriculum` tests, 0 failures, 0 errors. Committed locally, awaiting the owner's approval. Not pushed.
+- **Phase 2:** verified on the owner's terminal: `./mvnw verify` BUILD SUCCESS, 33 `lab-curriculum` tests, 0 failures, 0 errors. Approved by the owner. Committed locally as `e8ed051`. Not pushed.
 
 ## Verification evidence
 
@@ -46,7 +46,7 @@ The harness runs were done with `javac` and a throwaway `/tmp` program. They don
 
 ## Next step
 
-Phase 2 (curriculum infrastructure): verified on the owner's terminal and committed locally. Awaiting the owner's approval before Phase 3.
+Phase 3 (vertical slice): plan drafted, awaiting the owner's approval before any code is written.
 
 ## Phase 2 status
 
