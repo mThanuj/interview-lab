@@ -4,8 +4,9 @@
 
 - **Phase 0:** approved and committed locally (`64b2132`, `198d585`). Not pushed.
 - **Phase 1:** verified on the owner's terminal (`./mvnw verify`, JDK 25). Approved by the owner. Committed locally as `a0c9d0d`. Not pushed.
-- **Phase 2:** verified on the owner's terminal: `./mvnw verify` BUILD SUCCESS, 33 `lab-curriculum` tests, 0 failures, 0 errors. Approved by the owner. Committed locally as `e8ed051` (approval recorded in `5e04f2e`). Not pushed.
-- **Phase 3:** verified under Maven (all profiles and the negative controls). Committed locally. Awaiting the owner's approval. Not pushed.
+- **Phase 2:** verified on the owner's terminal: `./mvnw verify` BUILD SUCCESS, 33 `lab-curriculum` tests, 0 failures, 0 errors. Approved by the owner. Committed locally as `e8ed051` (approval recorded in `5e04f2e`).
+- **Phase 3:** verified under Maven (all profiles and the negative controls). Approved by the owner. Committed locally as `06b62b1`. Pushed to `origin` from 2026-12-28 (D-031).
+- **Phase 4:** plan being drafted; no code until the owner approves it.
 
 ## Verification evidence
 
@@ -59,7 +60,7 @@ See the end of this file (Phase 3).
   - The unit template, filled in, validates to 0 violations.
 - Owner's terminal run (`./mvnw verify`, JDK 25): BUILD SUCCESS, all four modules. Surefire reports for `lab-curriculum`: 33 tests, 0 failures, 0 errors (`NonPublicHostScannerTest` 8, `RepositoryIntegrityTest` 1, `CurriculumValidatorTest` 22, `RepositoryCurriculumTest` 1, `UnitTemplateTest` 1).
 
-## Phase 3 status (vertical slice): verified, awaiting the owner's approval
+## Phase 3 status (vertical slice): approved
 
 Approved 2026-12-28, then amended the same day after the owner's verification policy (D-023, D-025 to D-030). Nothing from Phase 3 is committed or pushed.
 
@@ -117,4 +118,4 @@ Other audit findings, all fixed: the first `ArrayTraversalTest` did not compile 
 
 ### Next step
 
-Owner approval of Phase 3. Phase 4 (CLI and progress) does not start before that approval. Push stays on hold (OD-003).
+Phase 4 plan, for the owner's approval. Pushes happen at verified task boundaries (D-031).

@@ -13,8 +13,8 @@ Every phase that publishes exercises or assessments must meet [`docs/testing/VER
 | 0 | Architecture and planning | Approved 2026-12-28; committed locally as 64b2132 |
 | 1 | Repository and build foundation | Approved 2026-12-28; committed locally as a0c9d0d |
 | 2 | Curriculum infrastructure (metadata schema, DAG, validators, templates) | Approved 2026-12-28; committed locally as e8ed051 |
-| 3 | Complete vertical slice (array fundamentals and traversal, end to end) | In progress. Verification gaps found; amended plan awaiting approval |
-| 4 | Learning CLI and progress foundation | Not started |
+| 3 | Complete vertical slice (array fundamentals and traversal, end to end) | Approved 2026-12-28; committed locally as 06b62b1. jqwik, PIT, `assessment` profile, and `UNCOVERED_FAILURE` remain open (OD-005) |
+| 4 | Learning CLI and progress foundation | Plan awaiting the owner's approval |
 | 5 | Documentation portal | Not started |
 | 6 | Core computer science curriculum | Not started |
 | 7 | Advanced Java engineering (internals, concurrency, advanced testing, LLD, performance) | Not started |

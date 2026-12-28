@@ -5,7 +5,8 @@ Read `AGENTS.md` first. Everything there applies. This file adds only what is sp
 ## Start of every session
 
 1. Read `docs/planning/PROGRESS.md` (current state and evidence), `docs/planning/IMPLEMENTATION_PLAN.md` (phases), and `docs/planning/DECISION_LOG.md` (accepted decisions and open questions).
-2. Do not start a new phase, and do not push, without the owner's explicit approval.
+2. Do not start a new phase without the owner's explicit approval.
+3. Push to `origin` periodically, at verified task boundaries (owner's standing instruction, 2026-12-28). Never force-push. Do not push unverified or failing work, and run the repository host scan first.
 
 ## Working rules
 

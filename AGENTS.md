@@ -8,7 +8,7 @@ Interview Lab is a repository-first Java learning environment. It is fully usabl
 - **Identity.** Commit with the repository's own identity (`git config user.name` / `user.email` as set locally). Do not add AI attribution lines to commits, PR bodies, docs, or code comments.
 - **No telemetry, no hidden network calls.** Nothing in the repo may send learner data anywhere.
 - **Never overwrite learner work.** Tooling and assistants must not modify a learner's implementation under `modules/`. Published starters are frozen: change them only in a backward-compatible way, and record contract changes in the decision log.
-- **Never push or publish without the owner's explicit approval.** Work is committed locally.
+- **Push only at verified task boundaries.** The owner asked for periodic pushes to `origin` (2026-12-28). Never force-push, never push work that fails verification, and never publish anything else (releases, tags, packages) without the owner's approval.
 
 ## Process
 
