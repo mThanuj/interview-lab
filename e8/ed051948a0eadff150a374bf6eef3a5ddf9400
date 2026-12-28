@@ -1,0 +1,56 @@
+curriculum/README.md
+  h_2d5efb96d9194b 1-66
+curriculum/_templates/unit/README.md
+  h_2d5efb96d9194b 1-15
+curriculum/_templates/unit/assessment.md
+  h_2d5efb96d9194b 1-3
+curriculum/_templates/unit/hints/1.md
+  h_2d5efb96d9194b 1
+curriculum/_templates/unit/hints/2.md
+  h_2d5efb96d9194b 1
+curriculum/_templates/unit/hints/3.md
+  h_2d5efb96d9194b 1
+curriculum/_templates/unit/hints/4.md
+  h_2d5efb96d9194b 1
+curriculum/_templates/unit/hints/5.md
+  h_2d5efb96d9194b 1
+curriculum/_templates/unit/unit.yaml
+  h_2d5efb96d9194b 1-26
+docs/architecture/adr/0007-curriculum-validation-and-unit-identity.md
+  h_2d5efb96d9194b 1-28
+docs/curriculum/COVERAGE_MATRIX.md
+  h_2d5efb96d9194b 26
+docs/planning/PROGRESS.md
+  h_2d5efb96d9194b 7,49-59
+pom.xml
+  h_2d5efb96d9194b 36,52-58
+tooling/lab-curriculum/pom.xml
+  h_2d5efb96d9194b 19-22
+tooling/lab-curriculum/src/main/java/com/interviewlab/lab/curriculum/load/UnitLoader.java
+  h_2d5efb96d9194b 1-63
+tooling/lab-curriculum/src/main/java/com/interviewlab/lab/curriculum/model/UnitMetadata.java
+  h_2d5efb96d9194b 1-59
+tooling/lab-curriculum/src/main/java/com/interviewlab/lab/curriculum/model/Violation.java
+  h_2d5efb96d9194b 1-6
+tooling/lab-curriculum/src/main/java/com/interviewlab/lab/curriculum/validate/CurriculumValidator.java
+  h_2d5efb96d9194b 1-323
+tooling/lab-curriculum/src/main/java/com/interviewlab/lab/curriculum/validate/LinkChecker.java
+  h_2d5efb96d9194b 1-56
+tooling/lab-curriculum/src/test/java/com/interviewlab/lab/curriculum/validate/CurriculumValidatorTest.java
+  h_2d5efb96d9194b 1-252
+tooling/lab-curriculum/src/test/java/com/interviewlab/lab/curriculum/validate/RepositoryCurriculumTest.java
+  h_2d5efb96d9194b 1-36
+tooling/lab-curriculum/src/test/java/com/interviewlab/lab/curriculum/validate/UnitTemplateTest.java
+  h_2d5efb96d9194b 1-50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "e8ed051948a0eadff150a374bf6eef3a5ddf9400",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
