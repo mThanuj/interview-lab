@@ -2,32 +2,48 @@
 
 ## Current state (2026-12-28)
 
-- **Phase 0:** design approved and planning documents approved by the owner. Committed locally as `64b2132`. Not pushed.
-- **Phase 1:** not started. Waiting for the owner's go-ahead.
+- **Phase 0:** approved and committed locally (`64b2132`, `198d585`). Not pushed.
+- **Phase 1:** verified on the owner's terminal (`./mvnw verify`, JDK 25). Committed locally, pending the owner's approval. Not pushed.
 
 ## Verification evidence
 
 | Check | Result | Evidence |
 |---|---|---|
-| Repo-local git identity set to `mthanuj` / personal email | Verified | `git config --get user.name` and `user.email` returned the personal values |
-| Commit and tag signing disabled for this repo | Verified | `git config --get commit.gpgsign` and `tag.gpgsign` both returned `false`. The global `commit.gpgsign=true` and `gpg.x509.program` are unchanged, which is intentional. |
-| `./mvnw verify` | Not run | No build exists yet. Phase 1 creates it. |
-| Curriculum validators | Not run | Validators are built in Phase 2. |
-| No-external-host scan | Not run | Built in Phase 1. |
+| Repo-local git identity set to `mthanuj` / personal email | Verified | `git config --get` returned the personal values |
+| Commit and tag signing disabled for this repo | Verified | `git config --get commit.gpgsign` and `tag.gpgsign` both `false` |
+| `.idea/` and `InterviewLab.iml` unstaged | Verified | `git diff --cached --name-only` is empty; the files show as untracked |
+| No Apple references in `docs/` | Verified | grep returned no matches |
+| Scanner compiles | Verified | `javac --release 25 -Xlint:all` on `NonPublicHostScanner.java` had no warnings or errors |
+| Scanner against the repo | Verified (harness) | `NonPublicHostScanner.defaults().scan(repo)` returned 0 findings |
+| Scanner catches a seeded violation | Verified (harness) | A temp file with the denylisted host gave 1 finding at the right file and line |
+| `./mvnw verify` | **Verified (owner's terminal, JDK 25)** | Reactor: Interview Lab, Lab Support, Lab Curriculum, Lab Progress all SUCCESS, `BUILD SUCCESS` |
+| JUnit: `NonPublicHostScannerTest` | **Verified (owner's run)** | Surefire report: 8 tests, 0 failures, 0 errors |
+| JUnit: `RepositoryIntegrityTest` | **Verified (owner's run)** | Surefire report: 1 test, 0 failures; the repo has no non-public host references |
+| Maven wrapper pinned | Verified | `.mvn/wrapper/maven-wrapper.properties`: `distributionUrl` for apache-maven 3.9.16 |
+| CI workflow | **Not run** | Needs a push, which is pending. Not part of Phase 1 acceptance. |
 
-No tests were executed in Phase 0, and none are claimed.
+**Why Maven and JUnit did not run here:** the Java process in this session cannot open network sockets. Maven and a plain JVM request both fail with `Operation not permitted`, while curl reaches Maven Central. Per the owner's verification rule, retrying with the sandbox disabled was tried and did not help, so the exact commands are handed to the owner instead of guessed. No configuration was changed to get around this.
+
+The harness runs were done with `javac` and a throwaway `/tmp` program. They don't replace the JUnit suite.
 
 ## Completed work
 
-- Phase 0 design sections 1–8, approved by the owner.
-- Planning documents: `PROJECT_SPEC.md`, `IMPLEMENTATION_PLAN.md`, `DECISION_LOG.md`, `PROGRESS.md`, `KNOWN_LIMITATIONS.md`.
-- Curriculum documents: `docs/curriculum/COVERAGE_MATRIX.md`, `docs/curriculum/ROADMAP.md`.
-- Architecture: `docs/architecture/README.md` and ADRs 0001–0006.
+- Phase 0 design and planning documents (committed).
+- Phase 1 files, uncommitted:
+  - Root `pom.xml` (parent, dependency management, Enforcer for JDK 25 and Maven 3.9+).
+  - Module POMs for `tooling/lab-support`, `tooling/lab-curriculum`, `tooling/lab-progress`.
+  - `.gitignore`.
+  - `tooling/lab-curriculum`: `NonPublicHostScanner` and its tests, `RepositoryIntegrityTest`.
+  - Skeletons: `package-info.java` in `lab-support` and `lab-progress`.
+  - `.github/workflows/ci.yml` (public actions only).
+  - `README.md`, `CONTRIBUTING.md`.
 
-## Remaining for Phase 0
+## Remaining for Phase 1
 
-- Owner answers to OD-001 (licence) and OD-003 (repo creation).
+1. Owner approval of Phase 1 (this commit).
+2. LICENSE (OD-001), pending the owner's choice.
+3. The CI workflow runs on the first push, which needs OD-003 (repo creation).
 
 ## Next step
 
-When Phase 0 is approved, begin Phase 1 with step 1 of `IMPLEMENTATION_PLAN.md`.
+On approval, begin Phase 2 (curriculum infrastructure) with a detailed task list.

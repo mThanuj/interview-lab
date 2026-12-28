@@ -29,9 +29,9 @@ Each phase ends with a verification report and a human approval gate. The next p
 1. **Git hygiene.** Add `.gitignore` covering `.idea/`, `*.iml`, `.lab/`, `target/`, `out/`. Unstage the `.idea/` files and `InterviewLab.iml` that are currently staged. Confirm the staged set is empty before the first real commit.
 2. **Root POM.** Packaging `pom`. Set Java release 25, UTF-8, and centralised dependency and plugin management. Add the module list: `tooling/lab-support`, `tooling/lab-curriculum`, `tooling/lab-progress`.
 3. **Maven Wrapper.** Pin Maven 3.9.x (stable). Add `mvnw`, `mvnw.cmd`, and `.mvn/wrapper/`.
-4. **Module skeletons.** One empty module each for `lab-support`, `lab-curriculum`, and `lab-progress`. Each has a single trivial test so the test pipeline is exercised.
+4. **Module skeletons.** One module each for `lab-support`, `lab-curriculum`, and `lab-progress`. `lab-support` and `lab-progress` contain only a `package-info.java`, with no tests yet. `lab-curriculum` contains the integrity scanner and its tests, since that is the Phase 1 functionality.
 5. **Non-public host integrity check (test first).** Write a failing test that seeds a file containing a denylisted host and asserts the scanner reports it. Then implement the scanner in `lab-curriculum` and make the test pass. The denylist lives in the scanner's source, not in these docs. The scan runs over all tracked text files.
-6. **Repo-integrity profile.** Bind the scanner and the validators to a `integrity` profile, and run it as part of the default `verify`.
+6. **Repo-integrity check in the default build.** `RepositoryIntegrityTest` runs the scanner over the whole repository during the default `verify`. No separate profile is needed in Phase 1. Validators join this check in Phase 2.
 7. **CI workflow.** A GitHub Actions workflow on public runners with JDK 25 that runs `./mvnw -B verify`.
 8. **Docs.** `README.md` (purpose, prerequisites, build command), `CONTRIBUTING.md` (identity, public-dependencies rule, commit conventions), and the ADRs listed in `docs/architecture/adr/`.
 9. **LICENSE.** Deferred until the owner picks a licence (open decision).

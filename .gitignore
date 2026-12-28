@@ -1,0 +1,20 @@
+# Build output
+target/
+out/
+dist/
+
+# Dependencies
+node_modules/
+
+# Learner progress and assessment attempts (local by default; see CONTRIBUTING.md)
+.lab/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# OS files
+.DS_Store
+Thumbs.db
