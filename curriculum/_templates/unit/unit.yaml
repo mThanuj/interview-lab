@@ -1,0 +1,26 @@
+# Unit metadata. Copy this folder into the curriculum, replace every __TOKEN__,
+# and keep the directory names in step with the metadata (see curriculum/README.md).
+schemaVersion: 1
+id: __ID__
+title: __TITLE__
+domain: __DOMAIN__
+level: __LEVEL__
+topic: __TOPIC__
+subtopic: __SUBTOPIC__
+order: __ORDER__
+prerequisites: []
+objectives:
+  - __OBJECTIVE__
+competencies:
+  - implementation
+effort: 2h
+exercises: []
+patterns: []
+docs: README.md
+hints: hints/
+assessment: assessment.md
+infrastructure: []
+revision:
+  authoredAt: __DATE__
+  lastReviewed: __DATE__
+curriculumVersion: 1

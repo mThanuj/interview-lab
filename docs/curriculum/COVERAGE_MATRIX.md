@@ -23,7 +23,7 @@ Status values: **Not started**, **Planned** (scope approved, no units), **In pro
 
 ## Per-unit matrix (template)
 
-Every unit gets one row here when it is added. A unit is added only when it maps to a stated objective.
+Every unit gets one row here when it is added. A unit is added only when it maps to a stated objective. Start a new unit from `curriculum/_templates/unit/` (see `curriculum/README.md`).
 
 | Unit ID | Concepts | Competencies | Objectives | Prerequisites | Mastery criteria | Exercises | Assessments | Coverage status |
 |---|---|---|---|---|---|---|---|---|

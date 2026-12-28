@@ -4,6 +4,7 @@
 
 - **Phase 0:** approved and committed locally (`64b2132`, `198d585`). Not pushed.
 - **Phase 1:** verified on the owner's terminal (`./mvnw verify`, JDK 25). Approved by the owner. Committed locally as `a0c9d0d`. Not pushed.
+- **Phase 2:** verified on the owner's terminal: `./mvnw verify` BUILD SUCCESS, 33 `lab-curriculum` tests, 0 failures, 0 errors. Committed locally, awaiting the owner's approval. Not pushed.
 
 ## Verification evidence
 
@@ -45,4 +46,14 @@ The harness runs were done with `javac` and a throwaway `/tmp` program. They don
 
 ## Next step
 
-Phase 2 (curriculum infrastructure): detailed task list to be approved by the owner before any code is written.
+Phase 2 (curriculum infrastructure): verified on the owner's terminal and committed locally. Awaiting the owner's approval before Phase 3.
+
+## Phase 2 status
+
+- Approved by the owner. Tasks 1–7 written: Jackson dependency, metadata model, strict loader, validators (22 codes), template and curriculum docs, ADR-0007.
+- Verified here, without JUnit (`javac` plus a `/tmp` harness, not the test suite):
+  - All main sources compile with `--release 25 -Xlint:all`, against Jackson 2.23.1.
+  - The repo's curriculum validates to 0 violations.
+  - 21 fixture scenarios, one per validator, each produce the expected code. A valid unit produces none.
+  - The unit template, filled in, validates to 0 violations.
+- Owner's terminal run (`./mvnw verify`, JDK 25): BUILD SUCCESS, all four modules. Surefire reports for `lab-curriculum`: 33 tests, 0 failures, 0 errors (`NonPublicHostScannerTest` 8, `RepositoryIntegrityTest` 1, `CurriculumValidatorTest` 22, `RepositoryCurriculumTest` 1, `UnitTemplateTest` 1).
