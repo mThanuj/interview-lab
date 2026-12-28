@@ -19,7 +19,7 @@ Accepted decisions, newest last. Each decision that changes the architecture als
 | D-013 | 2026-12-28 | Upstream is planned as a public GitHub repo under the personal account. Creating the repo and pushing are outward-facing actions and wait for owner confirmation. | Accepted, action pending | ADR-0006 |
 | D-014 | 2026-12-28 | Planning documents live at the paths in the owner's specification, not at the skill default path. | Accepted | Planning README |
 | D-015 | 2026-12-28 | Tooling never writes learner code. Published starters are frozen. Breaking contract changes receive a new unit ID. | Accepted | Architecture README |
-| D-016 | 2026-12-28 | Phase 0 documents are left uncommitted until the owner reviews them. | Accepted | IMPLEMENTATION_PLAN |
+| D-016 | 2026-12-28 | Phase 0 documents are committed locally only after the owner approves them. Nothing is pushed until the owner asks. | Accepted, applied (64b2132) | IMPLEMENTATION_PLAN |
 
 ## Open decisions
 

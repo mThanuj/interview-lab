@@ -12,7 +12,7 @@
 
 - **Session tooling.** The development session runs through an external tooling layer that is outside the repo's control. The repo has no runtime dependency on it.
 - **The owner's specification is recorded in condensed form** in `PROJECT_SPEC.md`. The full specification supplied on 2026-12-28 is authoritative.
-- **Phase 0 documents are uncommitted** until review (D-016).
+- **Phase 0 documents were committed locally** (64b2132) after owner approval (D-016). Nothing is pushed.
 
 ## Curriculum risks
 

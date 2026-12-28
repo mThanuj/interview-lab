@@ -2,8 +2,8 @@
 
 ## Current state (2026-12-28)
 
-- **Phase 0:** design approved, planning documents written. Documents are uncommitted and waiting for owner review.
-- **Phase 1:** not started. Waiting for Phase 0 approval.
+- **Phase 0:** design approved and planning documents approved by the owner. Committed locally as `64b2132`. Not pushed.
+- **Phase 1:** not started. Waiting for the owner's go-ahead.
 
 ## Verification evidence
 
@@ -26,7 +26,6 @@ No tests were executed in Phase 0, and none are claimed.
 
 ## Remaining for Phase 0
 
-- Owner review of the written documents.
 - Owner answers to OD-001 (licence) and OD-003 (repo creation).
 
 ## Next step

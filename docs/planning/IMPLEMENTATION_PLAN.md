@@ -6,7 +6,7 @@ Each phase ends with a verification report and a human approval gate. The next p
 
 | Phase | Goal | Status |
 |---|---|---|
-| 0 | Architecture and planning | Design approved 2026-12-28; docs written (uncommitted) |
+| 0 | Architecture and planning | Approved 2026-12-28; committed locally as 64b2132 |
 | 1 | Repository and build foundation | Pending approval |
 | 2 | Curriculum infrastructure (metadata schema, DAG, validators, templates) | Not started |
 | 3 | Complete vertical slice (array fundamentals and traversal, end to end) | Not started |
