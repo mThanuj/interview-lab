@@ -1,0 +1,63 @@
+curriculum/020-data-structures/010-foundation/010-arrays/010-fundamentals/010-array-basics/hints/1.md
+  s_a938fd3595b8fe::t_edb8f4c50f2d72 1
+curriculum/020-data-structures/010-foundation/010-arrays/010-fundamentals/010-array-basics/hints/2.md
+  s_a938fd3595b8fe::t_67e8e3da64e99b 1
+curriculum/020-data-structures/010-foundation/010-arrays/010-fundamentals/010-array-basics/hints/4.md
+  s_a938fd3595b8fe::t_17b2f871a2b7ba 1
+curriculum/020-data-structures/010-foundation/010-arrays/010-fundamentals/010-array-basics/hints/5.md
+  s_a938fd3595b8fe::t_456e992caef105 1
+curriculum/020-data-structures/010-foundation/010-arrays/010-fundamentals/README.md
+  s_a938fd3595b8fe::t_853fa8341b0341 1-19
+curriculum/020-data-structures/010-foundation/010-arrays/020-traversal/010-array-traversal/hints/1.md
+  s_a938fd3595b8fe::t_b8263bb9fbf6d5 1
+curriculum/020-data-structures/010-foundation/010-arrays/020-traversal/010-array-traversal/hints/2.md
+  s_a938fd3595b8fe::t_689451ce0b9351 1
+curriculum/020-data-structures/010-foundation/010-arrays/020-traversal/010-array-traversal/hints/3.md
+  s_a938fd3595b8fe::t_22c314c4864eae 1-17
+curriculum/020-data-structures/010-foundation/010-arrays/020-traversal/010-array-traversal/hints/5.md
+  s_a938fd3595b8fe::t_9e8f2fdd9551f3 1
+curriculum/020-data-structures/010-foundation/010-arrays/020-traversal/README.md
+  s_a938fd3595b8fe::t_e2325d03eb88a9 1-18
+curriculum/020-data-structures/010-foundation/010-arrays/README.md
+  s_a938fd3595b8fe::t_3ed0e704d26d6a 1-16
+curriculum/020-data-structures/010-foundation/README.md
+  s_a938fd3595b8fe::t_21db191c76d243 1-22
+curriculum/020-data-structures/README.md
+  s_a938fd3595b8fe::t_77fd649f6c19be 1-18
+docs/curriculum/EXERCISE_AUTHORING_STANDARD.md
+  s_a938fd3595b8fe::t_a349249bf36d1d 1-57
+docs/testing/VERIFICATION_POLICY.md
+  s_a938fd3595b8fe::t_02e3fef22333f3 1-112
+modules/020-data-structures/src/test/learner/java/com/interviewlab/datastructures/l010_foundation/t010_arrays/s010_fundamentals/ArrayBasicsLearnerTest.java
+  s_a938fd3595b8fe::t_3e12d94a6594b0 1-13
+pom.xml
+  s_a938fd3595b8fe::t_4f9dbfca998c19 26-27,43-47,91-97
+tooling/lab-curriculum/src/test/java/com/interviewlab/lab/curriculum/validate/OverlayCheckTest.java
+  s_a938fd3595b8fe::t_27b219e8358bba 1-85
+tooling/lab-support/src/main/java/com/interviewlab/lab/support/NotImplementedYet.java
+  s_a938fd3595b8fe::t_1085bd51a2dfde 1-16
+tooling/lab-support/src/test/java/com/interviewlab/lab/support/NotImplementedYetTest.java
+  s_a938fd3595b8fe::t_59dd140b712998 1-15
+tooling/lab-verify/pom.xml
+  s_a938fd3595b8fe::t_1cafb4cac98216 1-30
+tooling/lab-verify/src/main/java/com/interviewlab/lab/verify/Verdict.java
+  s_a938fd3595b8fe::t_0545da29a55904 1-11
+tooling/lab-verify/src/main/java/com/interviewlab/lab/verify/VerdictReport.java
+  s_a938fd3595b8fe::t_4e4294a529c429 1-4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "06b62b1fbc73be4f21056c3d78f173598123a1a0",
+  "prompts": {},
+  "sessions": {
+    "s_a938fd3595b8fe": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7ff195d7-74cb-4f25-9c6a-704e1ba4dd98",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
