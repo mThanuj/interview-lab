@@ -1,0 +1,51 @@
+# Implementation Plan
+
+Each phase ends with a verification report and a human approval gate. The next phase does not start until the owner approves.
+
+## Phase summary
+
+| Phase | Goal | Status |
+|---|---|---|
+| 0 | Architecture and planning | Design approved 2026-12-28; docs written (uncommitted) |
+| 1 | Repository and build foundation | Pending approval |
+| 2 | Curriculum infrastructure (metadata schema, DAG, validators, templates) | Not started |
+| 3 | Complete vertical slice (array fundamentals and traversal, end to end) | Not started |
+| 4 | Learning CLI and progress foundation | Not started |
+| 5 | Documentation portal | Not started |
+| 6 | Core computer science curriculum | Not started |
+| 7 | Advanced Java engineering (internals, concurrency, advanced testing, LLD, performance) | Not started |
+| 8 | Backend and system fundamentals (databases, networking, HLD, backend, infrastructure) | Not started |
+| 9 | Distributed and production engineering (messaging, caching, resilience, observability, Kubernetes) | Not started |
+| 10 | Capstones and interview preparation | Not started |
+| 11 | Advanced learning management (spaced repetition, regression, migration tooling, AI context packages) | Not started |
+| 12 | Comprehensive verification and refinement | Not started |
+
+## Phase 1 — Repository and build foundation
+
+**Goal:** a healthy default build with integrity checks, and nothing learner-facing yet.
+
+**Tasks, in order (test-first where code is involved):**
+
+1. **Git hygiene.** Add `.gitignore` covering `.idea/`, `*.iml`, `.lab/`, `target/`, `out/`. Unstage the `.idea/` files and `InterviewLab.iml` that are currently staged. Confirm the staged set is empty before the first real commit.
+2. **Root POM.** Packaging `pom`. Set Java release 25, UTF-8, and centralised dependency and plugin management. Add the module list: `tooling/lab-support`, `tooling/lab-curriculum`, `tooling/lab-progress`.
+3. **Maven Wrapper.** Pin Maven 3.9.x (stable). Add `mvnw`, `mvnw.cmd`, and `.mvn/wrapper/`.
+4. **Module skeletons.** One empty module each for `lab-support`, `lab-curriculum`, and `lab-progress`. Each has a single trivial test so the test pipeline is exercised.
+5. **Non-public host integrity check (test first).** Write a failing test that seeds a file containing a denylisted host and asserts the scanner reports it. Then implement the scanner in `lab-curriculum` and make the test pass. The denylist lives in the scanner's source, not in these docs. The scan runs over all tracked text files.
+6. **Repo-integrity profile.** Bind the scanner and the validators to a `integrity` profile, and run it as part of the default `verify`.
+7. **CI workflow.** A GitHub Actions workflow on public runners with JDK 25 that runs `./mvnw -B verify`.
+8. **Docs.** `README.md` (purpose, prerequisites, build command), `CONTRIBUTING.md` (identity, public-dependencies rule, commit conventions), and the ADRs listed in `docs/architecture/adr/`.
+9. **LICENSE.** Deferred until the owner picks a licence (open decision).
+
+**Acceptance criteria:**
+
+- `./mvnw verify` passes on JDK 25 on macOS.
+- The seeded violation test passes, which proves the scanner detects a denylisted host.
+- The scanner, run over the repo, reports zero findings.
+- The CI workflow file validates (its YAML parses) and references only public actions.
+- No tracked file contains a denylisted host or internal path.
+
+**Out of scope for Phase 1:** any curriculum content, the CLI, progress storage, Docker, and the portal.
+
+## Phase 2 onward
+
+Each phase gets its own detailed task list at the start of that phase. The detailed plan is written at that point, not now, because it depends on what Phase 1 shows.

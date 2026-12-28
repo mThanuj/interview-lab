@@ -1,0 +1,30 @@
+# Coverage Matrix
+
+## Domain-level status
+
+Status values: **Not started**, **Planned** (scope approved, no units), **In progress**, **Covered**.
+
+| Domain | Directory | Spec § | Levels | Units | Status |
+|---|---|---|---|---|---|
+| Java fundamentals | `010-java-fundamentals` | 5.4 | foundation → capstone | 0 | Not started |
+| Data structures | `020-data-structures` | 5.1 | foundation → capstone | 0 | Not started |
+| Algorithms | `030-algorithms` | 5.2 | foundation → capstone | 0 | Not started |
+| Problem solving | `040-problem-solving` | 5.3 | foundation → capstone | 0 | Not started |
+| Java internals | `050-java-internals` | 5.4 | foundation → capstone | 0 | Not started |
+| Testing | `060-testing` | 5.6 | foundation → capstone | 0 | Not started |
+| Concurrency | `070-concurrency` | 5.5 | foundation → capstone | 0 | Not started |
+| Low-level design | `080-low-level-design` | 5.7 | foundation → capstone | 0 | Not started |
+| Databases | `090-databases` | 5.9 | foundation → capstone | 0 | Not started |
+| Networking | `100-networking` | 5.10 | foundation → capstone | 0 | Not started |
+| High-level design | `110-high-level-design` | 5.8 | foundation → capstone | 0 | Not started |
+| Distributed systems | `120-distributed-systems` | 5.11 | foundation → capstone | 0 | Not started |
+| Backend engineering | `130-backend-engineering` | 5.12 | foundation → capstone | 0 | Not started |
+| DevOps | `140-devops` | 5.13 | foundation → capstone | 0 | Not started |
+
+## Per-unit matrix (template)
+
+Every unit gets one row here when it is added. A unit is added only when it maps to a stated objective.
+
+| Unit ID | Concepts | Competencies | Objectives | Prerequisites | Mastery criteria | Exercises | Assessments | Coverage status |
+|---|---|---|---|---|---|---|---|---|
+| _none yet_ | | | | | | | | |
