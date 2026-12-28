@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "units": {
+    "DS-ARRAY-001": {
+      "startedAt": "2026-12-28T10:00:00Z",
+      "hintLevel": 2,
+      "solutionViewed": false,
+      "attempts": [
+        {"at": "2026-12-28T10:05:00Z", "profile": "QUICK", "outcome": "INCOMPLETE", "passed": 0, "incomplete": 45, "incorrect": 0, "assisted": false},
+        {"at": "2026-12-28T11:00:00Z", "profile": "FULL", "outcome": "COMPLETE", "passed": 57, "incomplete": 0, "incorrect": 0, "assisted": true}
+      ]
+    },
+    "DS-ARRAY-002": {
+      "startedAt": null,
+      "hintLevel": 0,
+      "solutionViewed": true,
+      "attempts": []
+    }
+  }
+}

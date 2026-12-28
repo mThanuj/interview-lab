@@ -10,8 +10,11 @@ Progress must be local, inspectable without AI, version-controllable if the lear
 
 - A JSON file at `.lab/progress.json`, with `schemaVersion`.
 - `.lab/` is git-ignored by default.
-- Writes go to a temp file, then rename over the original. A backup is kept before any migration.
-- An unreadable file is moved aside as `progress.json.corrupt-<timestamp>`. The CLI refuses to write until the owner resolves it.
+- Writes go to a temp file in the same directory (fsynced), then an atomic rename over the original. A lock file (`progress.json.lock`) and an in-process lock serialise read-modify-write.
+- An older schema is migrated in memory on load. The first write after that keeps the original bytes as `progress.json.bak-v<n>`, and never replaces an existing backup.
+- A file that cannot be parsed or fails validation is **left in place**. A copy is kept as `progress.json.corrupt-<epoch-millis>` (one per distinct content). Every read and write then fails with a clear message until the owner fixes or removes the file. This replaces the earlier wording "moved aside": moving the file would let the next write silently start from empty.
+- A file with a newer schema version is refused and never modified.
+- The file stores facts only (start time, attempts, highest hint level, solution viewed). Status and revision dates are derived (see `docs/curriculum/MASTERY_RULES.md`).
 - Each schema version has a golden fixture and a migration function, and tests cover both.
 
 ## Consequences

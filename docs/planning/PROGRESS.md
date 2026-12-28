@@ -6,7 +6,8 @@
 - **Phase 1:** verified on the owner's terminal (`./mvnw verify`, JDK 25). Approved by the owner. Committed locally as `a0c9d0d`.
 - **Phase 2:** verified on the owner's terminal: `./mvnw verify` BUILD SUCCESS, 33 `lab-curriculum` tests, 0 failures, 0 errors. Approved by the owner. Committed locally as `e8ed051` (approval recorded in `5e04f2e`).
 - **Phase 3:** verified under Maven (all profiles and the negative controls). Approved by the owner. Committed locally as `06b62b1`. Pushed to `origin` from 2026-12-28 (D-031).
-- **Phase 4:** plan being drafted; no code until the owner approves it.
+- **Phase 4:** plan approved 2026-12-28. Tasks 1 (progress store) and 2 (mastery rules) done: 63 `lab-progress` tests pass under Maven; 12 injected faults (4 store, 8 rules) are each caught by a failing test. Paused for Independent Review 001 before any verdict-driven work.
+- **CI:** first GitHub Actions run (`./mvnw -B verify`) on `3408b9d` passed.
 
 ## Verification evidence
 
