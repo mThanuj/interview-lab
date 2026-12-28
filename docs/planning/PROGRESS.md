@@ -3,7 +3,7 @@
 ## Current state (2026-12-28)
 
 - **Phase 0:** approved and committed locally (`64b2132`, `198d585`). Not pushed.
-- **Phase 1:** verified on the owner's terminal (`./mvnw verify`, JDK 25). Committed locally, pending the owner's approval. Not pushed.
+- **Phase 1:** verified on the owner's terminal (`./mvnw verify`, JDK 25). Approved by the owner. Committed locally as `a0c9d0d`. Not pushed.
 
 ## Verification evidence
 
@@ -40,10 +40,9 @@ The harness runs were done with `javac` and a throwaway `/tmp` program. They don
 
 ## Remaining for Phase 1
 
-1. Owner approval of Phase 1 (this commit).
-2. LICENSE (OD-001), pending the owner's choice.
-3. The CI workflow runs on the first push, which needs OD-003 (repo creation).
+1. LICENSE (OD-001), pending the owner's choice.
+2. The CI workflow runs on the first push, which needs OD-003 (repo creation).
 
 ## Next step
 
-On approval, begin Phase 2 (curriculum infrastructure) with a detailed task list.
+Phase 2 (curriculum infrastructure): detailed task list to be approved by the owner before any code is written.
