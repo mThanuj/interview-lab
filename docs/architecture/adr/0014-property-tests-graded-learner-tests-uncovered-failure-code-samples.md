@@ -62,3 +62,40 @@ The precedence is wrong, then missed, then unverified, then passed: a suite that
 The two published units documented their messages in Javadoc but their failure scenarios said "the exact message" without quoting it. Their statements now quote it (`F-RANGE` in `DS-ARRAY-001`, `F-TRA-JAGGED` in `DS-ARRAY-002`), so the check passes on both. The fixture unit (an undocumented message) fails the check and the violation names the message.
 
 **Limits.** The check is textual. It finds a message written as a `{@code}` literal after the word "message"; a promise worded another way is not seen, and a quoted message does not prove a test asserts it (that is what the claim's `tests` and the exercise tests do). A message with formatting (`%d`) is matched as written, so the scenario must quote the same template.
+
+## 4. Code samples in the documents compile (G5)
+
+The authoring standard said every code sample in the docs is compiled or run, and nothing checked it. `CodeSampleChecker` (package `integrity`, in `tooling/lab-curriculum`) now does, as a unit test of the default build (`CodeSampleCheckerTest`), over `README.md`, `CONTRIBUTING.md`, the Markdown under `curriculum/` except `hints` and `_templates` directories, and under `docs/`.
+
+**Convention.** The info string after `java` on the opening fence says how a block is read:
+
+| Fence | Meaning |
+| --- | --- |
+| ```` ```java ```` | a complete compilation unit, compiled as written; a public top-level type names the file |
+| ```` ```java snippet ```` | statements and local declarations, wrapped in a method of `final class Snippet` with a fixed set of `java.*` imports |
+| ```` ```java members ```` | field, method and nested-type declarations, wrapped in a class body with the same imports |
+| ```` ```java no-compile="reason" ```` | deliberately not compilable (a sketch, pseudo-code, a broken example); the reason is required and is read by people |
+
+The tag is itself checked: a `no-compile` block that does compile (under the reading its other tag gives) is `STALE_SAMPLE_TAG`, so a sketch cannot stay excused after it becomes real code; a missing, empty or unknown tag is `INVALID_SAMPLE_TAG`.
+
+**Checks and bounds.** `javax.tools` compiles in process with an empty class path (a sample sees the JDK and nothing else), `--release 25`, a discarding file manager (nothing is written) and no processors. Each compilation runs on a worker thread with a 30 second bound (`SAMPLE_CHECK_TIMEOUT`); a sample over 400 lines or a file over 2 MB is `SAMPLE_TOO_LARGE`; an unterminated fence is `UNCLOSED_FENCE`. A compile error is `BROKEN_CODE_SAMPLE`, reported with the first line of the compiler message (and its `symbol:` line, since that names what is missing), and with the line in the Markdown file. Fences may be indented and inside block quotes, and close by the CommonMark rules (a closing fence of the same character, at least as long, with nothing after it).
+
+**What it does not do.** It compiles; it does not run, so a sample that compiles can still be wrong. Samples that need the repository's own classes or a library cannot be checked (they are `no-compile` with that reason, or they are written to need only the JDK). Compilation under `--release 25` needs the JDK of the build (ADR-0001), nothing else.
+
+**Existing fences.** Eleven `java` fences in `docs/planning/PHASE_5_PLAN.md` are signature or test sketches that cannot compile by design; their info strings now say so (`no-compile="..."`). No other content of that document changed.
+
+## Consequences
+
+- The recorded counts change: the reference plan has 68 required tests (was 63), the quick, full and stress tiers of `DS-ARRAY-001` are 26, 34 and 3 (full was 31), and `cli-check.sh` expects them. `ModuleTestPlanTest`, `UnitTestPlanTest` and `cli-check.sh` carry the numbers.
+- A new domain module that adopts property tests copies `junit-platform.properties`, adds the managed `net.jqwik:jqwik` dependency (test scope), and writes each property with a literal seed, tries and `GenerationMode.RANDOMIZED`.
+- The engine prints one start-up notice to standard output at the beginning of every run, addressed to automated coding tools. It is the library's output, not an instruction of this repository, and it is not a part of the report block the verdict reads. Whether to keep jqwik under that notice is a decision for the owner; the committed fixtures drop that one line and say so in their header comment.
+- Hidden graded defects are another body of never-published material (D-064): `reference-solutions/**/graded-defects/` must stay out of any learner-facing copy of the repository and of the portal's content.
+- The default build gains two checks (`UNCOVERED_FAILURE`, in the curriculum validator, and the code-sample check, in the unit tests of `lab-curriculum`). New documents with `java` fences must follow the fence convention or the build fails.
+
+## Alternatives considered
+
+- **Count a property's tries from the report only.** A property that quietly ran fewer tries would then be indistinguishable from one that ran all of them; the plan fixes the count and the report must show it.
+- **Mark `@Property` tests dynamic and leave them out of completion.** Safe, but then properties could never be required evidence, and the strongest tests of the units (the oracles) would not count.
+- **Grade learner tests by coverage or mutation score.** Needs a tool that cannot run offline here and measures the code, not whether the tests catch what matters; hidden defects are simple, deterministic, and explainable in words.
+- **Show the learner a failing variant's output.** It would leak the hidden implementation; only the id and the description in words are shown.
+- **Check documentation samples by convention only.** It already did not work (the authoring standard asked, nothing checked it).

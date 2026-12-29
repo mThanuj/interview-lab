@@ -55,7 +55,20 @@ Apply each technique where it fits, or record why it does not:
 
 - [ ] Five progressive hints. Hint 5 points to the reference and does not inline it.
 - [ ] The assessment has a reference explanation, stated assumptions, alternative valid answers, and evaluation criteria.
-- [ ] Every code sample in the docs is compiled or run.
+- [ ] Every code sample in the docs is compiled or run. The default build compiles every `java` fence (see "Code sample fences" below).
+
+### Code sample fences
+
+`CodeSampleChecker` (ADR-0014) compiles the `java` fences of `README.md`, `CONTRIBUTING.md`, the Markdown under `curriculum/` (not `hints` or `_templates`) and the Markdown under `docs/`, with the JDK only: no library and none of this repository's classes are on the class path. The words after `java` on the opening fence say how a block is read:
+
+| Opening fence | The block is |
+|---|---|
+| `java` | a complete compilation unit, compiled as written (a public top-level type names the file) |
+| `java snippet` | statements and local declarations, wrapped in a method of a class, with `java.io`, `java.math`, `java.nio.file`, `java.time`, `java.util`, `java.util.concurrent`, `java.util.concurrent.atomic`, `java.util.function`, and `java.util.stream` imported |
+| `java members` | field, method and nested-type declarations, wrapped in a class body with the same imports |
+| `java no-compile="reason"` | deliberately not compilable (a sketch of a planned API, pseudo-code, a broken example). The reason is required and is for readers |
+
+A `no-compile` block that does compile is itself a violation (`STALE_SAMPLE_TAG`), so a sketch cannot stay excused after it becomes real code. A sample that needs a library or one of this repository's classes cannot be compiled by this check: write it so that it needs only the JDK, or mark it `no-compile` with that reason. Use another info string (`text`, `console`, `diff`) for output that is not Java. The violations are `BROKEN_CODE_SAMPLE`, `INVALID_SAMPLE_TAG`, `STALE_SAMPLE_TAG`, `UNCLOSED_FENCE`, `SAMPLE_TOO_LARGE` (over 400 lines) and `SAMPLE_CHECK_TIMEOUT`.
 
 ## 7. Publication
 
