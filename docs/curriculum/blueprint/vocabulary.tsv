@@ -1,0 +1,25 @@
+# Vocabularies used by units.tsv. kind is pattern or need. Columns are separated by tabs.
+kind	value	meaning
+pattern	two pointers	two indexes move through the input so a nested loop becomes one pass (spec 5.3)
+pattern	sliding window	a window over a sequence grows and shrinks while a summary of it is maintained
+pattern	prefix sums	running totals answer range queries in constant time (prefix and suffix sums)
+pattern	fast and slow pointers	two pointers moving at different speeds find cycles and midpoints
+pattern	binary search	halving a sorted or monotone search space, including binary search on an answer
+pattern	monotonic stack	a stack kept in sorted order answers next-greater and span queries
+pattern	overlapping intervals	sorting and merging ranges that overlap or touch
+pattern	heap	a priority queue keeps the best k or the next best element (heap-based problems)
+pattern	bfs	breadth-first search over a graph, grid, or state space
+pattern	dfs	depth-first search over a graph, grid, or state space
+pattern	union find	disjoint sets answer connectivity under merging
+pattern	backtracking	build candidates step by step and undo a step when it cannot lead to a solution
+pattern	dynamic programming	overlapping subproblems solved once and reused
+pattern	mixed	unfamiliar problems where choosing the pattern is the exercise
+need	C0	the deterministic concurrency harness (controlled schedulers, latches, repeatable interleavings), built before the first concurrency unit
+need	D0	the deterministic distributed-systems simulator (seeded message loss, duplication, delay, and reordering), built before the first simulated unit
+need	G1	jqwik conventions and the classifier fixture from verification gate task G1
+need	G3	the assessment profile and assessment execution from gate task G3, for units whose evidence is a graded written answer
+need	G7	graded learner tests from gate task G7: a learner's own tests run against hidden defective implementations
+need	H2-PROBE	an offline probe that the H2 database resolves and runs in this build; otherwise the unit is deferred
+need	SPRING-PROBE	an offline probe that Spring Boot and MockMvc resolve; otherwise the unit uses its JDK-only variant and Spring goes to the post-v1 backlog
+need	FLYWAY-PROBE	an offline probe that Flyway resolves
+need	CI-ONLY	verification needs real sockets or containers, which this machine cannot run; verified in GitHub Actions only

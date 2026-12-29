@@ -1,0 +1,1 @@
+--expect-core 4 --expect-batches 2,1,1

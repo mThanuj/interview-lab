@@ -1,0 +1,5 @@
+# Fixture vocabulary. Columns are separated by tabs.
+kind	value	meaning
+pattern	two pointers	two indexes move through the input
+pattern	monotonic stack	a stack kept in sorted order
+need	C0	the deterministic concurrency harness

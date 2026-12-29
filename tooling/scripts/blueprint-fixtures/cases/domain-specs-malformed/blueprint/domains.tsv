@@ -1,0 +1,5 @@
+# Fixture domains. Columns are separated by tabs.
+dir	name	module	artifact	basePackage	idPrefix	specs
+020-data-structures	data-structures	020-data-structures	data-structures	com.interviewlab.datastructures	DS	5.99
+040-problem-solving	problem-solving	040-problem-solving	problem-solving	com.interviewlab.problemsolving	PS	5.3
+070-concurrency	concurrency	070-concurrency	concurrency	com.interviewlab.concurrency	CC	5.5
