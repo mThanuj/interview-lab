@@ -43,6 +43,7 @@ Each verification profile builds in its own directory, `target/<profile>` (prope
 | Property-based testing with shrinking | jqwik 1.10.2 | built (ADR-0014). Runs on the JUnit 6.1.3 platform under Surefire 3.7.0; five properties in `modules/020-data-structures`. A property counts as exactly one required test, with its fixed number of tries in the plan; see "Property tests" below |
 | Mutation testing | PIT 1.31.1 + pitest-junit5-plugin 1.2.3 | proposed. JUnit 6 compatibility is unconfirmed until a real run. |
 | Reference verdict, learner-test execution check, partial-run check | `tooling/scripts/reference-verify.sh`, `tooling/scripts/learner-tests-check.sh`, `tooling/scripts/verdict-trust-check.sh` | built |
+| Grading a learner's own tests | `tooling/scripts/graded-tests.sh`, with `GradedTests` (lab-verify) and `GradedCheck` (lab-curriculum) | built (ADR-0014); see "Graded learner tests" below |
 | Negative-control runner | `tooling/scripts/negative-controls.sh`, which swaps each control over the reference and runs `reference-verify` | built |
 | Differential oracles | written in the test sources, deliberately simpler than the reference (for example, `long` or `BigInteger` arithmetic, brute force) | proposed per exercise |
 
@@ -163,6 +164,19 @@ Property tests are first-class required tests. The fixtures in `tooling/lab-veri
 - **Generators are classified.** A property labels the partition of each generated case and fails below a coverage floor, so it cannot pass while only generating the easy cases. Choose between arbitraries once per structure, not per element (per-element `oneOf` made shrinking run for minutes).
 - **Seeded-defect acceptance.** `tooling/scripts/property-check.sh` runs a seeded defect and requires `INCORRECT` with the seed and a small counterexample, the same on a second independent run, and the reference still `COMPLETE`.
 - **Limit.** jqwik has no per-property time limit (JUnit's default timeout does not apply to it). A property that never returns is bounded by the Surefire fork limit and the whole-build limit, and is `UNVERIFIED`.
+
+## Graded learner tests (ADR-0014)
+
+`tooling/scripts/graded-tests.sh <module> <unit>` grades a learner's own tests (`src/test/learner/java`, in the unit's package). The suite runs in `learner-verify` over the correct implementation, which it must pass, and over each hidden defective variant under `reference-solutions/<module>/graded-defects/<unit>/`, each of which it must fail. The defects of a unit are listed with an id and a description in words in `defects.yaml`; the variants are never published.
+
+| Result | Meaning | Exit |
+|---|---|---|
+| `GRADED PASSED` | passes the correct implementation, fails every defect | 0 |
+| `GRADED MISSED` | passes the correct implementation but at least one defect passes every learner test (or there are no learner tests yet) | 2 |
+| `GRADED WRONG` | fails the correct implementation: wrong, not strong, and never graded against the defects | 3 |
+| `GRADED UNVERIFIED` | a run did not execute every learner test, or its reports cannot be trusted | 4 |
+
+A missed defect is reported by id and in words ("indexOfFirstNegative reports a zero as if it were a negative number"), never as code, and nothing a variant's run printed is shown. `tooling/scripts/graded-tests-check.sh` runs real Maven on a throwaway copy with scenarios for no tests, a suite that catches all defects, one that misses one, one that fails the correct code, an unreadable suite and a suite with a compile error, and checks that no line of a variant's source reaches any output. The first defect set, for `DS-ARRAY-001`, has three defects (a wrong total instead of an overflow failure, a zero counted as negative, a "copy" that is the input for lengths 0 and 1).
 
 ## Continuous integration
 

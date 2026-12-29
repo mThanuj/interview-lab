@@ -27,3 +27,26 @@ jqwik takes only its own `net.jqwik.api.Tag` and `net.jqwik.api.Disabled` and ig
 **Generator rules found by measurement.** A choice between several arbitraries made per element of an array (`oneOf` inside `array`) made jqwik's unbounded shrinking run for minutes on a real defect; the choice is made once per array instead, and shrinking is bounded to 10 seconds as a safety net. A cut-off only leaves the counterexample less small; it is still a failing input for the seed. For the seeded defects used here shrinking finishes in well under a second.
 
 **Known limits.** jqwik has no per-property time limit and JUnit's `junit.jupiter.execution.timeout.default` does not apply to it, so a property whose code never returns is bounded only by the Surefire fork limit and the whole-build limit (ADR-0012): the run is `UNVERIFIED`, never `INCORRECT`, but it is not stopped per test. The summary comes from captured standard output, so code that prints a complete forged summary block could add a second one (refused as ambiguous) but nothing more; forging reports remains out of scope (ADR-0008). A property's number of tries is checked, not that its generator is any good: the coverage floors and the negative controls are what show that.
+
+## 2. A learner's own tests are graded against hidden defects (G7)
+
+The testing domain asks a learner to write tests, and "my tests pass" says nothing about whether they are any good. A learner's suite is therefore judged two ways: it must **pass the correct implementation**, and it must **fail each hidden defective variant** of it.
+
+**Mechanism.** `tooling/scripts/graded-tests.sh <module> <unit>` plans the learner's own test methods (`src/test/learner/java`, in the unit's package; the published exercise tests are not run), then runs them with the existing `learner-verify` profile over a source tree: first over the reference overlay (the correct implementation), then once per defect over a copy of the reference with the defect's files laid over it. Each run is a `VerdictReport` classified by `SurefireVerdicts` against the plan of the learner's methods, so every guarantee of ADR-0008 to ADR-0012 applies to every run: a run that did not execute every learner test is `UNVERIFIED`, never a catch or a miss. `GradedTests` (in `tooling/lab-verify`) holds the grading rules; `GradedDefects` and `GradedCheck` (in `tooling/lab-curriculum`, package `grade`) read the hidden defects and bridge the script and the grader.
+
+**Where the defects live.** `reference-solutions/<module>/graded-defects/<unit>/defects.yaml` lists defects (`id`, `breaks`) and holds one directory per id with the replacement source file or files. Like the reference solutions they are never published (D-064). The first set, for `DS-ARRAY-001`, has three defects chosen so that a plain happy-path suite lets them through: an overflowing `sumRange` that returns a wrong total instead of failing, a zero treated as negative, and a "copy" that is the input array for lengths 0 and 1. Each is a copy of a negative-control variant that the published tests are known to kill, so each is known to be detectable.
+
+**Results.**
+
+| Result | Meaning | Exit |
+| --- | --- | --- |
+| `PASSED` | the suite passes the correct implementation and fails every defect | 0 |
+| `MISSED_DEFECTS` | it passes the correct code but at least one defect passes every learner test, or there are no learner tests yet | 2 |
+| `WRONG_TESTS` | it fails the correct implementation | 3 |
+| `UNVERIFIED` | some run could not be trusted | 4 |
+
+The precedence is wrong, then missed, then unverified, then passed: a suite that fails the correct code is wrong and is not graded further, because failing everything "catches" every defect and proves nothing. It is called wrong, not strong. A suite with no tests, or one that caught only some defects, is not told it passed.
+
+**What a learner sees.** For each missed defect its id and `breaks`, one line of words (at most 200 characters, no `;`, braces, backticks or line breaks, enforced when the file is read). Never the variant's code, and none of the text its run printed: the report is built from the ids and the words only, and `graded-tests-check.sh` greps every output of its scenarios for the lines of the variants' source (`GradedTestsTest` asserts the report holds the ids and words only). Grading is deliberately not a way to read the hidden implementations, one defect at a time, from failure messages.
+
+**Limits.** A defect set is finite: a suite that catches all three is not shown to be complete, and a learner could in principle adapt tests to defects they have learned of from earlier reports (the report names what each defect breaks, which is the point: it teaches). The defect directories replace whole files, so a defect must be a variant of one source file. That each defect can be detected at all is shown only by its origin: it is a copy of a variant the published tests are known to kill.
