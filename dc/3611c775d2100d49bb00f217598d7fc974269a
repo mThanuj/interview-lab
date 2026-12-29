@@ -1,0 +1,19 @@
+.github/workflows/verification.yml
+  s_76e4e2e62300c0::t_4a9538daaed2e9 15-17,19-21,106-160
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "dc3611c775d2100d49bb00f217598d7fc974269a",
+  "prompts": {},
+  "sessions": {
+    "s_76e4e2e62300c0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-ab599fdd2b2c20e3d",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
