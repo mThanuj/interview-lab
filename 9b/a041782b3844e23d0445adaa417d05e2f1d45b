@@ -1,0 +1,25 @@
+docs/planning/DECISION_LOG.md
+  s_214096f92b8a31::t_b53606c4f16eff 66-67
+docs/planning/IMPLEMENTATION_PLAN.md
+  s_214096f92b8a31::t_0fb88235140d68 17-18,45-49
+docs/planning/PROGRESS.md
+  s_214096f92b8a31::t_95b1491db6077b 10-13,17-37
+docs/reviews/REVIEW_006.md
+  s_214096f92b8a31::t_2eaeb175376e27 1-33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "9ba041782b3844e23d0445adaa417d05e2f1d45b",
+  "prompts": {},
+  "sessions": {
+    "s_214096f92b8a31": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d30b7993-21c1-473a-afff-3e6d289129c0",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
