@@ -67,6 +67,63 @@ class SiteWriterTest {
     return new ObjectMapper().readTree(out.resolve("provenance.json").toFile());
   }
 
+  // ---- the plan: what would be written, in memory, before anything is
+
+  @Test
+  void thePlanHoldsExactlyTheFilesTheWriterWritesAndTheManifestItRecords() throws Exception {
+    RepoFixture repo = repository(tmp.resolve("repo"));
+    Site site = Assembling.assemble(repo);
+    SiteWriter.Plan plan = SiteWriter.plan(site, repo.root(), search());
+    SiteWriter.write(site, repo.root(), target(repo), NioFileOps.INSTANCE, search());
+
+    List<String> written = new ArrayList<>(filesOf(out));
+    written.remove(OutputDirectory.MARKER);
+    assertThat(plan.files().keySet()).containsExactlyElementsOf(written);
+    for (Map.Entry<String, byte[]> file : plan.files().entrySet()) {
+      assertThat(Files.readAllBytes(out.resolve(file.getKey()))).as(file.getKey()).isEqualTo(file.getValue());
+    }
+
+    List<String> recorded = new ArrayList<>();
+    provenance(out).get("files").forEach(f -> recorded.add(f.get("path").asText() + " " + f.get("kind").asText() + " " + f.get("sources")));
+    assertThat(plan.manifest().stream().map(p -> p.outputPath() + " " + p.kind() + " " + new ObjectMapper().valueToTree(p.sources())).toList())
+        .containsExactlyInAnyOrderElementsOf(recorded);
+  }
+
+  @Test
+  void theManifestOfAPlanListsTheStylesheetAndTheExtrasButNotItselfOrTheMarker() throws Exception {
+    RepoFixture repo = repository(tmp.resolve("repo"));
+    SiteWriter.Plan plan = SiteWriter.plan(Assembling.assemble(repo), repo.root(), search());
+    assertThat(plan.files()).containsKeys("provenance.json", "assets/style.css", "assets/search.js", "assets/search-index.js");
+    assertThat(plan.manifest()).extracting(Provenance::outputPath).contains("assets/style.css", "assets/search.js", "assets/search-index.js").doesNotContain("provenance.json", OutputDirectory.MARKER);
+    assertThat(plan.manifest()).filteredOn(p -> p.outputPath().equals("assets/style.css")).singleElement().satisfies(p -> {
+      assertThat(p.kind()).isEqualTo(Provenance.Kind.PORTAL_ASSET);
+      assertThat(p.sources()).isEmpty();
+    });
+    assertThat(plan.manifest()).filteredOn(p -> p.outputPath().equals("assets/search-index.js")).singleElement().satisfies(p -> assertThat(p.kind()).isEqualTo(Provenance.Kind.GENERATED));
+  }
+
+  @Test
+  void aPlanIsWrittenAsItIsAndNothingElseIsAdded() throws Exception {
+    RepoFixture repo = repository(tmp.resolve("repo"));
+    SiteWriter.Plan plan = SiteWriter.plan(Assembling.assemble(repo), repo.root(), search());
+    Map<String, byte[]> files = new TreeMap<>(plan.files());
+    files.put("assets/added-by-a-caller.txt", "ADDED".getBytes(StandardCharsets.UTF_8));
+    files.remove("sitemap.html");
+    SiteWriter.write(new SiteWriter.Plan(files, plan.manifest()), target(repo), NioFileOps.INSTANCE);
+    List<String> written = new ArrayList<>(filesOf(out));
+    written.remove(OutputDirectory.MARKER);
+    assertThat(written).containsExactlyElementsOf(files.keySet());
+    assertThat(Files.readString(out.resolve("assets/added-by-a-caller.txt"))).isEqualTo("ADDED");
+    assertThat(out.resolve(OutputDirectory.MARKER)).isRegularFile();
+  }
+
+  @Test
+  void aPlanDoesNotTouchTheOutput() throws Exception {
+    RepoFixture repo = repository(tmp.resolve("repo"));
+    SiteWriter.plan(Assembling.assemble(repo), repo.root(), search());
+    assertThat(out).doesNotExist();
+  }
+
   // ---- what is written
 
   @Test

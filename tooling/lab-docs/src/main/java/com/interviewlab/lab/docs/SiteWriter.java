@@ -49,6 +49,20 @@ final class SiteWriter {
   private static final String STYLESHEET_RESOURCE = "/portal/style.css";
   private static final String ASSETS = "assets/";
 
+  /**
+   * The whole site, worked out in memory and checked, before anything is written.
+   *
+   * @param files every file, by output path, in path order; {@code provenance.json} is among them, the
+   *     marker {@code .lab-portal} is not (the output directory writes that)
+   * @param manifest what {@code provenance.json} lists: every file but itself and the marker
+   */
+  record Plan(Map<String, byte[]> files, List<Provenance> manifest) {
+    Plan {
+      files = java.util.Collections.unmodifiableSortedMap(new TreeMap<>(files));
+      manifest = List.copyOf(manifest);
+    }
+  }
+
   private SiteWriter() {}
 
   /**
@@ -59,19 +73,23 @@ final class SiteWriter {
    *     fails (the previous site is intact)
    */
   static List<String> write(Site site, Path repoRoot, OutputDirectory.Target target, FileOps ops, Map<String, byte[]> extras) throws IOException {
-    Map<String, byte[]> files = plan(site, repoRoot, extras);
+    return write(plan(site, repoRoot, extras), target, ops);
+  }
+
+  /** Writes exactly the files of {@code plan}, through the safe replacement; nothing else is added. */
+  static List<String> write(Plan plan, OutputDirectory.Target target, FileOps ops) throws IOException {
     return OutputDirectory.replace(
         target,
         ops,
         stage -> {
-          for (Map.Entry<String, byte[]> file : files.entrySet()) {
+          for (Map.Entry<String, byte[]> file : plan.files().entrySet()) {
             ops.write(stage.resolve(file.getKey()), file.getValue());
           }
         });
   }
 
-  /** Every file of the site, by output path, in path order, after every check. */
-  private static Map<String, byte[]> plan(Site site, Path repoRoot, Map<String, byte[]> extras) throws IOException {
+  /** Every file of the site, by output path, in path order, after every check, and the manifest it records. Touches no file system but the repository's (read-only). */
+  static Plan plan(Site site, Path repoRoot, Map<String, byte[]> extras) throws IOException {
     Map<String, byte[]> files = new TreeMap<>();
     Set<String> claimed = new HashSet<>();
 
@@ -131,7 +149,7 @@ final class SiteWriter {
       recorded.add(new Provenance(extra.getKey(), Provenance.Kind.GENERATED, everySource));
     }
     files.put(PROVENANCE, provenanceJson(recorded).getBytes(StandardCharsets.UTF_8));
-    return files;
+    return new Plan(files, recorded);
   }
 
   /** Reserves an output path: it must be safe and may not equal another, ignoring case (a case-insensitive file system would merge them). */
