@@ -1,0 +1,59 @@
+tooling/lab-progress/src/main/java/com/interviewlab/lab/progress/AssessmentAttempt.java
+  s_45422040ae70ee::t_16f86002ed54e7 1-48
+tooling/lab-progress/src/main/java/com/interviewlab/lab/progress/AssessmentRules.java
+  s_45422040ae70ee::t_6639b3de00509a 1-60
+tooling/lab-progress/src/main/java/com/interviewlab/lab/progress/Attempt.java
+  s_74bfc66aaff808::t_7de8f8e3f1ea49 44-51
+tooling/lab-progress/src/main/java/com/interviewlab/lab/progress/Migrations.java
+  s_45422040ae70ee::t_7d7b4778fee5ad 37-61
+tooling/lab-progress/src/main/java/com/interviewlab/lab/progress/ProgressFile.java
+  s_45422040ae70ee::t_a6302bb65a062f 13,48-53,55,59-63,65,69-85,109-127
+tooling/lab-progress/src/main/java/com/interviewlab/lab/progress/StrictModeException.java
+  s_45422040ae70ee::t_69b4d044110328 1-24
+tooling/lab-progress/src/main/java/com/interviewlab/lab/progress/UnitProgress.java
+  s_45422040ae70ee::t_9a2035fe331946 16-20,23-28,52-78,82,91-93,97,101,123-157
+tooling/lab-progress/src/main/java/com/interviewlab/lab/progress/VerdictMapping.java
+  s_45422040ae70ee::t_4d9c9499480bcf 72-117
+tooling/lab-progress/src/test/java/com/interviewlab/lab/progress/AssessmentAttemptTest.java
+  s_45422040ae70ee::t_9067368817165d 1-92
+tooling/lab-progress/src/test/java/com/interviewlab/lab/progress/AssessmentRecordingTest.java
+  s_45422040ae70ee::t_335169fb6da422 1-245
+tooling/lab-progress/src/test/java/com/interviewlab/lab/progress/AssessmentRulesTest.java
+  s_45422040ae70ee::t_c7d308013d0258 1-121
+tooling/lab-progress/src/test/java/com/interviewlab/lab/progress/MigrationTest.java
+  s_45422040ae70ee::t_3a6e1b0d691435 40-43,56,61,68,113
+tooling/lab-progress/src/test/java/com/interviewlab/lab/progress/MigrationV3Test.java
+  s_45422040ae70ee::t_006ab157273ded 1-182
+tooling/lab-progress/src/test/java/com/interviewlab/lab/progress/ProgressStoreTest.java
+  s_45422040ae70ee::t_4e34de3da0ee23 251,258,267,274,281
+tooling/lab-progress/src/test/java/com/interviewlab/lab/progress/ProgressValidationTest.java
+  s_45422040ae70ee::t_eafb427e23f4b8 45-46,99-100,106,122,127-128
+tooling/lab-progress/src/test/java/com/interviewlab/lab/progress/StrictModeTest.java
+  s_45422040ae70ee::t_60fb1ad0f12ba9 1-111
+tooling/lab-progress/src/test/resources/golden/progress-v3.json
+  s_45422040ae70ee::t_1a33c066cc1dcb 1-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "b8437c073050d86f60d9a105fa5ec9e543a10551",
+  "prompts": {},
+  "sessions": {
+    "s_45422040ae70ee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a4430ee364b475136",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    },
+    "s_74bfc66aaff808": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a8338262fb31fcbde",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
