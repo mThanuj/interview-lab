@@ -181,7 +181,9 @@ jobs:
             echo "--- $report"
             head -c 400 "$report"
             echo
-            grep -o 'status="[A-Z_]*"' "$report" | sort | uniq -c
+            grep -o "status=.[A-Z_]*" "$report" | sort | uniq -c
+            echo "--- mutants that were not detected, if any ($report)"
+            grep -E "<mutation detected=.false" "$report" || echo "(none)"
           done
       - name: Fail when a unit scores below its threshold
         run: |
