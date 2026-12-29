@@ -1,0 +1,49 @@
+cli/lab-cli/src/main/java/com/interviewlab/lab/cli/AssessmentService.java
+  s_76e4e2e62300c0::t_e5606c129824d6 1-87
+cli/lab-cli/src/main/java/com/interviewlab/lab/cli/Diagnostics.java
+  s_76e4e2e62300c0::t_5fdc2ff02bdedd 38-54,70-72,79-82
+cli/lab-cli/src/main/java/com/interviewlab/lab/cli/Lab.java
+  s_76e4e2e62300c0::t_7ca412fabdd238 6,9-10,18,57-58,206,211-234,278-281,324-328,343-346,368-371,381-384,412-521
+tooling/lab-progress/src/main/java/com/interviewlab/lab/progress/StrictModeException.java
+  s_76e4e2e62300c0::t_0bd43326e88aa4 14,19-24
+tooling/lab-progress/src/test/java/com/interviewlab/lab/progress/StrictModeTest.java
+  s_76e4e2e62300c0::t_7d87652851837f 109-115
+tooling/scripts/assessment-check.sh
+  s_45422040ae70ee::t_e1a8a103e5feaf 1-144
+tooling/scripts/cli-check.sh
+  s_214096f92b8a31::t_8ab6f8c4a8dd51 27-36,71-75,310-407
+tooling/scripts/fixtures/assessment/ArrayBasicsAssessmentTest.java
+  s_214096f92b8a31::t_50d8cb27ec7e47 1-64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "45b221fdd354c363326904535418099509a14d83",
+  "prompts": {},
+  "sessions": {
+    "s_214096f92b8a31": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d30b7993-21c1-473a-afff-3e6d289129c0",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    },
+    "s_45422040ae70ee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a4430ee364b475136",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    },
+    "s_76e4e2e62300c0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-ab599fdd2b2c20e3d",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
