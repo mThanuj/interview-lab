@@ -75,6 +75,12 @@ public final class SiteBuilder {
     }
   }
 
+  /**
+   * The planned site and what the audits say about it, whatever the documentation checks and the
+   * navigation found. For tests that look at the real output below the command; nothing is written.
+   */
+  record Inspection(Site site, SiteWriter.Plan plan, List<Violation> audit) {}
+
   /** The pipeline up to the navigation: nothing is checked or planned yet. */
   private record Assembled(Path root, TrackedFiles tracked, UnitLoader.Loaded loaded, SourceSelector.Selection selection, Site site, List<Violation> violations, List<String> warnings) {}
 
@@ -137,6 +143,24 @@ public final class SiteBuilder {
   }
 
   /**
+   * The repository paths of the unit pages, in the order {@code lab list} prints the units (the
+   * curriculum order, which is the only order the portal ever gives units). A unit that is left out is
+   * not here.
+   */
+  public static List<String> unitPagePaths(Path repoRoot, BuildOptions options) throws IOException {
+    return assemble(repoRoot.toAbsolutePath().normalize(), options).site().units().stream().map(p -> p.page().repoPath()).toList();
+  }
+
+  /** The site, its plan, and the audits' findings, without the documentation checks and without a violation stopping anything. */
+  static Inspection inspect(Path repoRoot, BuildOptions options) throws IOException {
+    Path root = repoRoot.toAbsolutePath().normalize();
+    Seams seams = Seams.real();
+    Assembled assembled = assemble(root, options);
+    SiteWriter.Plan plan = plan(root, assembled, seams, new ArrayList<>());
+    return new Inspection(assembled.site(), plan, audit(root, assembled, plan, seams.userHome()));
+  }
+
+  /**
    * The best {@code limit} pages for {@code query}, best first. Search reads the published pages and
    * nothing else, so a hint can never be a result, and it works when the documentation has problems.
    */
@@ -173,19 +197,24 @@ public final class SiteBuilder {
 
     SiteWriter.Plan plan = null;
     if (violations.isEmpty()) {
-      SearchIndex index = SearchIndex.build(SearchDocuments.of(assembled.site()));
-      String sizeWarning = index.sizeWarning(seams.indexWarnBytes());
-      if (sizeWarning != null) {
-        warnings.add(sizeWarning);
-      }
-      Map<String, byte[]> extras = new TreeMap<>();
-      extras.put("assets/search.js", SearchIndex.clientScript());
-      extras.put("assets/search-index.js", index.toScript().getBytes(StandardCharsets.UTF_8));
-      plan = seams.afterPlan().apply(SiteWriter.plan(assembled.site(), root, extras));
+      plan = plan(root, assembled, seams, warnings);
       violations.addAll(audit(root, assembled, plan, seams.userHome()));
     }
     violations.sort(order(root));
     return new Run(assembled, List.copyOf(violations), List.copyOf(warnings), plan);
+  }
+
+  /** The search files and the whole site, in memory; a search index above the size limit adds a warning. */
+  private static SiteWriter.Plan plan(Path root, Assembled assembled, Seams seams, List<String> warnings) throws IOException {
+    SearchIndex index = SearchIndex.build(SearchDocuments.of(assembled.site()));
+    String sizeWarning = index.sizeWarning(seams.indexWarnBytes());
+    if (sizeWarning != null) {
+      warnings.add(sizeWarning);
+    }
+    Map<String, byte[]> extras = new TreeMap<>();
+    extras.put("assets/search.js", SearchIndex.clientScript());
+    extras.put("assets/search-index.js", index.toScript().getBytes(StandardCharsets.UTF_8));
+    return seams.afterPlan().apply(SiteWriter.plan(assembled.site(), root, extras));
   }
 
   private static Assembled assemble(Path root, BuildOptions options) throws IOException {

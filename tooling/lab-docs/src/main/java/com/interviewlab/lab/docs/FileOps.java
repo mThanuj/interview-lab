@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 
 /** Every file operation the portal's output code performs, so a test can make any one of them fail. */
-interface FileOps {
+public interface FileOps {
 
   void createDirectories(Path directory) throws IOException;
 

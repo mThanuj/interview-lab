@@ -346,6 +346,48 @@ class SiteBuilderTest {
     assertThat(fixture.check().warnings()).isEmpty();
   }
 
+  // ---- the unit pages, in the order `lab list` prints
+
+  @Test
+  void theUnitPagesAreTheUnitDocsInCurriculumOrderWhateverTheIds() throws Exception {
+    BuildFixture other = BuildFixture.create(tmp.resolve("ordered"));
+    other.unit("ZZZ-9", "020-x/010-foundation/010-a/010-s/010-first", "hints/");
+    other.unit("AAA-1", "020-x/010-foundation/010-a/010-s/020-second", "hints/");
+    List<String> expected = other.repo.load().units().stream().map(u -> other.root.relativize(u.unitDir().resolve(u.metadata().docs())).toString().replace('\\', '/')).toList();
+    assertThat(expected).hasSize(4);
+    assertThat(SiteBuilder.unitPagePaths(other.root, BuildOptions.DEFAULT)).isEqualTo(expected);
+    assertThat(SiteBuilder.unitPagePaths(other.root, BuildOptions.DEFAULT)).startsWith(UNIT_DIR + "README.md", "curriculum/010-d/010-foundation/010-a/010-s/020-u/README.md");
+  }
+
+  @Test
+  void aUnitThatIsLeftOutHasNoUnitPage() throws Exception {
+    fixture.repo.unit("U-3", "010-d/010-foundation/010-a/010-s/030-u", "hints/");
+    GitRepos.add(fixture.root, "curriculum/010-d/010-foundation/010-a/010-s/030-u/README.md");
+    assertThat(SiteBuilder.unitPagePaths(fixture.root, BuildOptions.DEFAULT)).hasSize(2).doesNotContain("curriculum/010-d/010-foundation/010-a/010-s/030-u/README.md");
+    assertThat(SiteBuilder.unitPagePaths(fixture.root, new BuildOptions(true))).hasSize(3).contains("curriculum/010-d/010-foundation/010-a/010-s/030-u/README.md");
+  }
+
+  // ---- inspect: the planned site and every audit of it, whatever else is wrong
+
+  @Test
+  void inspectGivesTheSiteThePlanAndTheAuditsFindingsOfACleanRepository() throws Exception {
+    SiteBuilder.Inspection inspection = SiteBuilder.inspect(fixture.root, BuildOptions.DEFAULT);
+    assertThat(inspection.audit()).isEmpty();
+    assertThat(inspection.site().pages()).hasSize(fixture.check().pages());
+    assertThat(inspection.plan().files()).containsKeys("index.html", "provenance.json", "assets/search-index.js");
+  }
+
+  @Test
+  void inspectAuditsThePlanEvenWhenTheDocumentsHaveViolations() throws Exception {
+    fixture.write("docs/a.md", "# A\n\n[x](missing.md)\n");
+    fixture.write(UNIT_DIR + "hints/1.md", "an inspected hint line that must stay out\n");
+    SiteBuilder.Inspection inspection = SiteBuilder.inspect(fixture.root, BuildOptions.DEFAULT);
+    assertThat(inspection.site().violations()).extracting(Violation::code).contains("BROKEN_LINK");
+    assertThat(inspection.audit()).isEmpty();
+    assertThat(inspection.plan().files()).containsKey("docs/a.html");
+    assertThat(fixture.check().violations()).isNotEmpty();
+  }
+
   // ---- search
 
   @Test
