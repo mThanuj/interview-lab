@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Locale;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -237,5 +238,205 @@ class LinkResolverTest {
     } else {
       assertThat(codes(result)).containsExactly("BROKEN_LINK");
     }
+  }
+
+  // ---- Gap 3: a percent-encoded path is decoded once (UTF-8) and then judged like any other path.
+
+  private int fixtures;
+
+  /** A repository with a few files of every kind, and a page docs/a.md that holds {@code markdown}. */
+  private SiteRenderer.Result renderWith(String markdown) throws IOException {
+    Files.writeString(tmp.resolve("outside.md"), "# O\n");
+    RepoFixture repo = RepoFixture.create(tmp.resolve("e" + fixtures++))
+        .write("docs/z.md", "# Z\n\n## \u00dcberblick\n")
+        .write("docs/img/my pic.png", "png")
+        .write("docs/img/p.png", "png")
+        .write("docs/img/\u00fcber~1.png", "png")
+        .write("curriculum/x/hints/1.md", "SENTINEL-HINT-TEXT")
+        .write("curriculum/x/hints/d.png", "png")
+        .write("modules/m/My File.java", "class A {}")
+        .write("modules/m/%2e.txt", "literal name")
+        .write("modules/m/a+b.txt", "plus")
+        .write("docs/a.md", "# T\n\n## \u00dcberblick\n\n" + markdown + "\n");
+    return render(repo);
+  }
+
+  @Test
+  void anEncodedSpaceIsDecodedBeforeTheFileIsLookedUp() throws Exception {
+    SiteRenderer.Result result = renderWith("[A](../modules/m/My%20File.java)");
+    assertThat(result.violations()).isEmpty();
+    assertThat(page(result, "docs/a.md").html()).contains("A <code>modules/m/My File.java</code>");
+  }
+
+  @Test
+  void anEncodedPageNameIsTheSamePageAsTheUnencodedOne() throws Exception {
+    SiteRenderer.Result result = renderWith("[z](z%2Emd) and [z2](%7Ez.md)");
+    assertThat(codes(result)).containsExactly("BROKEN_LINK"); // ~z.md is no page; z%2Emd is
+    assertThat(page(result, "docs/a.md").html()).contains("href=\"z.html\"");
+  }
+
+  @Test
+  void aPlusSignIsALiteralPlus() throws Exception {
+    SiteRenderer.Result result = renderWith("[p](../modules/m/a+b.txt)");
+    assertThat(result.violations()).isEmpty();
+    assertThat(page(result, "docs/a.md").html()).contains("<code>modules/m/a+b.txt</code>");
+  }
+
+  @Test
+  void anEncodedPathIsJudgedExactlyLikeItsDecodedForm() throws Exception {
+    List<String[]> pairs = List.of(
+        new String[] {"%2e%2e/%2e%2e/outside.md", "../../outside.md"},
+        new String[] {"%2E%2E/%2E%2E/outside.md", "../../outside.md"},
+        new String[] {"..%2F..%2Foutside.md", "../../outside.md"},
+        new String[] {"%2e%2e/curriculum/x/hints/1.md", "../curriculum/x/hints/1.md"},
+        new String[] {"../curriculum/x/hint%73/1.md", "../curriculum/x/hints/1.md"},
+        new String[] {"../curriculum/x/%48INTS/1.md", "../curriculum/x/HINTS/1.md"},
+        new String[] {"../curriculum/x/hints%2F1.md", "../curriculum/x/hints/1.md"},
+        new String[] {"%2e%2e/%2e%2e/curriculum/x/hints/1.md", "../../curriculum/x/hints/1.md"},
+        new String[] {"nope%2Emd", "nope.md"},
+        new String[] {"%2e%2e/modules/m/My%20File.java", "../modules/m/My File.java"},
+        new String[] {"%2e%2e/nope%2ejava", "../nope.java"});
+    for (String[] pair : pairs) {
+      SiteRenderer.Result encoded = renderWith("[x](" + pair[0] + ")");
+      SiteRenderer.Result plain = renderWith("[x](<" + pair[1] + ">)");
+      assertThat(codes(encoded)).as(pair[0]).isEqualTo(codes(plain));
+      assertThat(page(encoded, "docs/a.md").html()).as(pair[0]).isEqualTo(page(plain, "docs/a.md").html());
+      assertThat(page(encoded, "docs/a.md").html()).as(pair[0]).doesNotContain("SENTINEL");
+      assertThat(page(encoded, "docs/a.md").text()).as(pair[0]).doesNotContain("SENTINEL");
+    }
+  }
+
+  @Test
+  void anEncodedDotDotThatLeavesTheRepositoryIsAnEscape() throws Exception {
+    SiteRenderer.Result result = renderWith("[x](%2e%2e/%2e%2e/outside.md)");
+    assertThat(codes(result)).containsExactly("LINK_ESCAPES_REPOSITORY");
+    assertThat(page(result, "docs/a.md").html()).doesNotContain("<a ").doesNotContain("outside");
+  }
+
+  @Test
+  void anEncodedPathToAHintIsShownAsAPlainPathAndNeverRead() throws Exception {
+    SiteRenderer.Result result = renderWith("[h](%2e%2e/curriculum/x/hints/1.md)");
+    assertThat(result.violations()).isEmpty();
+    SiteRenderer.RenderedPage p = page(result, "docs/a.md");
+    assertThat(p.html()).contains("<code>curriculum/x/hints/1.md</code>").doesNotContain("<a ").doesNotContain("SENTINEL");
+    assertThat(p.text()).doesNotContain("SENTINEL");
+  }
+
+  @Test
+  void aDoubleEncodedPathIsDecodedOnceSoItIsALiteralName() throws Exception {
+    SiteRenderer.Result literal = renderWith("[t](../modules/m/%252e.txt)");
+    assertThat(literal.violations()).isEmpty();
+    assertThat(page(literal, "docs/a.md").html()).contains("<code>modules/m/%2e.txt</code>");
+    // %252e%252e is the name "%2e%2e", not "..": it names no file, and it is no escape.
+    SiteRenderer.Result notDotDot = renderWith("[x](%252e%252e/outside.md)");
+    assertThat(codes(notDotDot)).containsExactly("BROKEN_LINK");
+  }
+
+  @Test
+  void malformedEncodingsAreRejectedAndTheTextIsKept() throws Exception {
+    for (String bad : List.of("%", "a%", "%4", "%zz", "%G1", "%ff", "%C3", "%C3%28", "%E2%82", "x%2")) {
+      SiteRenderer.Result result = renderWith("[keep](" + bad + ".md)");
+      assertThat(codes(result)).as(bad).containsExactly("UNSAFE_URL");
+      assertThat(result.violations().get(0).message()).as(bad).contains("percent");
+      assertThat(page(result, "docs/a.md").html()).as(bad).contains("keep").doesNotContain("<a ");
+    }
+  }
+
+  @Test
+  void anEncodedNulControlCharacterOrBackslashIsRejected() throws Exception {
+    for (String bad : List.of("a%00b.md", "a%0Ab.md", "a%0db.md", "a%09b.md", "a%1Fb.md", "a%7Fb.md", "..%5C..%5Coutside.md", "a%5cb.md", "%c2%80x.md")) {
+      SiteRenderer.Result result = renderWith("[keep](" + bad + ")");
+      assertThat(codes(result)).as(bad).containsExactly("UNSAFE_URL");
+      assertThat(page(result, "docs/a.md").html()).as(bad).contains("keep").doesNotContain("<a ");
+    }
+  }
+
+  @Test
+  void aPathThatDecodesToAnAddressWithASchemeIsRejected() throws Exception {
+    for (String bad : List.of("javascript%3Aalert(1)", "%6Aavascript:alert(1)", "%68ttp%3A%2F%2Fexample.org%2Fx", "mailto%3Ax%40example.org", "%2F%2Fcdn.example.org%2Fx.md")) {
+      SiteRenderer.Result result = renderWith("[keep](" + bad + ")");
+      assertThat(codes(result)).as(bad).containsExactly("UNSAFE_URL");
+      assertThat(page(result, "docs/a.md").html()).as(bad).doesNotContain("<a ").doesNotContain("javascript").doesNotContain("href=");
+    }
+  }
+
+  @Test
+  void anEncodedFragmentMatchesTheHeadingIdItNames() throws Exception {
+    SiteRenderer.Result result = renderWith("[same](#%C3%BCberblick) and [other](z.md#%c3%bcberblick) and [raw](#\u00fcberblick)");
+    assertThat(result.violations()).isEmpty();
+    String html = page(result, "docs/a.md").html();
+    assertThat(html).contains("href=\"#\u00fcberblick\"").contains("href=\"z.html#\u00fcberblick\"");
+  }
+
+  @Test
+  void aFragmentIsDecodedOnceAndAMalformedOneIsRejected() throws Exception {
+    assertThat(codes(renderWith("[x](#%25C3%25BCberblick)"))).containsExactly("BROKEN_ANCHOR");
+    for (String bad : List.of("#%", "#%zz", "#%C3", "z.md#%ff", "#a%00b", "#a%0Ab")) {
+      SiteRenderer.Result result = renderWith("[keep](" + bad + ")");
+      assertThat(codes(result)).as(bad).containsExactly("UNSAFE_URL");
+      assertThat(page(result, "docs/a.md").html()).as(bad).contains("keep").doesNotContain("<a ");
+    }
+  }
+
+  @Test
+  void anEncodedImagePathIsDecodedAndJudgedLikeAnyOther() throws Exception {
+    SiteRenderer.Result ok = renderWith("![d](img/my%20pic.png)");
+    assertThat(ok.violations()).isEmpty();
+    assertThat(page(ok, "docs/a.md").images()).containsExactly("docs/img/my pic.png");
+    assertThat(page(ok, "docs/a.md").html()).contains("src=\"img/my%20pic.png\"");
+
+    SiteRenderer.Result hint = renderWith("![h](%2e%2e/curriculum/x/%68ints/d.png)");
+    assertThat(codes(hint)).containsExactly("ASSET_EXCLUDED");
+    assertThat(page(hint, "docs/a.md").images()).isEmpty();
+
+    SiteRenderer.Result escape = renderWith("![e](%2e%2e/%2e%2e/outside.png)");
+    assertThat(codes(escape)).containsExactly("LINK_ESCAPES_REPOSITORY");
+
+    SiteRenderer.Result foreign = renderWith("![o](%2e%2e/modules/m/d%2Epng)");
+    assertThat(codes(foreign)).containsExactly("IMAGE_MISSING");
+
+    for (String bad : List.of("img/%zz.png", "img/%.png", "img/a%00.png", "img/a%5Cb.png", "img/%ff.png")) {
+      SiteRenderer.Result result = renderWith("![keep](" + bad + ")");
+      assertThat(codes(result)).as(bad).containsExactly("UNSAFE_URL");
+      assertThat(page(result, "docs/a.md").images()).as(bad).isEmpty();
+    }
+    assertThat(codes(renderWith("![x](%2F%2Fcdn.example.org%2Fa.png)"))).containsExactly("REMOTE_RESOURCE");
+    assertThat(codes(renderWith("![x](data%3Aimage%2Fpng%3Bbase64%2CAAAA)"))).containsExactly("UNSAFE_URL");
+  }
+
+  @Test
+  void aDoubleEncodedImagePathIsALiteralName() throws Exception {
+    // %252e%252e is the name "%2e%2e", so the image is not found; it is not a way to reach the parent directory.
+    SiteRenderer.Result result = renderWith("![x](%252e%252e/modules/m/d.png)");
+    assertThat(codes(result)).containsExactly("IMAGE_MISSING");
+  }
+
+  @Test
+  void anImageWithUnusualCharactersIsLinkedWithAnEncodedAddress() throws Exception {
+    SiteRenderer.Result result = renderWith("![u](img/%C3%BCber%7E1.png)");
+    assertThat(result.violations()).isEmpty();
+    assertThat(page(result, "docs/a.md").images()).containsExactly("docs/img/\u00fcber~1.png");
+    assertThat(page(result, "docs/a.md").html()).contains("src=\"img/%C3%BCber~1.png\"");
+  }
+
+  @Test
+  void theDecoderTable() {
+    assertThat(LinkResolver.decode("plain/path.md")).isEqualTo(new LinkResolver.Decoded("plain/path.md", null));
+    assertThat(LinkResolver.decode("a%20b%2Fc%2e").value()).isEqualTo("a b/c.");
+    assertThat(LinkResolver.decode("%C3%BC%e2%82%AC%F0%9F%98%80").value()).isEqualTo("\u00fc\u20ac\ud83d\ude00");
+    assertThat(LinkResolver.decode("\u00fc%41").value()).isEqualTo("\u00fcA");
+    assertThat(LinkResolver.decode("%252e").value()).isEqualTo("%2e");
+    assertThat(LinkResolver.decode("a+b").value()).isEqualTo("a+b");
+    assertThat(LinkResolver.decode("%\u0663\u0663").problem()).isNotNull(); // an Arabic-Indic digit is no hex digit
+    assertThat(LinkResolver.decode("%0\uff11").problem()).isNotNull();
+    assertThat(LinkResolver.decode("%4").problem()).isNotNull();
+    assertThat(LinkResolver.decode("%41%").problem()).isNotNull();
+    assertThat(LinkResolver.decode("%ed%a0%80").problem()).isNotNull(); // a surrogate half is not UTF-8
+    assertThat(LinkResolver.decode("%c0%af").problem()).isNotNull(); // an overlong "/"
+    assertThat(LinkResolver.decode("%00").problem()).isNotNull();
+    assertThat(LinkResolver.decode("%7f").problem()).isNotNull();
+    assertThat(LinkResolver.decode("%c2%9f").problem()).isNotNull();
+    assertThat(LinkResolver.decode("%5C").problem()).isNotNull();
+    assertThat(LinkResolver.decode("%20").problem()).isNull();
   }
 }
