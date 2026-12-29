@@ -1,0 +1,25 @@
+docs/planning/DECISION_LOG.md
+  s_a938fd3595b8fe::t_3e5a39972083f0 55
+docs/planning/PROGRESS.md
+  s_a938fd3595b8fe::t_be751f8368d7bc 8-9,37
+docs/reviews/REVIEW_003.md
+  s_a938fd3595b8fe::t_39bf5434a5cdb7 5
+docs/testing/TEST_STRATEGY.md
+  s_a938fd3595b8fe::t_389009a3cc3c23 152
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "0569e36fa9c0ee23934145187f4871d00bdf4a2f",
+  "prompts": {},
+  "sessions": {
+    "s_a938fd3595b8fe": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7ff195d7-74cb-4f25-9c6a-704e1ba4dd98",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
