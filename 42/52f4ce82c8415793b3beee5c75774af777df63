@@ -1,0 +1,75 @@
+AGENTS.md
+  s_a938fd3595b8fe::t_69cf56472d8e81 51
+README.md
+  s_a938fd3595b8fe::t_169c440e27d276 55-56
+cli/lab-cli/src/main/java/com/interviewlab/lab/cli/Catalog.java
+  s_a938fd3595b8fe::t_cb6ece75664fb0 28-29
+cli/lab-cli/src/main/java/com/interviewlab/lab/cli/Diagnostics.java
+  s_a938fd3595b8fe::t_d5e25330f927c4 1-167
+cli/lab-cli/src/main/java/com/interviewlab/lab/cli/Lab.java
+  s_a938fd3595b8fe::t_9e363adeadc063 7,243-246,372-373,375
+cli/lab-cli/src/main/java/com/interviewlab/lab/cli/MavenRunner.java
+  s_a938fd3595b8fe::t_17da45f9434627 4,11-13,15-19
+cli/lab-cli/src/test/java/com/interviewlab/lab/cli/CliTestBase.java
+  s_a938fd3595b8fe::t_00e699ec38685e 1-142
+cli/lab-cli/src/test/java/com/interviewlab/lab/cli/DiagnosticsCliTest.java
+  s_a938fd3595b8fe::t_8d4d677f1074a9 1-171
+cli/lab-cli/src/test/java/com/interviewlab/lab/cli/DiagnosticsTest.java
+  s_a938fd3595b8fe::t_0aef887298e18e 1-102
+cli/lab-cli/src/test/java/com/interviewlab/lab/cli/FakeMaven.java
+  s_a938fd3595b8fe::t_2a3b2ba75a3de4 22-55,70-73,87-88,104,106,109-114,116
+cli/lab-cli/src/test/java/com/interviewlab/lab/cli/LabCliTest.java
+  s_a938fd3595b8fe::t_79ad8b16b6e028 40,99,140-252,314-325
+cli/lab-cli/src/test/java/com/interviewlab/lab/cli/ProcessMavenRunnerTest.java
+  s_a938fd3595b8fe::t_d86c00fb91bd45 1-60
+curriculum/README.md
+  s_a938fd3595b8fe::t_ce55d224f49924 62-64
+docs/architecture/adr/0005-cli-picocli.md
+  s_a938fd3595b8fe::t_b9f73f52d14561 32-38
+docs/architecture/adr/0007-curriculum-validation-and-unit-identity.md
+  s_a938fd3595b8fe::t_737b993423a0f9 29-32
+docs/architecture/adr/0011-exercise-scoped-verification-ordering-and-diagnostics.md
+  s_a938fd3595b8fe::t_4bf52877e89a0c 1-54
+docs/curriculum/EXERCISE_AUTHORING_STANDARD.md
+  s_a938fd3595b8fe::t_1b08ba5575320b 36
+docs/planning/DECISION_LOG.md
+  s_a938fd3595b8fe::t_aa1a1eb9416404 56-60
+docs/planning/IMPLEMENTATION_PLAN.md
+  s_a938fd3595b8fe::t_dd419514cc94c8 39-42
+docs/planning/KNOWN_LIMITATIONS.md
+  s_a938fd3595b8fe::t_596068a7a387c9 45-54
+docs/testing/TEST_STRATEGY.md
+  s_a938fd3595b8fe::t_796f6806cbf40e 144-147,150
+tooling/lab-curriculum/src/main/java/com/interviewlab/lab/curriculum/load/UnitLoader.java
+  s_a938fd3595b8fe::t_7c1105449a27cb 57
+tooling/lab-curriculum/src/main/java/com/interviewlab/lab/curriculum/validate/ModuleTestPlan.java
+  s_a938fd3595b8fe::t_650df08691e8b4 40-44
+tooling/lab-curriculum/src/test/java/com/interviewlab/lab/curriculum/validate/CurriculumOrderTest.java
+  s_a938fd3595b8fe::t_413861d902a616 1-198
+tooling/lab-curriculum/src/test/java/com/interviewlab/lab/curriculum/validate/LearnerTestOwnershipTest.java
+  s_a938fd3595b8fe::t_1092e0fbdab8e5 1-168
+tooling/lab-verify/src/main/java/com/interviewlab/lab/verify/TestFinding.java
+  s_a938fd3595b8fe::t_f96c9ab97364fe 1-120
+tooling/lab-verify/src/main/java/com/interviewlab/lab/verify/VerdictReport.java
+  s_a938fd3595b8fe::t_e753789bb9d46e 10-12,24-44,52-55
+tooling/lab-verify/src/test/java/com/interviewlab/lab/verify/FindingsTest.java
+  s_a938fd3595b8fe::t_e6e4ad93c4f906 1-312
+tooling/scripts/cli-check.sh
+  s_a938fd3595b8fe::t_3ea8c865b6e78b 2,4-22,27-28,30-31,40-44,46-64,67-69,72-155,157-166,168-173,175-178,180-187,189-209,211-217
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "4252f4ce82c8415793b3beee5c75774af777df63",
+  "prompts": {},
+  "sessions": {
+    "s_a938fd3595b8fe": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7ff195d7-74cb-4f25-9c6a-704e1ba4dd98",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
