@@ -1,0 +1,21 @@
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/SpoilerAuditSecrets.java
+  s_6dd7186eca431a::t_cbb2fd14a6c91c 15,25-27,41-48,71-76
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/SpoilerAuditSecretsTest.java
+  s_6dd7186eca431a::t_265d18da9ba0c5 118-182
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "856c3baf8d774535e8f5c6afff1754d5bd631aa5",
+  "prompts": {},
+  "sessions": {
+    "s_6dd7186eca431a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a64569b3f1df51737",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
