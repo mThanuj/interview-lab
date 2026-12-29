@@ -1,0 +1,125 @@
+.gitignore
+  s_214096f92b8a31::t_6a5d11838a7726 21-23
+curriculum/020-data-structures/010-foundation/010-arrays/010-fundamentals/010-array-basics/unit.yaml
+  s_214096f92b8a31::t_cb5c3b2580e4e4 33
+curriculum/020-data-structures/010-foundation/010-arrays/010-fundamentals/010-array-basics/verification.yaml
+  s_214096f92b8a31::t_7897da52511ead 87-107,137
+curriculum/020-data-structures/010-foundation/010-arrays/020-traversal/010-array-traversal/unit.yaml
+  s_214096f92b8a31::t_09979a48806d0e 35
+curriculum/020-data-structures/010-foundation/010-arrays/020-traversal/010-array-traversal/verification.yaml
+  s_214096f92b8a31::t_b87c8e66f6a52c 80-93,130
+docs/architecture/adr/0014-property-tests-graded-learner-tests-uncovered-failure-code-samples.md
+  s_214096f92b8a31::t_49878c8e4ed7de 1-101
+docs/curriculum/EXERCISE_AUTHORING_STANDARD.md
+  s_214096f92b8a31::t_aa7149c2c703fb 58-71
+docs/planning/PHASE_5_PLAN.md
+  s_214096f92b8a31::t_86652f97395968 195,258,337,397,422,474,526,572,593,634,671
+modules/020-data-structures/pom.xml
+  s_214096f92b8a31::t_79aeec242efaed 34-38
+modules/020-data-structures/src/test/java/com/interviewlab/datastructures/l010_foundation/t010_arrays/s010_fundamentals/ArrayBasicsPropertyTest.java
+  s_214096f92b8a31::t_5055c0670d9835 1-170
+modules/020-data-structures/src/test/java/com/interviewlab/datastructures/l010_foundation/t010_arrays/s020_traversal/ArrayTraversalPropertyTest.java
+  s_214096f92b8a31::t_ca01e2339e28ab 1-121
+modules/020-data-structures/src/test/resources/junit-platform.properties
+  s_214096f92b8a31::t_1e2ee95e6452d8 1-20
+pom.xml
+  s_214096f92b8a31::t_c261fc6f534e3e 86-92
+reference-solutions/020-data-structures/graded-defects/DS-ARRAY-001/GD-DS-ARRAY-001-01/com/interviewlab/datastructures/l010_foundation/t010_arrays/s010_fundamentals/ArrayBasics.java
+  s_214096f92b8a31::t_7c598377a16b55 1-53
+reference-solutions/020-data-structures/graded-defects/DS-ARRAY-001/GD-DS-ARRAY-001-02/com/interviewlab/datastructures/l010_foundation/t010_arrays/s010_fundamentals/ArrayBasics.java
+  s_214096f92b8a31::t_86073acf200a6a 1-53
+reference-solutions/020-data-structures/graded-defects/DS-ARRAY-001/GD-DS-ARRAY-001-03/com/interviewlab/datastructures/l010_foundation/t010_arrays/s010_fundamentals/ArrayBasics.java
+  s_214096f92b8a31::t_d4c5084793282c 1-56
+reference-solutions/020-data-structures/graded-defects/DS-ARRAY-001/defects.yaml
+  s_214096f92b8a31::t_d41c8849ef62ae 1-11
+tooling/lab-curriculum/src/main/java/com/interviewlab/lab/curriculum/grade/GradedCheck.java
+  s_214096f92b8a31::t_24ce7bf6dfd0ee 1-170
+tooling/lab-curriculum/src/main/java/com/interviewlab/lab/curriculum/grade/GradedDefects.java
+  s_214096f92b8a31::t_b95d556221601b 1-148
+tooling/lab-curriculum/src/main/java/com/interviewlab/lab/curriculum/integrity/CodeSampleChecker.java
+  s_214096f92b8a31::t_c50cc7efff7bbd 1-388
+tooling/lab-curriculum/src/main/java/com/interviewlab/lab/curriculum/integrity/MarkdownFences.java
+  s_214096f92b8a31::t_ec77c8a16a82d3 1-92
+tooling/lab-curriculum/src/main/java/com/interviewlab/lab/curriculum/validate/CurriculumValidator.java
+  s_214096f92b8a31::t_2cdee54ea99ad2 51
+tooling/lab-curriculum/src/main/java/com/interviewlab/lab/curriculum/validate/ModuleTestPlan.java
+  s_214096f92b8a31::t_76280e2d558574 71-73
+tooling/lab-curriculum/src/main/java/com/interviewlab/lab/curriculum/validate/TestOwnershipChecker.java
+  s_214096f92b8a31::t_9a4dd33c7ee038 207-208
+tooling/lab-curriculum/src/main/java/com/interviewlab/lab/curriculum/validate/TestSourceInspector.java
+  s_214096f92b8a31::t_8dd001f6fbd610 9,15,44,46-123,134-135,205,209,251,253,259,264,266-267,270,275,296-298,302,307-309,319-326,329-339,376-458
+tooling/lab-curriculum/src/main/java/com/interviewlab/lab/curriculum/validate/UncoveredFailureChecker.java
+  s_214096f92b8a31::t_f106529896c68d 1-134
+tooling/lab-curriculum/src/test/java/com/interviewlab/lab/curriculum/grade/GradedCheckTest.java
+  s_214096f92b8a31::t_6ebefed80b4953 1-303
+tooling/lab-curriculum/src/test/java/com/interviewlab/lab/curriculum/grade/GradedDefectsTest.java
+  s_214096f92b8a31::t_91c2a1d92f3932 1-176
+tooling/lab-curriculum/src/test/java/com/interviewlab/lab/curriculum/integrity/CodeSampleCheckerTest.java
+  s_214096f92b8a31::t_b02e06956050c5 1-358
+tooling/lab-curriculum/src/test/java/com/interviewlab/lab/curriculum/integrity/MarkdownFencesTest.java
+  s_214096f92b8a31::t_82c49554da8cdb 1-123
+tooling/lab-curriculum/src/test/java/com/interviewlab/lab/curriculum/validate/ModuleTestPlanTest.java
+  s_214096f92b8a31::t_9c4375f850b0b4 268-271,282,286-288
+tooling/lab-curriculum/src/test/java/com/interviewlab/lab/curriculum/validate/PropertyPlanTest.java
+  s_214096f92b8a31::t_917aef78925b4a 1-243
+tooling/lab-curriculum/src/test/java/com/interviewlab/lab/curriculum/validate/TestOwnershipCheckTest.java
+  s_214096f92b8a31::t_c1be4efe304678 232-273
+tooling/lab-curriculum/src/test/java/com/interviewlab/lab/curriculum/validate/UncoveredFailureCheckTest.java
+  s_214096f92b8a31::t_2efe43b8262d9d 1-297
+tooling/lab-curriculum/src/test/java/com/interviewlab/lab/curriculum/validate/UnitTestPlanTest.java
+  s_214096f92b8a31::t_68ec4c49adfd2f 88,90-96
+tooling/lab-verify/src/main/java/com/interviewlab/lab/verify/ExpectedTest.java
+  s_214096f92b8a31::t_3ed3a855ffc01d 23-28,34-35,43-44,54-58,74-78
+tooling/lab-verify/src/main/java/com/interviewlab/lab/verify/GradedTests.java
+  s_214096f92b8a31::t_75e85f2c535408 1-184
+tooling/lab-verify/src/main/java/com/interviewlab/lab/verify/JqwikReport.java
+  s_214096f92b8a31::t_9ccc787a8d24bb 1-173
+tooling/lab-verify/src/main/java/com/interviewlab/lab/verify/ReportCheck.java
+  s_214096f92b8a31::t_82403fef48bee2 20-21,71-74
+tooling/lab-verify/src/main/java/com/interviewlab/lab/verify/SurefireVerdicts.java
+  s_214096f92b8a31::t_a42476c30a725c 61-67,117-123,138-142,319,333-338,356-359,377-421
+tooling/lab-verify/src/main/java/com/interviewlab/lab/verify/TestFinding.java
+  s_214096f92b8a31::t_0b66636dd93fb4 23-26,35-37,55-66,75-81
+tooling/lab-verify/src/test/java/com/interviewlab/lab/verify/GradedTestsTest.java
+  s_214096f92b8a31::t_6f304ca375ccf5 1-208
+tooling/lab-verify/src/test/java/com/interviewlab/lab/verify/JqwikPropertyVerdictsTest.java
+  s_214096f92b8a31::t_1643f8535407d1 1-303
+tooling/lab-verify/src/test/java/com/interviewlab/lab/verify/JqwikReportTest.java
+  s_214096f92b8a31::t_b398631732128d 1-208
+tooling/lab-verify/src/test/java/com/interviewlab/lab/verify/ReportCheckTest.java
+  s_214096f92b8a31::t_956b67f4d1483d 122-175
+tooling/lab-verify/src/test/resources/surefire/jqwik-discards.xml
+  s_214096f92b8a31::t_6921e79fe9d8bf 1-68
+tooling/lab-verify/src/test/resources/surefire/jqwik-falsified.xml
+  s_214096f92b8a31::t_d1b9b976fff7c1 1-89
+tooling/lab-verify/src/test/resources/surefire/jqwik-fewer-tries.xml
+  s_214096f92b8a31::t_041a5463161142 1-68
+tooling/lab-verify/src/test/resources/surefire/jqwik-passing.xml
+  s_214096f92b8a31::t_e35e8fc137204f 1-68
+tooling/lab-verify/src/test/resources/surefire/jqwik-skipped.xml
+  s_214096f92b8a31::t_c49a40f140b118 1-50
+tooling/scripts/cli-check.sh
+  s_214096f92b8a31::t_c118f4077e67ad 19-20,105,204
+tooling/scripts/graded-tests-check.sh
+  s_214096f92b8a31::t_7bdabb9e8d896f 1-119
+tooling/scripts/graded-tests.sh
+  s_214096f92b8a31::t_f3907ac8659790 1-77
+tooling/scripts/property-check.sh
+  s_214096f92b8a31::t_a8de3b544a8f7e 1-75
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "cbddd92fb19700bb0166a4fc90aa33c835c01c51",
+  "prompts": {},
+  "sessions": {
+    "s_214096f92b8a31": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d30b7993-21c1-473a-afff-3e6d289129c0",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
