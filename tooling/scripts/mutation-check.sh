@@ -11,7 +11,7 @@
 #                                                  tooling/scripts/fixtures/mutation (no PIT, no network)
 #
 # Exit codes: 0 every unit meets its threshold; 1 usage; 2 a unit is below its threshold; 3 the gate could
-# not decide (missing, empty, partial or malformed report, a unit with no mutants in it, a mutant PIT did
+# not decide (missing, empty or malformed report, a unit with no mutants in it, a mutant PIT did
 # not finish, a unit with no threshold). Both 2 and 3 are failures, and neither is ever a pass.
 # Extra Maven arguments (for the tool build) can be given through MAVEN_ARGS (for example MAVEN_ARGS=-o).
 set -u
@@ -49,13 +49,12 @@ if [ "$1" = "--self-test" ]; then
       failures=$((failures + 1))
     fi
   }
-  expect pass.xml 0 "every mutant detected: the gate passes"
+  expect pass.xml 0 "every mutant detected: the gate passes (the fixtures carry the header real PIT writes, partial=\"true\")"
   expect pass.csv 0 "the same, as PIT's CSV"
   expect below-threshold.xml 2 "one unit far below its threshold: the gate fails"
   expect below-threshold.csv 2 "the same, as PIT's CSV"
   expect unfinished.xml 3 "PIT did not finish a mutant: no verdict"
   expect missing-unit.xml 3 "a unit has no mutant in the report: no verdict"
-  expect partial.xml 3 "the report is marked partial: no verdict"
   expect malformed.xml 3 "the report is truncated: no verdict"
   expect no-such-report.xml 3 "there is no report: no verdict"
   # The failing reports must say which unit failed and by how much, and name a survivor.

@@ -122,7 +122,7 @@ class MutationCheckTest {
   }
 
   private Outcome evaluate(List<Mutant> mutants) throws IOException {
-    return MutationCheck.evaluate(repo, MODULE, new Report(mutants, false), Set.of());
+    return MutationCheck.evaluate(repo, MODULE, new Report(mutants), Set.of());
   }
 
   private UnitResult result(Outcome outcome, String id) {
@@ -278,10 +278,10 @@ class MutationCheckTest {
   @Test
   void theUnitsOptionRestrictsTheCheck() throws IOException {
     twoUnits("80", "80");
-    Outcome outcome = MutationCheck.evaluate(repo, MODULE, new Report(many("p.alpha.Alpha", Status.KILLED, 1), false), Set.of("DS-ARRAY-001"));
+    Outcome outcome = MutationCheck.evaluate(repo, MODULE, new Report(many("p.alpha.Alpha", Status.KILLED, 1)), Set.of("DS-ARRAY-001"));
     assertThat(outcome.results()).extracting(UnitResult::unitId).containsExactly("DS-ARRAY-001");
     assertThat(outcome.problems()).isEmpty();
-    Outcome unknown = MutationCheck.evaluate(repo, MODULE, new Report(many("p.alpha.Alpha", Status.KILLED, 1), false), Set.of("DS-NOPE-999"));
+    Outcome unknown = MutationCheck.evaluate(repo, MODULE, new Report(many("p.alpha.Alpha", Status.KILLED, 1)), Set.of("DS-NOPE-999"));
     assertThat(unknown.problems()).anySatisfy(p -> assertThat(p).contains("DS-NOPE-999"));
   }
 
@@ -303,12 +303,19 @@ class MutationCheckTest {
     assertThat(outcome.exitCode()).isEqualTo(3);
   }
 
+  /**
+   * Observed in CI (run 52539907463), not assumed: PIT 1.31.1 writes {@code partial="true"} on a complete
+   * run in which every mutant is in the report. Its report writer sets the attribute from a field called
+   * {@code partialCoverage}: it describes the line-coverage data, which PIT collects for the mutated
+   * classes only. A report that was cut short is missing its closing tag and fails to parse instead.
+   */
   @Test
-  void aPartialReportIsAProblem() throws IOException {
+  void aReportWithTheHeaderPitReallyWritesIsDecidedLikeAnyOther() throws IOException {
     twoUnits("80", "80");
-    Outcome outcome = MutationCheck.evaluate(repo, MODULE, new Report(concat(many("p.alpha.Alpha", Status.KILLED, 1), many("p.beta.Beta", Status.KILLED, 1)), true), Set.of());
-    assertThat(outcome.problems()).singleElement().satisfies(p -> assertThat(p).contains("partial"));
-    assertThat(outcome.exitCode()).isEqualTo(3);
+    Report report = MutationCheck.readReport(write("mutations.xml", xml(mutation("KILLED", "p.alpha.Alpha", "sum", 12), mutation("KILLED", "p.beta.Beta", "sum", 12))));
+    Outcome outcome = MutationCheck.evaluate(repo, MODULE, report, Set.of());
+    assertThat(outcome.problems()).isEmpty();
+    assertThat(outcome.exitCode()).isZero();
   }
 
   @Test
@@ -380,7 +387,7 @@ class MutationCheckTest {
   }
 
   private static String xml(String... mutations) {
-    return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<mutations partial=\"false\">\n" + String.join("\n", mutations) + "\n</mutations>\n";
+    return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<mutations partial=\"true\">\n" + String.join("\n", mutations) + "\n</mutations>\n";
   }
 
   private static String mutation(String status, String cls, String method, int line) {
@@ -397,7 +404,6 @@ class MutationCheckTest {
   @Test
   void anXmlReportIsReadWithItsFields() throws IOException {
     Report report = MutationCheck.readReport(write("mutations.xml", xml(mutation("KILLED", "p.alpha.Alpha", "sum", 12), mutation("SURVIVED", "p.alpha.Alpha$1", "run", 40), mutation("NO_COVERAGE", "p.beta.Beta", "x", 7))));
-    assertThat(report.partial()).isFalse();
     assertThat(report.mutants())
         .containsExactly(
             new Mutant("p.alpha.Alpha", "sum", 12, "org.pitest.mutationtest.engine.gregor.mutators.MathMutator", Status.KILLED),
@@ -409,12 +415,6 @@ class MutationCheckTest {
   void aStatusWithStraySpacesInAnXmlReportIsStillRecognised() throws IOException {
     Report report = MutationCheck.readReport(write("mutations.xml", xml(mutation("KILLED", "p.alpha.Alpha", "sum", 12).replace("status='KILLED'", "status=' KILLED '"))));
     assertThat(report.mutants()).extracting(Mutant::status).containsExactly(Status.KILLED);
-  }
-
-  @Test
-  void aPartialXmlReportIsMarkedPartial() throws IOException {
-    Report report = MutationCheck.readReport(write("mutations.xml", xml().replace("partial=\"false\"", "partial=\"true\"")));
-    assertThat(report.partial()).isTrue();
   }
 
   @Test

@@ -51,7 +51,8 @@ import org.xml.sax.SAXException;
  *       out of both sides.
  *   <li><b>Score</b> is {@code 100 * detected / counted}, compared with the threshold in exact
  *       decimal arithmetic, so a score a hair under the threshold fails.
- *   <li><b>No silent pass.</b> A missing, empty, partial or malformed report, a unit with no
+ *   <li><b>No silent pass.</b> A missing, empty or malformed report (a report PIT did not finish
+ *       writing has no closing tag and does not parse), a unit with no
  *       mutants in the report, a mutant PIT did not finish ({@code RUN_ERROR}, {@code NOT_STARTED},
  *       {@code STARTED}), a unit with no threshold, and a unit with no overlay classes are all
  *       problems, not passes.
@@ -93,8 +94,14 @@ public final class MutationCheck {
   /** One mutant of a PIT report. */
   public record Mutant(String className, String method, int line, String mutator, Status status) {}
 
-  /** The parsed report: the mutants, and whether PIT marked it partial. */
-  public record Report(List<Mutant> mutants, boolean partial) {
+  /**
+   * The parsed report. The {@code partial} attribute of PIT's XML header is deliberately not read: PIT
+   * writes it from a field called {@code partialCoverage}, which describes the line-coverage data
+   * (collected for the mutated classes only), and it is {@code "true"} on a complete run. Reading it as
+   * "some mutants are missing" failed the first real CI run (run 52539907463) on a report that held all
+   * 36 mutants PIT generated.
+   */
+  public record Report(List<Mutant> mutants) {
     public Report {
       mutants = List.copyOf(mutants);
     }
@@ -179,7 +186,6 @@ public final class MutationCheck {
     if (!"mutations".equals(root.getTagName())) {
       throw new IOException("the PIT report " + file.getFileName() + " does not start with <mutations>, so it is not a PIT XML report");
     }
-    boolean partial = "true".equalsIgnoreCase(root.getAttribute("partial"));
     List<Mutant> mutants = new ArrayList<>();
     NodeList nodes = root.getChildNodes();
     for (int i = 0; i < nodes.getLength(); i++) {
@@ -194,7 +200,7 @@ public final class MutationCheck {
                 statusOf(mutation.getAttribute("status"), file)));
       }
     }
-    return new Report(mutants, partial);
+    return new Report(mutants);
   }
 
   private static String text(Element mutation, String tag) {
@@ -218,7 +224,7 @@ public final class MutationCheck {
       }
       mutants.add(new Mutant(columns.get(1), columns.get(3), lineOf(columns.get(4), file), columns.get(2), statusOf(columns.get(5), file)));
     }
-    return new Report(mutants, false);
+    return new Report(mutants);
   }
 
   /** The first {@code limit} comma-separated fields of a line, honouring double quotes. */
@@ -277,9 +283,6 @@ public final class MutationCheck {
   public static Outcome evaluate(Path repoRoot, String module, Report report, Set<String> onlyUnits) throws IOException {
     List<String> problems = new ArrayList<>();
     List<UnitResult> results = new ArrayList<>();
-    if (report.partial()) {
-      problems.add("PIT marked the report partial, so it does not cover every mutant");
-    }
     if (report.mutants().isEmpty()) {
       problems.add("the PIT report holds no mutants at all: PIT analysed nothing (check targetClasses and that the tests ran)");
     }
@@ -423,7 +426,7 @@ public final class MutationCheck {
       err.println("FAIL: " + e.getMessage());
       return 3;
     }
-    out.println("mutants in the report: " + report.mutants().size() + (report.partial() ? " (PARTIAL)" : ""));
+    out.println("mutants in the report: " + report.mutants().size());
     Outcome outcome;
     try {
       outcome = evaluate(repoRoot, module, report, only);
