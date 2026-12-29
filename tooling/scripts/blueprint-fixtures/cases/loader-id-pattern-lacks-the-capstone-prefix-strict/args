@@ -1,1 +1,2 @@
+--loader @ROOT@/loader/CurriculumValidator.java
 --strict-loader

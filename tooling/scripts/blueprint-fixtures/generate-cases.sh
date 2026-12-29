@@ -92,6 +92,20 @@ sub_all() {
     mv "$T/$f.new" "$T/$f"
   done
 }
+# loader_without_cap: gives the case a frozen copy of the loader in which the ID pattern does not accept
+# the capstone prefix CAP, which is what the loader was before the prefix was added (the real loader now
+# accepts it, so the real file can no longer show the defect these cases are about). Run this script again
+# when the loader's vocabulary (competencies, levels, effort) changes, so the copy stays a copy of it.
+loader_without_cap() {
+  local real="$HERE/../../../tooling/lab-curriculum/src/main/java/com/interviewlab/lab/curriculum/validate/CurriculumValidator.java"
+  mkdir -p "$T/loader"
+  sed 's/|PS|CAP)-/|PS)-/' "$real" > "$T/loader/CurriculumValidator.java"
+  if cmp -s "$real" "$T/loader/CurriculumValidator.java"; then
+    echo "loader_without_cap: the loader's ID pattern has no CAP to remove in case $NAME" >&2
+    exit 1
+  fi
+  args --loader @ROOT@/loader/CurriculumValidator.java
+}
 # finish: stores the case as an overlay of valid/.
 finish() {
   local dest="$CASES/$NAME"
@@ -315,16 +329,18 @@ expect ERROR SPEC_MISMATCH; finish
 
 begin loader-id-pattern-lacks-the-capstone-prefix
 add_unit CC-BLOCKINGQ-001 "$CAPSTONE_ROW"
+loader_without_cap
 expect NOTE ID_LOADER; finish
 
 begin loader-id-pattern-lacks-the-capstone-prefix-strict
 add_unit CC-BLOCKINGQ-001 "$CAPSTONE_ROW"
+loader_without_cap
 args --strict-loader
 expect ERROR ID_LOADER; finish
 
 begin capstone-with-wrong-batch-and-stream
 add_unit CC-BLOCKINGQ-001 "$(awk -F'\t' -v OFS='\t' '{ $4 = 4; $5 = "C1"; print }' <<<"$CAPSTONE_ROW")"
-expect NOTE ID_LOADER; expect ERROR BAD_BATCH; expect ERROR BAD_STREAM; finish
+expect ERROR BAD_BATCH; expect ERROR BAD_STREAM; finish
 
 # ---- counts and the domains
 
