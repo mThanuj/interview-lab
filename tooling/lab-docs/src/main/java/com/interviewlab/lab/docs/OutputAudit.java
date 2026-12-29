@@ -12,12 +12,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 /**
- * Checks on the generated site itself (Phase 5, Task 6, F-023 items 5 and 7). These two checks read only
- * the output files, so they run on a staged tree, in memory, or on a finished directory. (The provenance
- * check, that every output file came from a published source, needs the site's manifest and is the
- * pipeline's.)
+ * Checks on the generated site itself (Phase 5, Task 6, F-023 items 1, 5 and 7). The first two checks
+ * below read only the output files, so they run on a staged tree, in memory, or on a finished directory.
+ * The provenance check also needs the site's manifest and the publication policy, so the pipeline runs it.
  *
  * <ul>
  *   <li>{@code OUTPUT_REMOTE_RESOURCE}: a generated page, stylesheet, script, or image of type SVG would
@@ -29,6 +29,10 @@ import java.util.TreeMap;
  *       searched, whatever its type, because an image can carry a path in its metadata, and each file is
  *       searched in the views {@link SpoilerAudit#views} makes, so a path hidden in an entity, a percent
  *       escape, or a script escape is found too.
+ *   <li>{@code OUTPUT_WITHOUT_PROVENANCE}, {@code PROVENANCE_WITHOUT_OUTPUT}, {@code
+ *       OUTPUT_SOURCE_NOT_PUBLISHABLE}, {@code DUPLICATE_PROVENANCE}: the manifest and the output file
+ *       list describe the same files, and every source a file names is a page or an image that {@link
+ *       PublicationPolicy} publishes ({@link #provenance}).
  * </ul>
  *
  * Violations are sorted by file, code, then message; each file path is relative to the site root.
@@ -52,6 +56,77 @@ final class OutputAudit {
   /** Reads every regular file under {@code outputDir} and runs both checks. */
   static List<Violation> auditDirectory(Path outputDir, Path repoRoot, Path userHome) throws IOException {
     return audit(SpoilerAudit.readOutput(outputDir), repoRoot, userHome);
+  }
+
+  /**
+   * The provenance check (F-023 item 1): the output files and the manifest describe the same files, and
+   * every source is published. {@link OutputDirectory#MARKER} and {@link SiteWriter#PROVENANCE} at the top
+   * level are the two files the manifest does not list; the same names anywhere else are ordinary files.
+   *
+   * <ul>
+   *   <li>{@code OUTPUT_WITHOUT_PROVENANCE}: an output file no entry lists, or an entry (other than a
+   *       portal asset) that names no source.
+   *   <li>{@code PROVENANCE_WITHOUT_OUTPUT}: an entry whose file is not in the output.
+   *   <li>{@code OUTPUT_SOURCE_NOT_PUBLISHABLE}: a source that {@link PublicationPolicy#decide} does not
+   *       publish (a hint, an untracked file, a link, a file outside the roots, a file that does not exist).
+   *   <li>{@code DUPLICATE_PROVENANCE}: two entries for one file, or for files that a case-insensitive file
+   *       system would make one.
+   * </ul>
+   *
+   * Each violation names the output file it is about; violations are sorted by file, code, then message.
+   */
+  static List<Violation> provenance(Set<String> outputFiles, List<Provenance> manifest, PublicationPolicy policy) {
+    Set<Violation> violations = new LinkedHashSet<>();
+    Map<String, Integer> entriesByPath = new TreeMap<>();
+    Map<String, Set<String>> pathsByFoldedName = new TreeMap<>();
+    for (Provenance entry : manifest) {
+      entriesByPath.merge(entry.outputPath(), 1, Integer::sum);
+      pathsByFoldedName.computeIfAbsent(entry.outputPath().toLowerCase(java.util.Locale.ROOT), k -> new TreeSet<>()).add(entry.outputPath());
+    }
+    for (Map.Entry<String, Integer> entry : entriesByPath.entrySet()) {
+      if (entry.getValue() > 1) {
+        violations.add(new Violation("DUPLICATE_PROVENANCE", Path.of(entry.getKey()), "the provenance manifest has " + entry.getValue() + " entries for " + entry.getKey() + ": a file has exactly one entry, so it is not clear which sources it came from"));
+      }
+    }
+    for (Set<String> paths : pathsByFoldedName.values()) {
+      if (paths.size() > 1) {
+        for (String path : paths) {
+          violations.add(new Violation("DUPLICATE_PROVENANCE", Path.of(path), "the provenance manifest has entries for " + paths + ", which differ only in case: a case-insensitive file system makes them one file"));
+        }
+      }
+    }
+    for (String file : outputFiles) {
+      if (!exemptFromProvenance(file) && !entriesByPath.containsKey(file)) {
+        violations.add(new Violation("OUTPUT_WITHOUT_PROVENANCE", Path.of(file), "the output file " + file + " has no entry in the provenance manifest, so nothing says which published source it came from: find the generator step that writes it and record its sources, or stop writing it"));
+      }
+    }
+    for (String path : entriesByPath.keySet()) {
+      if (!outputFiles.contains(path)) {
+        violations.add(new Violation("PROVENANCE_WITHOUT_OUTPUT", Path.of(path), "the provenance manifest lists " + path + ", but there is no such file in the output: the manifest and the site have drifted apart"));
+      }
+    }
+    for (Provenance entry : manifest) {
+      if (entry.kind() != Provenance.Kind.PORTAL_ASSET && entry.sources().isEmpty()) {
+        violations.add(new Violation("OUTPUT_WITHOUT_PROVENANCE", Path.of(entry.outputPath()), "the provenance entry of " + entry.outputPath() + " (" + entry.kind() + ") names no source: only the portal's own assets have none"));
+      }
+      for (String source : entry.sources()) {
+        PublicationPolicy.Decision decision = policy.decide(source);
+        if (!decision.published()) {
+          violations.add(
+              new Violation(
+                  "OUTPUT_SOURCE_NOT_PUBLISHABLE",
+                  Path.of(entry.outputPath()),
+                  "the output file " + entry.outputPath() + " was derived from '" + source + "', which the publication policy does not publish (" + decision.kind() + (decision.reason().isEmpty() ? "" : ": " + decision.reason()) + "): a page may be built only from published sources"));
+        }
+      }
+    }
+    List<Violation> sorted = new ArrayList<>(violations);
+    sort(sorted);
+    return List.copyOf(sorted);
+  }
+
+  private static boolean exemptFromProvenance(String file) {
+    return file.equals(OutputDirectory.MARKER) || file.equals(SiteWriter.PROVENANCE);
   }
 
   /** Everything in the markup, CSS, and script files that would be fetched from elsewhere. */
