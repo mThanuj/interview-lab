@@ -7,22 +7,34 @@
 - **Independent Review 002:** addressed and pushed (`7e58f81`); `CI` and `Verification` both passed on GitHub. Report: `docs/reviews/REVIEW_002.md`, design in ADR-0009.
 - **Independent Review 003:** F-013 to F-016 addressed and pushed (`eb8eb58`); `CI` and `Verification` (all four jobs, including the new `cli` job) passed on GitHub. Report `docs/reviews/REVIEW_003.md`, design in ADR-0010.
 - **Independent Review 004:** F-017 to F-019 addressed (exercise-scoped verification, curriculum ordering, failure diagnostics). Pushed as `4252f4c`; `CI` and `Verification` passed on GitHub. Report `docs/reviews/REVIEW_004.md`, design in ADR-0011. Accepted by Review 005.
-- **Independent Review 005:** accepted F-017 to F-019, conditionally approved Phase 4 (subject to green GitHub workflows, which passed: D-056), and raised F-020 (non-terminating learner code made `lab verify` hang). F-020 addressed in this change: three nested time limits per tier, process-tree supervision, and timeouts reported as `UNVERIFIED`, never `INCORRECT` and never recorded. Pushed as `1d6256f`: `Verification` passed on GitHub, `CI` failed because a termination of the CLI during the build's start-up left the build running (an intermittent test failure). Root cause found and fixed in `3481ace` (the shutdown hook is registered before the child starts); `CI` and `Verification` both passed on `3481ace` (D-060). Report `docs/reviews/REVIEW_005.md`, design in ADR-0012 (D-057 to D-059). Needs the owner's review.
-- **Phase 4:** plan approved. Tasks 1 and 2 (progress store, mastery rules) are pushed (`d1ac3c7`, reworked by Reviews 002 and 003). Tasks 3 to 6 (CLI, `./lab`, `lab.cmd`, `cli-check.sh`, docs) were built in the Review 003 change and reworked by Reviews 004 and 005. Review 005 conditionally approved Phase 4; the F-020 resolution awaits the owner's review.
-- **Phase 5:** not started. It needs the owner's approval.
+- **Independent Review 005:** accepted F-017 to F-019, conditionally approved Phase 4 (subject to green GitHub workflows, which passed: D-056), and raised F-020 (non-terminating learner code made `lab verify` hang). F-020 addressed in this change: three nested time limits per tier, process-tree supervision, and timeouts reported as `UNVERIFIED`, never `INCORRECT` and never recorded. Pushed as `1d6256f`: `Verification` passed on GitHub, `CI` failed because a termination of the CLI during the build's start-up left the build running (an intermittent test failure). Root cause found and fixed in `3481ace` (the shutdown hook is registered before the child starts); `CI` and `Verification` both passed on `3481ace` (D-060). Report `docs/reviews/REVIEW_005.md`, design in ADR-0012 (D-057 to D-059). Accepted by Review 006.
+- **Independent Review 006:** approved Phase 4 at commit `0c360cc` and accepted all findings of Reviews 001 to 005; `CI` and `Verification` pass (D-061). Record: `docs/reviews/REVIEW_006.md`.
+- **Phase 4:** plan approved. Tasks 1 and 2 (progress store, mastery rules) are pushed (`d1ac3c7`, reworked by Reviews 002 and 003). Tasks 3 to 6 (CLI, `./lab`, `lab.cmd`, `cli-check.sh`, docs) were built in the Review 003 change and reworked by Reviews 004 and 005. **Approved 2026-12-29** by Independent Review 006 at `0c360cc`.
+- **Phase 5 (documentation portal):** the detailed plan is written (`docs/planning/PHASE_5_PLAN.md`) and **awaits the owner's approval**. Nothing of Phase 5 is built. Phase 6 does not start without separate approval.
 
 ### Outstanding commitments (not built)
 
-| Item | Where tracked |
-|---|---|
-| jqwik property tests, with a classifier fixture for its report format | OD-005, ADR-0010 |
-| PIT mutation testing, and a CI job that enforces a score | OD-005 |
-| `assessment` Maven profile and assessment execution | OD-005 |
-| `UNCOVERED_FAILURE` validator check | OD-005 |
-| Windows verification, including `lab.cmd` | `KNOWN_LIMITATIONS.md` |
-| Licence (OD-001); docs portal tool (OD-002) | `DECISION_LOG.md` |
+This is the register (D-062). An item leaves it only when it is built and verified by a real run, or by an owner decision recorded in `DECISION_LOG.md`. "Proposed landing" is where the Phase 5 plan suggests the item is done; it is not a decision until the owner approves it.
 
-### Current evidence (Review 005 working tree, JDK 25 Temurin, Maven wrapper 3.9.16, offline `-o`)
+| Item | Source | Proposed landing |
+|---|---|---|
+| jqwik property tests, with a classifier fixture for its report format | OD-005, ADR-0010 | a gate before Phase 6 (see `PHASE_5_PLAN.md`, "Commitments") |
+| PIT mutation testing, and a CI job that enforces a score; this also provides the `mutation` profile that `EXERCISE_AUTHORING_STANDARD.md` sections 4 and 7 require of every unit | OD-005, authoring standard | the same gate before Phase 6 |
+| `assessment` Maven profile and assessment execution (strict mode shows no hints or solutions through its normal interface) | OD-005, `PROJECT_SPEC.md` | the same gate before Phase 6 |
+| `UNCOVERED_FAILURE` validator check | OD-005 | the same gate before Phase 6 |
+| "Every code sample in the docs is compiled or run": a manual checklist item today, with no automated check | authoring standard section 6 | the same gate before Phase 6 |
+| Windows verification, including `lab.cmd` and the process supervisor | `KNOWN_LIMITATIONS.md` | needs a Windows machine; the owner decides when. Phase 12 at the latest |
+| Licence (OD-001) | `DECISION_LOG.md` | before the first public release; the owner chooses |
+| Documentation portal tool (OD-002) | `DECISION_LOG.md` | resolved by approving the Phase 5 plan |
+| CLI commands in the specification that no phase was assigned: `modules`, `topics`, `roadmap`, `next`, `progress`, `dashboard` | `PROJECT_SPEC.md` | Phase 6, with the first multi-domain content (they need more than one domain to be useful) |
+| `revise`, `weaknesses` | `PROJECT_SPEC.md` | Phase 11 (spaced repetition and regression) |
+| `interview` | `PROJECT_SPEC.md` | Phase 10 (interview preparation) |
+| `benchmark` | `PROJECT_SPEC.md` | Phase 7 (performance) |
+| `infra start|stop` | `PROJECT_SPEC.md` | Phase 8 (the first databases content that needs Docker Compose) |
+| `audit` | `PROJECT_SPEC.md` | Phase 12 (comprehensive verification) |
+| Correct `docs/curriculum/ROADMAP.md`, which tells the learner that "the CLI's `next` command" exists; and add `docs/testing/audits/README.md`, because `VERIFICATION_POLICY.md` says audit reports live there and the directory does not exist | REVIEW_006 | Phase 5, Task 7 (found by the new documentation checks) |
+
+### Current evidence (the Review 005 resolution, commit `3481ace`; Review 006 approved `0c360cc`, which differs from it only in documentation; JDK 25 Temurin, Maven wrapper 3.9.16, offline `-o`)
 
 All rows are **verified here** unless marked otherwise.
 

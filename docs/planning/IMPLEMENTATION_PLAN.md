@@ -14,8 +14,8 @@ Every phase that publishes exercises or assessments must meet [`docs/testing/VER
 | 1 | Repository and build foundation | Approved 2026-12-28; commit a0c9d0d |
 | 2 | Curriculum infrastructure (metadata schema, DAG, validators, templates) | Approved 2026-12-28; commit e8ed051 |
 | 3 | Complete vertical slice (array fundamentals and traversal, end to end) | Approved 2026-12-28; commit 06b62b1. Reworked by Independent Review 001 (see below). jqwik, PIT, `assessment` profile, and `UNCOVERED_FAILURE` remain open (OD-005) |
-| 4 | Learning CLI and progress foundation | Plan approved 2026-12-28. Tasks 1-2 (progress store, mastery rules) pushed in d1ac3c7. Tasks 3-6 paused until the Review 001 push |
-| 5 | Documentation portal | Not started |
+| 4 | Learning CLI and progress foundation | **Approved 2026-12-29** by Independent Review 006 at commit `0c360cc` (F-020 resolved; Reviews 001 to 005 accepted; `CI` and `Verification` passing). Plan approved 2026-12-28; tasks 1-2 in `d1ac3c7`, tasks 3-6 in `eb8eb58`, reworked by Reviews 002 to 005 |
+| 5 | Documentation portal | Detailed plan prepared 2026-12-29 (`docs/planning/PHASE_5_PLAN.md`); **awaiting the owner's approval**. No implementation has started |
 | 6 | Core computer science curriculum | Not started |
 | 7 | Advanced Java engineering (internals, concurrency, advanced testing, LLD, performance) | Not started |
 | 8 | Backend and system fundamentals (databases, networking, HLD, backend, infrastructure) | Not started |
@@ -42,7 +42,11 @@ A fourth review of baseline `0569e36` found that verifying one exercise ran ever
 
 ## Independent Review 005 (follow-up before scaling curriculum development)
 
-A fifth review of baseline `4252f4c` accepted F-017 to F-019, conditionally approved Phase 4 (subject to green GitHub workflows, which passed), and raised F-020: learner code that never terminates made `lab verify` wait for ever. The resolution is in `docs/reviews/REVIEW_005.md` and ADR-0012. Curriculum scale-up continues under the approved plan once the owner has reviewed it; Phase 5 does not start without approval.
+A fifth review of baseline `4252f4c` accepted F-017 to F-019, conditionally approved Phase 4 (subject to green GitHub workflows, which passed), and raised F-020: learner code that never terminates made `lab verify` wait for ever. The resolution is in `docs/reviews/REVIEW_005.md` and ADR-0012. Curriculum scale-up continues under the approved plan once the owner has reviewed it; Phase 5 does not start without approval. *Superseded by Independent Review 006 (below): the owner has reviewed it and approved Phase 4.*
+
+## Independent Review 006 (Phase 4 approved)
+
+A sixth review approved Phase 4 at commit `0c360cc`. F-020 is resolved, all findings of Reviews 001 to 005 are accepted, and `CI` and `Verification` pass. The record is `docs/reviews/REVIEW_006.md`. The owner asked for a detailed Phase 5 plan, presented for approval before implementation, that preserves the established architecture, curriculum ordering, independent exercise verification, progress integrity, testing standards, and AI-independent learner workflows, and that keeps every outstanding commitment tracked (`docs/planning/PROGRESS.md`, "Outstanding commitments"). Phase 5 does not start without the owner's approval of that plan.
 
 ## Phase 1 — Repository and build foundation
 

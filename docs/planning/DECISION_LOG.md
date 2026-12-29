@@ -63,6 +63,8 @@ Accepted decisions, newest last. Each decision that changes the architecture als
 | D-058 | 2026-12-29 | A timeout is never `INCORRECT` and never a pass: a timed-out test, or a build that was stopped or cancelled, is `UNVERIFIED` (exit 4), never recorded, and earlier completion is untouched. No fifth verdict. | Accepted | ADR-0012, F-020 |
 | D-059 | 2026-12-29 | `ProcessSupervisor` stops the child and all descendants on timeout, thread interrupt, or CLI termination: snapshot first, terminate, wait the grace period, then kill survivors. The interrupt flag is kept. | Accepted | ADR-0012, F-020 |
 | D-060 | 2026-12-29 | Review 005: `1d6256f` failed `CI` (run 52478522465, the start-up race) and passed `Verification` (run 52478522295); the fix `3481ace` passed `CI` (run 52496652412) and `Verification` (run 52496652491) on GitHub Actions. | Recorded | PROGRESS, REVIEW_005 |
+| D-061 | 2026-12-29 | Independent Review 006 approved Phase 4 at commit `0c360cc`. F-020 is resolved, all findings of Reviews 001 to 005 are accepted, and `CI` and `Verification` pass. The Phase 5 plan is prepared and awaits the owner's approval; no Phase 5 work has started. | Recorded | REVIEW_006, IMPLEMENTATION_PLAN |
+| D-062 | 2026-12-29 | Outstanding commitments are kept in one register, the "Outstanding commitments" table in `PROGRESS.md`. An item leaves it only when it is built and verified by a real run, or by an owner decision recorded in this log. An item is never narrowed or reworded to make it easier to meet. Every phase plan carries the register forward and says where each item lands. | Accepted | PROGRESS, REVIEW_006 |
 
 ## Open decisions
 
