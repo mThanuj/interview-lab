@@ -102,4 +102,30 @@ class NonPublicHostScannerTest {
     assertThat(findings).hasSize(1);
     assertThat(findings.get(0).file().getFileName().toString()).isEqualTo("a.md");
   }
+
+  // The literals below are test inputs in an allowlisted module; the files are written to a temp dir.
+
+  @Test
+  void defaultScannerDoesNotScanAgentWorktreesWhichAreCopiesOfOtherBranches() throws IOException {
+    write(".claude/worktrees/agent-1/tooling/lab-curriculum/src/test/X.java", "fetch https://host.apple.com/x\n");
+    write("a.md", "fetch https://host.apple.com/simple\n");
+
+    List<Finding> findings = NonPublicHostScanner.defaults().scan(root);
+
+    assertThat(findings).extracting(f -> root.relativize(f.file()).toString().replace('\\', '/')).containsExactly("a.md");
+  }
+
+  @Test
+  void theWorktreeExemptionIsExactlyThatDirectoryAndNothingBroader() throws IOException {
+    write(".claude/settings/notes.md", "fetch https://host.apple.com/a\n");
+    write(".claude/worktreesx/notes.md", "fetch https://host.apple.com/b\n");
+    write("worktrees/notes.md", "fetch https://host.apple.com/c\n");
+    write("docs/.claude/worktrees/notes.md", "fetch https://host.apple.com/d\n");
+
+    List<Finding> findings = NonPublicHostScanner.defaults().scan(root);
+
+    assertThat(findings)
+        .extracting(f -> root.relativize(f.file()).toString().replace('\\', '/'))
+        .containsExactlyInAnyOrder(".claude/settings/notes.md", ".claude/worktreesx/notes.md", "worktrees/notes.md", "docs/.claude/worktrees/notes.md");
+  }
 }
