@@ -62,6 +62,7 @@ Accepted decisions, newest last. Each decision that changes the architecture als
 | D-057 | 2026-12-29 | Verification is bounded by three nested limits per tier: JUnit per test (separate thread), Surefire for the test JVM, and the CLI for the whole Maven process tree. Defaults: quick 10 s per test and 120 s per run, full 20 and 300, stress 60 and 600, plus 600 s for Maven itself. `LAB_TIMEOUT_SCALE`, `LAB_TEST_TIMEOUT_SECONDS`, `LAB_RUN_TIMEOUT_SECONDS` configure them. | Accepted | ADR-0012, F-020 |
 | D-058 | 2026-12-29 | A timeout is never `INCORRECT` and never a pass: a timed-out test, or a build that was stopped or cancelled, is `UNVERIFIED` (exit 4), never recorded, and earlier completion is untouched. No fifth verdict. | Accepted | ADR-0012, F-020 |
 | D-059 | 2026-12-29 | `ProcessSupervisor` stops the child and all descendants on timeout, thread interrupt, or CLI termination: snapshot first, terminate, wait the grace period, then kill survivors. The interrupt flag is kept. | Accepted | ADR-0012, F-020 |
+| D-060 | 2026-12-29 | Review 005: `1d6256f` failed `CI` (run 52478522465, the start-up race) and passed `Verification` (run 52478522295); the fix `3481ace` passed `CI` (run 52496652412) and `Verification` (run 52496652491) on GitHub Actions. | Recorded | PROGRESS, REVIEW_005 |
 
 ## Open decisions
 
