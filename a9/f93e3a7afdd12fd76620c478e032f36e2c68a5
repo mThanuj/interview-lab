@@ -1,0 +1,29 @@
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/DocChecks.java
+  s_6dd7186eca431a::t_24f70d89c87222 50-53,187,199-207
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/DocChecksTest.java
+  s_fa85c65812023f::t_a5c6099d2203b3 418-471
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "a9f93e3a7afdd12fd76620c478e032f36e2c68a5",
+  "prompts": {},
+  "sessions": {
+    "s_6dd7186eca431a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a64569b3f1df51737",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    },
+    "s_fa85c65812023f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a097bf87b93db2bf7",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
