@@ -68,7 +68,7 @@ class SearchScriptContractTest {
   @Test
   void theDomContractIsStatedInTheScript() {
     String text = script();
-    assertThat(text).contains("lab-search").contains("lab-search-input").contains("lab-search-results").contains("data-index").contains("data-root").contains("aria-live");
+    assertThat(text).contains("labSearch").contains("labSearchInput").contains("labSearchResults").contains("data-index").contains("data-root").contains("aria-live");
   }
 
   // ---- node
@@ -238,7 +238,7 @@ class SearchScriptContractTest {
       const byId = {};
       const form = new El('form'); form.hidden = true;
       const field = new El('input'); const results = new El('div');
-      byId['lab-search'] = form; byId['lab-search-input'] = field; byId['lab-search-results'] = results;
+      byId['labSearch'] = form; byId['labSearchInput'] = field; byId['labSearchResults'] = results;
       const me = new El('script'); me.src = 'file:///site/assets/search.js';
       if (input.dataIndex) me.setAttribute('data-index', input.dataIndex);
       if (input.dataRoot !== undefined && input.dataRoot !== null) me.setAttribute('data-root', input.dataRoot);

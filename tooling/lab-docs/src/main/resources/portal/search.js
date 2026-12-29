@@ -5,9 +5,11 @@
  * when opened from a file.
  *
  * Page contract (all optional: without the form, the script does nothing):
- *   <form id="lab-search" role="search" hidden>  shown by this script
- *   <input id="lab-search-input" type="search">  the query
- *   <div id="lab-search-results">                the results; marked aria-live="polite"
+ *   <form id="labSearch" role="search" hidden>   shown by this script
+ *   <input id="labSearchInput" type="search">    the query
+ *   <div id="labSearchResults">                  the results; marked aria-live="polite"
+ * The ids contain a capital letter, which heading ids (always lower case) never do, so no heading of a
+ * page can take one.
  *   the script element carries data-index (address of search-index.js) and data-root (address of the
  *   site root); both are written as the page would write them, and both default to the directory of
  *   this script.
@@ -149,9 +151,9 @@
 
   // ---- the page
 
-  var form = document.getElementById('lab-search');
-  var field = document.getElementById('lab-search-input');
-  var results = document.getElementById('lab-search-results');
+  var form = document.getElementById('labSearch');
+  var field = document.getElementById('labSearchInput');
+  var results = document.getElementById('labSearchResults');
   var me = document.currentScript;
   if (!form || !field || !results || !me) {
     return;

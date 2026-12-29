@@ -126,10 +126,9 @@ class PageTemplateTest {
       String prefix = "../".repeat((int) page.url().chars().filter(c -> c == '/').count());
       String html = render(site, page);
       assertThat(html).contains("<link rel=\"stylesheet\" href=\"" + prefix + "assets/style.css\" />");
-      assertThat(html).contains("<script src=\"" + prefix + "assets/search-index.js\" defer=\"defer\"></script>");
-      assertThat(html).contains("<script src=\"" + prefix + "assets/search.js\" defer=\"defer\"></script>");
-      assertThat(html).contains("data-root=\"" + prefix + "\"");
-      assertThat(html.indexOf("search-index.js")).as("the index loads before the search script").isLessThan(html.indexOf("search.js\""));
+      // One script: search.js loads the index itself, lazily, from the address in data-index (SearchWiringTest).
+      assertThat(html).contains("<script src=\"" + prefix + "assets/search.js\" data-index=\"" + prefix + "assets/search-index.js\" data-root=\"" + prefix + "\" defer=\"defer\"></script>");
+      assertThat(html).doesNotContain("<script src=\"" + prefix + "assets/search-index.js\"");
     }
   }
 
@@ -154,8 +153,10 @@ class PageTemplateTest {
       assertThat(input.getAttribute("id")).isEqualTo("labSearchInput");
       Element label = Xhtml.byTag(doc, "label").get(0);
       assertThat(label.getAttribute("for")).isEqualTo("labSearchInput");
+      // The script shows only the form; a hidden results region could never be seen (SearchWiringTest).
       Element results = Xhtml.elements(doc).stream().filter(e -> "labSearchResults".equals(e.getAttribute("id"))).findFirst().orElseThrow();
-      assertThat(results.hasAttribute("hidden")).isTrue();
+      assertThat(results.hasAttribute("hidden")).isFalse();
+      assertThat(results.getAttribute("aria-live")).isEqualTo("polite");
     }
   }
 

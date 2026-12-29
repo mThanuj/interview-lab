@@ -13,11 +13,13 @@ import java.util.TreeMap;
  * event handler, and refer to nothing but their own site, by relative address, so they open from a
  * local file.
  *
- * <p>The element ids the search script finds its parts by are part of the contract with
- * {@code search.js}: {@code labSearch} (the form), {@code labSearchInput}, and
- * {@code labSearchResults}; and {@code data-root} on {@code <body>} holds the address of the site
- * root from this page, so the script can link to any page. The ids contain a capital letter, which
- * the heading slugger never produces, so no heading can take one.
+ * <p>The contract with {@code search.js} (its header states it; {@code SearchWiringTest} reads it from
+ * the script and checks every page): the form {@code labSearch} starts hidden and the script shows it;
+ * {@code labSearchInput} and {@code labSearchResults} (visible, empty until a query); the script's own
+ * element carries {@code data-index} (the address of {@code search-index.js}, which the script loads
+ * the first time the box gets focus, never the page) and {@code data-root} (the address of the site
+ * root from this page). The ids contain a capital letter, which the heading slugger never produces,
+ * so no heading can take one.
  */
 final class PageTemplate {
 
@@ -97,7 +99,7 @@ final class PageTemplate {
     b.append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n");
     b.append("<title>").append(HtmlText.escape(documentTitle)).append("</title>\n");
     b.append("<link rel=\"stylesheet\" href=\"").append(prefix).append("assets/style.css\" />\n");
-    b.append("</head>\n<body data-root=\"").append(prefix).append("\">\n");
+    b.append("</head>\n<body>\n");
     b.append("<a class=\"skip-link\" href=\"#labMain\">Skip to main content</a>\n");
 
     b.append("<header class=\"site-header\">\n");
@@ -107,7 +109,7 @@ final class PageTemplate {
     b.append("<label for=\"labSearchInput\">Search</label>\n");
     b.append("<input id=\"labSearchInput\" type=\"search\" name=\"q\" autocomplete=\"off\" />\n");
     b.append("</form>\n</header>\n");
-    b.append("<div id=\"labSearchResults\" class=\"search-results\" aria-live=\"polite\" hidden=\"hidden\"></div>\n");
+    b.append("<div id=\"labSearchResults\" class=\"search-results\" aria-live=\"polite\"></div>\n");
 
     b.append("<nav class=\"breadcrumb\" aria-label=\"Breadcrumb\">\n<ol>\n");
     List<Crumb> crumbs = page.breadcrumb();
@@ -140,8 +142,8 @@ final class PageTemplate {
       b.append("Source: <code>").append(HtmlText.escape(page.page().repoPath())).append("</code>");
     }
     b.append("</p>\n</footer>\n");
-    b.append("<script src=\"").append(prefix).append("assets/search-index.js\" defer=\"defer\"></script>\n");
-    b.append("<script src=\"").append(prefix).append("assets/search.js\" defer=\"defer\"></script>\n");
+    b.append("<script src=\"").append(prefix).append("assets/search.js\" data-index=\"").append(prefix).append("assets/search-index.js\" data-root=\"")
+        .append(prefix).append("\" defer=\"defer\"></script>\n");
     b.append("</body>\n</html>\n");
     return b.toString();
   }
