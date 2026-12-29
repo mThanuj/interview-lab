@@ -32,23 +32,37 @@ class DocChecksRealRepositoryTest {
    * so {@link #theCommandListCoversEveryCommandDeclaredInLabJava} keeps this list honest; the integrator's
    * real-repository test uses the live registry instead.
    */
-  private static final Set<String> COMMANDS = Set.of("list", "status", "due", "doctor", "start", "hint", "solution", "test", "verify");
+  private static final Set<String> COMMANDS = Set.of("list", "status", "due", "doctor", "start", "hint", "solution", "test", "verify", "assess");
 
   private static final String BASICS = "curriculum/020-data-structures/010-foundation/010-arrays/010-fundamentals/010-array-basics/";
   private static final String TRAVERSAL = "curriculum/020-data-structures/010-foundation/010-arrays/020-traversal/010-array-traversal/";
 
-  /** What the checks find in the repository today (sorted by page, code, line). Task 7 empties it. */
-  private static final List<String> CURRENT_FINDINGS =
-      List.of(
-          "OBSOLETE_LEARNER_COMMAND " + BASICS + "README.md",
-          "OBSOLETE_LEARNER_COMMAND " + BASICS + "README.md",
-          "OBSOLETE_LEARNER_COMMAND " + BASICS + "README.md",
-          "OBSOLETE_LEARNER_COMMAND " + BASICS + "assessment.md",
-          "OBSOLETE_LEARNER_COMMAND " + TRAVERSAL + "README.md",
-          "OBSOLETE_LEARNER_COMMAND " + TRAVERSAL + "README.md",
-          "OBSOLETE_LEARNER_COMMAND " + TRAVERSAL + "assessment.md",
-          "UNKNOWN_COMMAND docs/curriculum/ROADMAP.md",
-          "MISSING_REPO_PATH docs/testing/VERIFICATION_POLICY.md");
+  /**
+   * What the checks find in the repository today (sorted by page, then line). Each group says what removes
+   * it; the rule is never loosened to make one go away, and a finding that stops occurring fails the test
+   * until its line here is removed.
+   */
+  private static final List<String> CURRENT_FINDINGS = findings();
+
+  private static List<String> findings() {
+    List<String> all = new java.util.ArrayList<>();
+    // F-021 (Task 7): the learner-facing units still tell the learner to run the module-wide verification.
+    for (String f : List.of(BASICS + "README.md", BASICS + "README.md", BASICS + "README.md", BASICS + "assessment.md", TRAVERSAL + "README.md", TRAVERSAL + "README.md", TRAVERSAL + "assessment.md")) {
+      all.add("OBSOLETE_LEARNER_COMMAND " + f);
+    }
+    // Task 7: ROADMAP.md names the CLI's `next` command, which does not exist yet (it lands with Phase 6 commands).
+    all.add("UNKNOWN_COMMAND docs/curriculum/ROADMAP.md");
+    // The blueprint (WS-3) names the 13 domain modules it plans (BLUEPRINT.md lines 92 to 105). They become real
+    // when the module skeletons are created right after milestone M1 (BLUEPRINT section 4.4).
+    for (int i = 0; i < 13; i++) {
+      all.add("MISSING_REPO_PATH docs/curriculum/blueprint/BLUEPRINT.md");
+    }
+    // The blueprint names `lab topics <domain>`, a command that lands on Day 2 (D-066).
+    all.add("UNKNOWN_COMMAND docs/curriculum/blueprint/BLUEPRINT.md");
+    // Task 7: VERIFICATION_POLICY.md names docs/testing/audits/, which does not exist.
+    all.add("MISSING_REPO_PATH docs/testing/VERIFICATION_POLICY.md");
+    return List.copyOf(all);
+  }
 
   @Test
   void theRealRepositoryHasExactlyTheKnownFindings() throws IOException {
