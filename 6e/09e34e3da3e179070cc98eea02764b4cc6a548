@@ -1,0 +1,21 @@
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/SearchDocuments.java
+  s_214096f92b8a31::t_23d03539e0fb09 1-75
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/SearchDocumentsTest.java
+  s_214096f92b8a31::t_11d4563fa7f360 1-110
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "6e09e34e3da3e179070cc98eea02764b4cc6a548",
+  "prompts": {},
+  "sessions": {
+    "s_214096f92b8a31": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d30b7993-21c1-473a-afff-3e6d289129c0",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
