@@ -12,8 +12,8 @@ How the [verification policy](VERIFICATION_POLICY.md) is carried out in this rep
 | Exercise tests, stress | same (`*StressTest`) | `exercise`, `stress` | `learner-stress`, `reference-verify` |
 | Learner-authored tests | `modules/<domain>/src/test/learner/java` | none | `learner-verify` |
 | Negative controls | `reference-solutions/<domain>/negative-controls/<NC-ID>/` | n/a | `tooling/scripts/negative-controls.sh`, and the `controls` CI job |
-| Assessment tests | `modules/<domain>/src/test/java` | `assessment` | `assessment` profile **(proposed)** |
-| Mutation testing | PIT over the reference overlay | n/a | `mutation` profile **(proposed)** |
+| Assessment tests | `modules/<domain>/src/test/assessment/java` (a separate source root, added only by the `assessment` profile) | `assessment` | `assessment` profile, and `lab assess` (built) |
+| Mutation testing | PIT over the reference overlay | n/a | `mutation` profile and the `mutation` CI job (built; PIT has not run yet, see below) |
 
 The default build (`./mvnw verify`) excludes the `exercise` tag, so unfinished learner work never breaks it.
 
@@ -31,8 +31,8 @@ Each verification profile builds in its own directory, `target/<profile>` (prope
 | `learner-stress` | starters | `exercise` and `stress` | built |
 | `reference-verify` | reference overlay, or `-Dreference.sourceDirectory=<dir>` | every `exercise` test | built |
 | negative controls | each control over the reference, via `-Dreference.sourceDirectory`, each run in an isolated build directory with a unique run id | every `exercise` test; each control must fail, and the pre-flight run of the unmodified reference must be `COMPLETE` | built as `tooling/scripts/negative-controls.sh` |
-| `mutation` | reference overlay | PIT | proposed |
-| `assessment` | starters | `assessment` | proposed |
+| `mutation` | reference overlay, compiled into `target/mutation` | PIT, over the full tier: every `exercise` test except `stress` | built, not yet run (see "The `mutation` profile") |
+| `assessment` | starters | only the `assessment`-tagged tests of the unit, from `src/test/assessment/java`; no `exercise` or learner test is compiled | built (see "The `assessment` profile") |
 
 ## Tools
 
@@ -41,7 +41,7 @@ Each verification profile builds in its own directory, `target/<profile>` (prope
 | Example and boundary tests | JUnit 6 + AssertJ | in use |
 | Exhaustive and seeded random generation | plain JUnit with a fixed `java.util.Random` seed, written into the tests | built. No generator library, so no automatic shrinking of counterexamples |
 | Property-based testing with shrinking | jqwik 1.10.2 | proposed. JUnit 6 compatibility is unconfirmed until a real run |
-| Mutation testing | PIT 1.31.1 + pitest-junit5-plugin 1.2.3 | proposed. JUnit 6 compatibility is unconfirmed until a real run. |
+| Mutation testing | PIT 1.31.1 + pitest-junit5-plugin 1.2.3 | built (profile, per-unit thresholds, gate). JUnit 6 compatibility is predicted from the jars, unconfirmed until the CI job has run. |
 | Reference verdict, learner-test execution check, partial-run check | `tooling/scripts/reference-verify.sh`, `tooling/scripts/learner-tests-check.sh`, `tooling/scripts/verdict-trust-check.sh` | built |
 | Negative-control runner | `tooling/scripts/negative-controls.sh`, which swaps each control over the reference and runs `reference-verify` | built |
 | Differential oracles | written in the test sources, deliberately simpler than the reference (for example, `long` or `BigInteger` arithmetic, brute force) | proposed per exercise |
@@ -80,7 +80,11 @@ failureScenarios: [...]          # id, input, exception, message, stateAfter, te
 negativeControls:
   - id: NC-DS-ARRAY-001-01
     defect: "loop skips the last element"
-mutation: { tool: pit, threshold: "all non-equivalent mutants killed", equivalent: [], lastResult: null }
+mutation:
+  tool: pit
+  status: not-run               # not-run | run (run also needs total, killed, score, runAt)
+  threshold: 80.0               # percent; above 0, at most 100; what the CI mutation job enforces
+  justification: "why this number is the right one (at least 20 characters)"
 limitations: [...]
 ```
 
@@ -93,6 +97,28 @@ Validator checks:
 | `MISSING_TEST_REF` | a listed `Class#method` does not exist in the module's test sources. Test sources are parsed (JDK `javac` parser), not text-searched; the method must be an executable test, not disabled, in a class tagged `exercise`, and the class must appear by exact name (no wildcards) in `tests.selectors` |
 | `MISSING_NEGATIVE_CONTROL` | a listed control has no overlay directory, or a control directory is not listed. Also checked: id prefix `NC-<unit>-`, no duplicates, non-empty defect text, Java sources present with the `// NEGATIVE CONTROL <id>:` header, each source replaces an overlay class |
 | `UNCOVERED_FAILURE` | **(proposed, not built)** an exception message written in a starter's Javadoc is not named in any `failureScenarios` entry |
+
+### The `mutation` threshold (G2)
+
+`mutation.threshold` is the lowest PIT score, in percent, the unit's tests must reach, and `mutation.justification` says why. The loader is strict (an unknown key is an error), and the validator (`MutationThresholds`, reported as `INVALID_VERIFICATION`) refuses: a missing threshold (it would be silently unenforced), one that is not above 0 and at most 100 (`NaN` and infinities included), a missing justification, a justification under 20 characters once trimmed ("ok" is not a reason; the verification policy forbids arbitrary score targets), and a recorded run (`status: run`) whose `score` is below its own threshold. The thresholds of the two existing units are provisional and labelled `tested`: they rest on the negative controls, not on a PIT result, because PIT has not run.
+
+## The `assessment` profile and `lab assess` (G3)
+
+Assessment tests are the unit's unaided check. They live in a separate source root, `modules/<domain>/src/test/assessment/java/<the unit's starter package>`, which only the `assessment` profile adds (build-helper `add-test-source`). The profile builds in `target/assessment`, runs only tests tagged `assessment`, and the learning profiles never compile them, so an assessment test cannot be seen, run, or mixed with learner or reference classes. A unit owns its assessment tests by package, as with learner tests (`AssessmentTests`); `lab doctor` warns about an assessment test class outside every unit's package (it would never be run).
+
+`./lab assess <unit>` runs them through the same classifier as `lab verify` (mode `assessment`, the full-tier timeouts, evidence binding on scope and run id), and records the result **separately from learning**: in a per-unit `assessments` list, never in `attempts`. An assessment never starts, completes, or schedules a unit. Strict mode opens before Maven runs and stays open until `lab assess <unit> --end`: while it is open `lab hint` and `lab solution` refuse (exit 1, no hint or solution text is printed), and a failing assessment prints no "try `lab hint`" advice. The refusal is enforced twice: `ProgressFile.withHint` and `withSolutionViewed` throw `StrictModeException` (so no code path can bypass it), and the CLI checks first, so the learner is not asked to confirm a solution that would be refused. `UNVERIFIED` never records an attempt and does not close strict mode. Progress schema version 3 added `assessments` and `strictSince`; a version 2 file is migrated (`Migrations.twoToThree`) with a `.bak-v2` backup.
+
+An attempt is **assisted** when a hint or the solution has been used since the unit started, **unassisted** otherwise; the flag is stored with the attempt and an unassisted attempt cannot follow an assisted one. The unaided result is the latest unassisted attempt, and unaided mastery means that result is `COMPLETE`; an assisted attempt is reported but never counts as unaided mastery (`AssessmentRules`). `lab status` shows both counts. Exit codes of `lab assess`: 0 complete, 1 usage (including no assessment tests for the unit), 2 incomplete, 3 incorrect, 4 environment or untrusted, 5 internal.
+
+Checks: `tooling/scripts/assessment-check.sh <module> [--with-fixture]` (reference `COMPLETE`, starters not `COMPLETE`, no learning profile compiles an assessment test, and with the fixture in `tooling/scripts/fixtures/assessment`, four negative controls `INCORRECT`), and scenarios 15 to 18 of `cli-check.sh`. The module has no real assessment tests yet; the fixture is a test-only copy, not curriculum content. See ADR-0015.
+
+## The `mutation` profile (G2)
+
+`./mvnw -B -P mutation -pl modules/<domain> -am verify`, then `tooling/scripts/mutation-check.sh <domain>`. The profile compiles the **reference overlay** into `target/mutation` and PIT mutates only those classes (`targetClasses` is the module's base package; the test classes are never mutated). The tests are the full tier (every `exercise` test except `stress`; the quick tier is a subset, so running it would only lower the score). Surefire runs them first, so a reference that fails is reported plainly before PIT starts. Reproducibility and bounds: the default mutators (`DEFAULTS`), two threads, a per-mutant timeout of 4000 ms plus 1.5 times the covering tests, no history file, untimestamped report in `target/mutation/pit-reports` (XML, CSV, HTML), and the CI job's `timeout-minutes`. PIT's own threshold is 0: the per-unit thresholds are enforced by the gate.
+
+The gate (`MutationCheck`, run by `mutation-check.sh`) reads `mutations.xml` or `mutations.csv`, attributes each mutant to a unit by the reference-overlay classes under the unit's starter package (nested and anonymous classes by their `Name$` prefix), and scores `100 * detected / counted`. Detected is `KILLED`, `TIMED_OUT`, `MEMORY_ERROR`; `SURVIVED` and `NO_COVERAGE` are not; `NON_VIABLE` is left out of both sides. The comparison with the threshold is exact decimal arithmetic. It never passes silently: a missing, empty, partial, or malformed report, a unit with no mutants in the report, a mutant PIT did not finish, a unit with no threshold, and a module with nothing to check are all failures. Exit codes: 0 every unit meets its threshold, 1 usage, 2 a unit is below its threshold, 3 the gate could not decide. `mutation-check.sh --self-test` runs the gate against hand-written reports (`tooling/scripts/fixtures/mutation`, including a below-threshold one) with no PIT.
+
+**What has and has not been run.** The gate, the thresholds, and the self-test have run. PIT has not: it needs a loopback socket and cannot start where one is refused. An offline `-P mutation` run resolved `pitest-maven` and the JUnit 5 plugin, ran the 58 exercise tests, and stopped at PIT's start with `Operation not permitted`. Compatibility of `pitest-junit5-plugin` 1.2.3 (built against JUnit Platform 1.9) with this repository's Platform 6.1 is a **prediction**: the plugin calls only long-stable launcher and engine methods, and each of them exists in the cached 6.1.3 jars. It is unproven until the CI `mutation` job runs. If it fails, no newer plugin version is cached here, so none is assumed. The first CI run is the first measurement: record it in each unit's `verification.yaml` (`status: run`, `total`, `killed`, `score`, `runAt`), list equivalent mutants under `limitations`, and replace the provisional threshold.
 
 ## Required scope: a plan of test methods
 
@@ -157,4 +183,4 @@ One gap remains: jqwik reports failures in its own format, so a fixture is neede
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs `./mvnw -B verify`. `.github/workflows/verification.yml` adds `reference` (reference verdict must be `COMPLETE`), `cli` (`cli-check.sh`: the learner CLI with real Maven; new in Review 003; passed on GitHub for `eb8eb58`), and `learner` (`learner-tests-check.sh`: learner-authored tests execute in `learner-verify` and are excluded from the default build and `reference-verify`) on every push and pull request, and `controls` (all negative controls must be killed) on pushes to `main`, weekly, and on demand (it is skipped on pull requests). Its first GitHub run (commit `6407695`) passed all three jobs; see `PROGRESS.md`. There is no mutation job because PIT is not integrated.
+`.github/workflows/ci.yml` runs `./mvnw -B verify`. `.github/workflows/verification.yml` adds `reference` (reference verdict must be `COMPLETE`), `cli` (`cli-check.sh`: the learner CLI with real Maven; new in Review 003; passed on GitHub for `eb8eb58`), and `learner` (`learner-tests-check.sh`: learner-authored tests execute in `learner-verify` and are excluded from the default build and `reference-verify`) on every push and pull request, and `controls` (all negative controls must be killed) on pushes to `main`, weekly, and on demand (it is skipped on pull requests). Its first GitHub run (commit `6407695`) passed all three jobs; see `PROGRESS.md`. The `mutation` job (PIT over the reference overlay, then `mutation-check.sh` against each unit's threshold, with the PIT report archived as the `pit-reports` artifact) runs on the same schedule as `controls`; it has not run on GitHub yet, so PIT itself is unverified.

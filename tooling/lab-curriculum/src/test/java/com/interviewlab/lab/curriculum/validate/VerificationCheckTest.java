@@ -105,6 +105,8 @@ class VerificationCheckTest {
         mutation:
           tool: pit
           status: not-run
+          threshold: 80
+          justification: "all negative controls are killed; PIT has not run yet"
       """;
   private String controlSource =
       "// NEGATIVE CONTROL NC-DS-ARRAY-001-01: returns zero.\npackage p;\n\nclass Sample {}\n";
@@ -202,7 +204,7 @@ class VerificationCheckTest {
             + item("partitions", "P-01", "reasoned", "", "")
             + item("properties", "PR-01", "unverified", "", "");
     mutation =
-        "  mutation:\n    tool: pit\n    status: run\n    runAt: 2026-12-28\n    total: 40\n    killed: 38\n    score: 95.0\n    notes: \"2 equivalent\"\n";
+        "  mutation:\n    tool: pit\n    status: run\n    runAt: 2026-12-28\n    total: 40\n    killed: 38\n    score: 95.0\n    notes: \"2 equivalent\"\n    threshold: 90\n    justification: \"2 documented equivalent mutants of 40\"\n";
     assertThat(violations()).isEmpty();
   }
 

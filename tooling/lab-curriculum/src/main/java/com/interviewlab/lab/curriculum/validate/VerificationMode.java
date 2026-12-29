@@ -35,6 +35,17 @@ public enum VerificationMode {
     public boolean selects(Set<String> tags) {
       return tags.contains("exercise");
     }
+  },
+  /**
+   * The independent interview-assessment tests (OD-005, G3), run against the learner's starters,
+   * unaided. They live in their own source root ({@link AssessmentTests#ROOT}), which only this
+   * profile compiles, so no learning tier can ever run them.
+   */
+  ASSESSMENT("assessment", "assessment", null) {
+    @Override
+    public boolean selects(Set<String> tags) {
+      return tags.contains("assessment");
+    }
   };
 
   private final String mode;

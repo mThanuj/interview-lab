@@ -37,8 +37,10 @@ class MigrationTest {
   }
 
   @Test
-  void versionTwoIsTheCurrentSchema() {
-    assertThat(ProgressFile.CURRENT_SCHEMA).isEqualTo(2);
+  void versionTwoIsAnOlderSchemaThatIsStillRead() {
+    // Version 3 added the assessment fields (see MigrationV3Test); a version 2 file must keep loading.
+    assertThat(ProgressFile.CURRENT_SCHEMA).isGreaterThan(2);
+    assertThat(Migrations.shipped().current()).isEqualTo(ProgressFile.CURRENT_SCHEMA);
   }
 
   @Test
@@ -51,19 +53,19 @@ class MigrationTest {
   }
 
   @Test
-  void rewritingTheVersionTwoGoldenFileChangesNothingExceptFormatting() throws IOException {
+  void rewritingTheVersionTwoGoldenFileKeepsEveryFactAndOnlyUpgradesTheSchema() throws IOException {
     Files.writeString(file, resource("/golden/progress-v2.json"));
     ProgressFile before = store.load();
     store.update(p -> p);
     assertThat(store.load()).isEqualTo(before);
-    assertThat(Files.readString(file)).contains("\"skipped\" : 3").contains("\"schemaVersion\" : 2");
+    assertThat(Files.readString(file)).contains("\"skipped\" : 3").contains("\"schemaVersion\" : " + ProgressFile.CURRENT_SCHEMA);
   }
 
   @Test
   void aVersionOneFileIsMigratedWithSkippedZeroAndKeepsEveryOtherFact() throws IOException {
     Files.writeString(file, resource("/golden/progress-v1.json"));
     ProgressFile migrated = store.load();
-    assertThat(migrated.schemaVersion()).isEqualTo(2);
+    assertThat(migrated.schemaVersion()).isEqualTo(ProgressFile.CURRENT_SCHEMA);
     UnitProgress a = migrated.unit("DS-ARRAY-001");
     assertThat(a.attempts()).extracting(Attempt::skipped).containsOnly(0);
     assertThat(a.attempts()).extracting(Attempt::passed).containsExactly(0, 57);
@@ -108,6 +110,6 @@ class MigrationTest {
     byte[] original = Files.readAllBytes(file);
     store.update(p -> p.withHint("DS-ARRAY-002", 1));
     assertThat(Files.readAllBytes(dir.resolve("progress.json.bak-v1"))).isEqualTo(original);
-    assertThat(store.load().schemaVersion()).isEqualTo(2);
+    assertThat(store.load().schemaVersion()).isEqualTo(ProgressFile.CURRENT_SCHEMA);
   }
 }

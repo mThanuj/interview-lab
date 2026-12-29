@@ -24,6 +24,16 @@
 #   13. the same, with a time budget so small that Maven itself is stopped
 #                                                 -> UNVERIFIED "stopped after", every process of the build gone
 #   14. a run that timed out never changes a unit that is already complete
+#   15. `lab assess` runs the assessment tests unaided in the assessment profile, records the result apart
+#       from learning (learning status, tiers and counts unchanged), and the quick tier stays 26 (G3)
+#   16. the starter is INCOMPLETE, a wrong implementation INCORRECT; strict mode refuses `lab hint` and
+#       `lab solution` and the assessment output offers neither; a unit with no assessment is refused
+#   17. an attempt before a hint is unassisted and one after it is assisted, stored and reported apart;
+#       an assessment after a hint can never be unaided mastery
+#   18. a run that could not be trusted (a compile error) records nothing and changes nothing
+#
+# Scenarios 15 to 18 use the fixture tooling/scripts/fixtures/assessment, installed in the throwaway copy
+# only: no module has an assessment of its own yet.
 #
 # The real learner code, learner tests and .lab/ progress are never touched.
 #
@@ -57,6 +67,11 @@ reset() {
 }
 implement() { # package directory: the reference solution of one exercise only
   cp -R "$REF/src/main/java/$1/." "$MOD/src/main/java/$1/"
+}
+assessment_fixture() { # the assessment tests of A, in the assessment source root of the throwaway copy
+  local dir="$MOD/src/test/assessment/java/$PKG_A"
+  mkdir -p "$dir"
+  cp "$ROOT/tooling/scripts/fixtures/assessment/ArrayBasicsAssessmentTest.java" "$dir/"
 }
 learner_test() { # package directory, class name, java source of the class body (after the package)
   local dir="$MOD/src/test/learner/java/$1"
@@ -291,6 +306,104 @@ cmp -s .lab/progress.json "$WORK/progress-before.json" || fail "a timed out run 
 status_is "$A" COMPLETE
 echo "ok   progress is byte-for-byte what it was"
 no_leftovers "re-check"
+
+# python3 checks of the progress file: assessments(unit) is the list of {assisted, outcome} pairs recorded apart from learning.
+progress_json() { python3 - ".lab/progress.json" "$1" "$2" <<'PY'
+import json, sys
+unit = json.load(open(sys.argv[1]))["units"][sys.argv[2]]
+what = sys.argv[3]
+if what == "assisted":
+    print(",".join(str(a["assisted"]).lower() for a in unit["assessments"]))
+elif what == "outcomes":
+    print(",".join(a["outcome"] for a in unit["assessments"]))
+elif what == "learning-attempts":
+    print(len(unit["attempts"]))
+elif what == "strict":
+    print("open" if unit["strictSince"] else "closed")
+elif what == "hints":
+    print(unit["hintLevel"], str(unit["solutionViewed"]).lower())
+PY
+}
+equals() { [ "$1" = "$2" ] || fail "$3: expected '$2', got '$1'"; echo "ok   $3"; }
+
+echo "== 15. an assessment is run unaided, recorded apart from learning, and learning is unaffected (G3)"
+reset; implement "$PKG_A"; assessment_fixture
+expect "assess A with the reference solution is COMPLETE" 0 COMPLETE ./lab assess "$A"
+counts_are "the assessment tier" "passed=5 "
+grep -q 'recorded as an unassisted assessment attempt' "$WORK/out.txt" || { cat "$WORK/out.txt" >&2; fail "the attempt is not reported as unassisted"; }
+equals "$(progress_json "$A" outcomes)" "COMPLETE" "one COMPLETE assessment attempt is stored"
+equals "$(progress_json "$A" assisted)" "false" "it is stored as unassisted"
+equals "$(progress_json "$A" learning-attempts)" "0" "no learning attempt was recorded"
+equals "$(progress_json "$A" strict)" "open" "the unit is in strict mode"
+status_is "$A" NOT_STARTED
+./lab status "$A" >"$WORK/status.txt"
+grep -q 'assessment attempts: 1 (unassisted 1, assisted 0)' "$WORK/status.txt" || { cat "$WORK/status.txt" >&2; fail "status does not report the attempt"; }
+grep -q 'unaided assessment result: COMPLETE (unaided mastery)' "$WORK/status.txt" || fail "status does not report unaided mastery"
+ls "$MOD/target/assessment/surefire-reports/TEST-"*ArrayBasicsAssessmentTest.xml >/dev/null || fail "the assessment profile wrote no report"
+expect "quick learning check is untouched by the assessment" 0 COMPLETE ./lab test "$A"
+counts_are "quick tier" "passed=26 "
+expect "full learning verification is COMPLETE as before (strict mode does not affect it)" 0 COMPLETE ./lab verify "$A"
+counts_are "full tier" "passed=31 "
+status_is "$A" COMPLETE
+equals "$(progress_json "$A" outcomes)" "COMPLETE" "the assessment record is unchanged by learning verification"
+if ls "$MOD/target/learner-verify/surefire-reports/"*Assessment* >/dev/null 2>&1; then fail "learner-verify ran an assessment test"; fi
+if ls "$MOD/target/learner-quick/surefire-reports/"*Assessment* >/dev/null 2>&1; then fail "learner-quick ran an assessment test"; fi
+echo "ok   no learning tier ran an assessment test"
+
+echo "== 16. starter INCOMPLETE, wrong implementation INCORRECT, strict mode refuses hints and the solution"
+reset; assessment_fixture
+expect "assess the starter code is INCOMPLETE" 2 INCOMPLETE ./lab assess "$A"
+grep -q 'not implemented yet' "$WORK/out.txt" || fail "no 'not implemented yet' diagnostics"
+equals "$(progress_json "$A" outcomes)" "INCOMPLETE" "an INCOMPLETE assessment attempt is stored"
+reset; implement "$PKG_A"; assessment_fixture
+cp -R "$REF/negative-controls/NC-DS-ARRAY-001-01/$PKG_A/." "$MOD/src/main/java/$PKG_A/"
+expect "assess a wrong implementation is INCORRECT" 3 INCORRECT ./lab assess "$A"
+grep -q 'incorrect (' "$WORK/out.txt" || fail "no 'incorrect' diagnostics"
+if grep -q 'lab hint\|stuck?\|reference' "$WORK/out.txt"; then cat "$WORK/out.txt" >&2; fail "the assessment output offers a hint or names the solution"; fi
+echo "ok   the assessment output offers neither a hint nor the solution"
+equals "$(progress_json "$A" strict)" "open" "strict mode is on"
+got=0; ./lab hint "$A" >"$WORK/out.txt" 2>"$WORK/err.txt" || got=$?
+[ "$got" -eq 1 ] || { cat "$WORK/out.txt" "$WORK/err.txt" >&2; fail "lab hint in strict mode: expected exit 1, got $got"; }
+grep -q 'assessment' "$WORK/err.txt" || fail "the hint refusal does not say why"
+if grep -q 'Hint 1 of 5' "$WORK/out.txt"; then fail "a hint was shown in strict mode"; fi
+got=0; ./lab solution --yes "$A" >"$WORK/out.txt" 2>"$WORK/err.txt" || got=$?
+[ "$got" -eq 1 ] || { cat "$WORK/out.txt" "$WORK/err.txt" >&2; fail "lab solution in strict mode: expected exit 1, got $got"; }
+if grep -q 'reference-solutions' "$WORK/out.txt"; then fail "the solution was shown in strict mode"; fi
+equals "$(progress_json "$A" hints)" "0 false" "nothing was recorded as viewed"
+expect "a unit with no automated assessment is refused" 1 "" ./lab assess "$B"
+grep -q 'no automated assessment' "$WORK/err.txt" || fail "the refusal does not say why"
+
+echo "== 17. assisted and unassisted attempts are stored and reported apart"
+reset; implement "$PKG_A"; assessment_fixture
+expect "an unaided assessment is COMPLETE" 0 COMPLETE ./lab assess "$A"
+expect "leave strict mode" 0 "" ./lab assess "$A" --end
+equals "$(progress_json "$A" strict)" "closed" "strict mode is off"
+expect "a hint is available again" 0 Hint ./lab hint "$A"
+expect "the assessment after the hint is COMPLETE" 0 COMPLETE ./lab assess "$A"
+grep -q 'recorded as an assisted assessment attempt' "$WORK/out.txt" || fail "the attempt is not reported as assisted"
+grep -q 'does not count as unaided mastery' "$WORK/out.txt" || fail "the output does not say an assisted attempt is not unaided mastery"
+equals "$(progress_json "$A" assisted)" "false,true" "the two attempts are stored as unassisted, then assisted"
+./lab status "$A" >"$WORK/status.txt"
+grep -q 'assessment attempts: 2 (unassisted 1, assisted 1)' "$WORK/status.txt" || { cat "$WORK/status.txt" >&2; fail "status does not separate them"; }
+grep -q 'unaided assessment result: COMPLETE (unaided mastery)' "$WORK/status.txt" || fail "the earlier unaided result is not reported"
+grep -q 'assisted assessment result: COMPLETE (never counts as unaided mastery)' "$WORK/status.txt" || fail "the assisted result is not reported apart"
+reset; implement "$PKG_A"; assessment_fixture
+expect "view a hint first" 0 Hint ./lab hint "$A"
+expect "an assessment after a hint is COMPLETE" 0 COMPLETE ./lab assess "$A"
+equals "$(progress_json "$A" assisted)" "true" "and stored as assisted"
+./lab status "$A" >"$WORK/status.txt"
+if grep -q 'unaided assessment result' "$WORK/status.txt"; then cat "$WORK/status.txt" >&2; fail "an assisted attempt was reported as an unaided result"; fi
+echo "ok   an assisted attempt is never unaided mastery"
+
+echo "== 18. a run that could not be trusted records nothing and changes nothing"
+reset; implement "$PKG_A"; assessment_fixture
+expect "an unaided assessment is COMPLETE" 0 COMPLETE ./lab assess "$A"
+cp .lab/progress.json "$WORK/progress-assessed.json"
+printf '\nthis does not compile\n' >>"$MOD/src/main/java/$PKG_A/ArrayBasics.java"
+expect "a compile error is UNVERIFIED" 4 UNVERIFIED ./lab assess "$A"
+grep -q 'no assessment attempt was recorded' "$WORK/out.txt" || fail "the output does not say nothing was recorded"
+cmp -s .lab/progress.json "$WORK/progress-assessed.json" || fail "an untrusted assessment run changed the progress file"
+echo "ok   progress is byte-for-byte what it was"
 
 echo "== starter code, then the whole reference tree (the earlier single scenario, kept)"
 reset

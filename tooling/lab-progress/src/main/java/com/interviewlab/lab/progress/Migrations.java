@@ -34,7 +34,31 @@ final class Migrations {
    * counts contradict its outcome still fails validation after migration and is treated as corrupt.
    */
   static Migrations shipped() {
-    return new Migrations(ProgressFile.CURRENT_SCHEMA, Map.of(1, Migrations::oneToTwo));
+    return new Migrations(ProgressFile.CURRENT_SCHEMA, Map.of(1, Migrations::oneToTwo, 2, Migrations::twoToThree));
+  }
+
+  /**
+   * Version 2 to 3 adds the separately recorded {@code assessments} and the {@code strictSince}
+   * marker to every unit (G3). A version 2 learner could not have taken an assessment, so empty and
+   * null are the only honest values, and this is the second documented place a missing field
+   * receives a default. A version 2 unit that already has either field is not a version 2 unit: it
+   * is refused (and so left in place as corrupt), never repaired.
+   */
+  private static ObjectNode twoToThree(ObjectNode document) {
+    JsonNode units = document.path("units");
+    if (units.isObject()) {
+      for (JsonNode unit : units) {
+        if (unit instanceof ObjectNode object) {
+          if (object.has("assessments") || object.has("strictSince")) {
+            throw new IllegalArgumentException("a version 2 unit must not have assessments or strictSince");
+          }
+          object.putArray("assessments");
+          object.putNull("strictSince");
+        }
+      }
+    }
+    document.put("schemaVersion", 3);
+    return document;
   }
 
   private static ObjectNode oneToTwo(ObjectNode document) {

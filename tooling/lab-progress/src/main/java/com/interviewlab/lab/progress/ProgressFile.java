@@ -10,7 +10,7 @@ import java.util.TreeMap;
 public record ProgressFile(int schemaVersion, Map<String, UnitProgress> units) {
 
   /** The schema version this build reads and writes. */
-  public static final int CURRENT_SCHEMA = 2;
+  public static final int CURRENT_SCHEMA = 3;
 
   public ProgressFile {
     if (schemaVersion < 1) {
@@ -45,12 +45,42 @@ public record ProgressFile(int schemaVersion, Map<String, UnitProgress> units) {
     return with(id, unit(id).started(now));
   }
 
+  /**
+   * Records a hint view.
+   *
+   * @throws StrictModeException while the unit's assessment is open (strict mode): a hint cannot be
+   *     viewed then, so none can be shown
+   */
   public ProgressFile withHint(String id, int level) {
+    requireAssessmentClosed(id);
     return with(id, unit(id).withHint(level));
   }
 
+  /**
+   * Records a solution view.
+   *
+   * @throws StrictModeException while the unit's assessment is open (strict mode)
+   */
   public ProgressFile withSolutionViewed(String id) {
+    requireAssessmentClosed(id);
     return with(id, unit(id).withSolutionViewed());
+  }
+
+  /** Opens the unit's assessment: strict mode, in which hints and the solution are refused. */
+  public ProgressFile withAssessmentOpened(String id, Instant now) {
+    return with(id, unit(id).withAssessmentOpened(now));
+  }
+
+  /** Closes the unit's assessment. Hints and the solution are available again. */
+  public ProgressFile withAssessmentClosed(String id) {
+    return with(id, unit(id).withAssessmentClosed());
+  }
+
+  private void requireAssessmentClosed(String id) {
+    String since = unit(id).strictSince();
+    if (since != null) {
+      throw new StrictModeException(id, since);
+    }
   }
 
   /** Records an attempt. Package-private: callers outside this package go through {@link #withVerification}. */
@@ -73,6 +103,25 @@ public record ProgressFile(int schemaVersion, Map<String, UnitProgress> units) {
     String id = expected.subject();
     return VerdictMapping.attempt(report, expected, expectedRunId, at, unit(id).assisted())
         .map(attempt -> withAttempt(id, attempt))
+        .orElse(this);
+  }
+
+  /**
+   * Records an assessment result, apart from learning (G3). The same evidence binding as {@link
+   * #withVerification} applies: the unit is {@code expected.subject()}, {@code expected.mode()} must
+   * be {@value AssessmentAttempt#MODE}, and the report must carry exactly that scope and the run id
+   * that was started. The assistance flag comes from the unit's hint and solution history, so an
+   * attempt made after a hint or the solution was viewed is recorded as assisted and can never count
+   * as unaided mastery. The result never starts, completes, or schedules the unit for learning. An
+   * UNVERIFIED result changes nothing: this very same object is returned.
+   *
+   * @throws EvidenceMismatchException if the report is not evidence for {@code expected}
+   */
+  public ProgressFile withAssessment(
+      VerdictReport report, VerificationScope expected, String expectedRunId, Instant at) {
+    String id = expected.subject();
+    return VerdictMapping.assessmentAttempt(report, expected, expectedRunId, at, unit(id).assisted())
+        .map(attempt -> with(id, unit(id).withAssessment(attempt)))
         .orElse(this);
   }
 
