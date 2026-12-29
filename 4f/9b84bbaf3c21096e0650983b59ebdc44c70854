@@ -1,0 +1,29 @@
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/DocChecksRealRepositoryTest.java
+  s_71f0274702b61a::t_558a3e352be343 1-84
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/RealRepository.java
+  s_45422040ae70ee::t_974c689d042422 1-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "4f9b84bbaf3c21096e0650983b59ebdc44c70854",
+  "prompts": {},
+  "sessions": {
+    "s_45422040ae70ee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a4430ee364b475136",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    },
+    "s_71f0274702b61a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a5bbe12116d8b6b50",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
