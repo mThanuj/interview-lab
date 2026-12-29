@@ -1,0 +1,43 @@
+modules/020-data-structures/src/test/java/com/interviewlab/datastructures/l010_foundation/t010_arrays/s010_fundamentals/ArrayBasicsTest.java
+  s_6dd7186eca431a::t_ff4f56b5949922 124,140,153
+modules/020-data-structures/src/test/java/com/interviewlab/datastructures/l010_foundation/t010_arrays/s020_traversal/ArrayTraversalFullTest.java
+  s_fa85c65812023f::t_de0a863496db64 26-27,235-273
+modules/020-data-structures/src/test/java/com/interviewlab/datastructures/l010_foundation/t010_arrays/s020_traversal/ArrayTraversalTest.java
+  s_fa85c65812023f::t_c8d409c2ab8b98 180-183
+reference-solutions/020-data-structures/negative-controls/NC-DS-ARRAY-002-16/com/interviewlab/datastructures/l010_foundation/t010_arrays/s020_traversal/ArrayTraversal.java
+  s_fa85c65812023f::t_705bc620619bbf 1-55
+reference-solutions/020-data-structures/negative-controls/NC-DS-ARRAY-002-17/com/interviewlab/datastructures/l010_foundation/t010_arrays/s020_traversal/ArrayTraversal.java
+  s_fa85c65812023f::t_caa58ad8aab870 1-58
+reference-solutions/020-data-structures/negative-controls/NC-DS-ARRAY-002-18/com/interviewlab/datastructures/l010_foundation/t010_arrays/s020_traversal/ArrayTraversal.java
+  s_fa85c65812023f::t_8938ecd4c8c09e 1-58
+reference-solutions/020-data-structures/negative-controls/NC-DS-ARRAY-002-19/com/interviewlab/datastructures/l010_foundation/t010_arrays/s020_traversal/ArrayTraversal.java
+  s_fa85c65812023f::t_cdc06cde3b022a 1-39
+reference-solutions/020-data-structures/negative-controls/NC-DS-ARRAY-002-20/com/interviewlab/datastructures/l010_foundation/t010_arrays/s020_traversal/ArrayTraversal.java
+  s_fa85c65812023f::t_dd334e4d43644f 1-58
+reference-solutions/020-data-structures/negative-controls/NC-DS-ARRAY-002-21/com/interviewlab/datastructures/l010_foundation/t010_arrays/s020_traversal/ArrayTraversal.java
+  s_fa85c65812023f::t_25398c546062f8 1-58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "35ab2ab728c54e90988423274ebb8db31fe61a47",
+  "prompts": {},
+  "sessions": {
+    "s_6dd7186eca431a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a64569b3f1df51737",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    },
+    "s_fa85c65812023f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a097bf87b93db2bf7",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
