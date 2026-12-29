@@ -89,6 +89,36 @@ class CurriculumValidatorTest {
   }
 
   @Test
+  void acceptsTheCapstonePrefix() throws IOException {
+    writeUnit(UNIT, yaml("CAP-KV-001", 10, "[]"));
+
+    assertThat(codes()).doesNotContain("INVALID_ID");
+  }
+
+  @Test
+  void theReadmeListsExactlyTheDomainCodesTheIdPatternAccepts() throws IOException {
+    java.nio.file.Path root = java.nio.file.Path.of("").toAbsolutePath();
+    while (root != null && !Files.isRegularFile(root.resolve("curriculum/README.md"))) {
+      root = root.getParent();
+    }
+    assertThat(root).as("the repository root").isNotNull();
+    String table = Files.readString(root.resolve("curriculum/README.md"));
+    java.util.Set<String> documented = new java.util.TreeSet<>();
+    java.util.regex.Matcher row = java.util.regex.Pattern.compile("\\| ([A-Z]{2,4}) \\| [^|]+(?:\\| ([A-Z]{2,4}) \\| [^|]+)?\\|").matcher(table);
+    while (row.find()) {
+      documented.add(row.group(1));
+      if (row.group(2) != null) {
+        documented.add(row.group(2));
+      }
+    }
+    java.util.regex.Matcher group = java.util.regex.Pattern.compile("^\\(([A-Z|]+)\\)").matcher(CurriculumValidator.ID.pattern());
+    assertThat(group.find()).isTrue();
+    java.util.Set<String> accepted = new java.util.TreeSet<>(java.util.List.of(group.group(1).split("\\|")));
+
+    assertThat(documented).isEqualTo(accepted);
+  }
+
+  @Test
   void rejectsDuplicateIds() throws IOException {
     writeUnit(UNIT, validYaml());
     writeUnit(

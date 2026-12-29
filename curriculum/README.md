@@ -36,6 +36,7 @@ IDs look like `DS-ARRAY-001`: a domain code, a topic code, and a three-digit num
 | JI | Java internals | BE | Backend engineering |
 | TS | Testing | DEV | DevOps |
 | CC | Concurrency | LLD | Low-level design |
+| CAP | Cross-domain capstones | | |
 
 An ID never changes once published, even if the unit moves. See ADR-0007.
 

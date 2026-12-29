@@ -86,7 +86,7 @@ jobs:
         run: |
           set -e
           tooling/scripts/blueprint-check.sh --self-test
-          tooling/scripts/blueprint-check.sh
+          tooling/scripts/blueprint-check.sh --strict-loader
       - name: A seeded defect is found by a property, minimised and reproducible (ADR-0014)
         run: tooling/scripts/property-check.sh 020-data-structures
       - name: A learner's own tests are graded against hidden defects (ADR-0014)

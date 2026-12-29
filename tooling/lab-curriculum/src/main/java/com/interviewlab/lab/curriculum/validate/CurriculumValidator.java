@@ -27,7 +27,7 @@ import java.util.regex.Pattern;
 public final class CurriculumValidator {
 
   static final Pattern ID =
-      Pattern.compile("(DS|AL|JF|JI|TS|CC|LLD|DB|NET|HLD|DIST|BE|DEV|PS)-[A-Z0-9]+(?:-[A-Z0-9]+)*-\\d{3}");
+      Pattern.compile("(DS|AL|JF|JI|TS|CC|LLD|DB|NET|HLD|DIST|BE|DEV|PS|CAP)-[A-Z0-9]+(?:-[A-Z0-9]+)*-\\d{3}");
   static final Pattern EFFORT = Pattern.compile("\\d+(\\.\\d+)?[mhdw]");
   static final Pattern PREFIXED = Pattern.compile("(\\d{3})-(.+)");
   static final Set<String> COMPETENCIES =
