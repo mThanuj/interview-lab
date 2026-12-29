@@ -229,6 +229,29 @@ class ProcessSupervisorTest {
     }
   }
 
+  @Test
+  void aTerminationThatArrivesWhileTheBuildIsStillStartingStillStopsIt() throws Exception {
+    // The child signals the CLI as its very first action, so SIGTERM lands while the CLI may still be
+    // inside Process.start() (seen in CI: the CLI exited in about 0.3 s and the child survived).
+    Path pidFile = dir.resolve("pid");
+    String javaBin = Path.of(System.getProperty("java.home"), "bin", "java").toString();
+    Process cli =
+        new ProcessBuilder(javaBin, "-cp", System.getProperty("java.class.path"), SupervisorMain.class.getName(),
+            dir.resolve("main.log").toString(), "echo $$ > pid; kill -TERM $PPID; trap '' TERM; while :; do sleep 1; done")
+            .directory(dir.toFile())
+            .redirectErrorStream(true)
+            .redirectOutput(dir.resolve("cli.out").toFile())
+            .start();
+    try {
+      long pid = waitForPid(pidFile);
+      assertThat(cli.waitFor(SANE.toSeconds(), java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+      Path cliOut = dir.resolve("cli.out");
+      assertDead(pid, "; the CLI exited with " + cli.exitValue() + "; its output: [" + (Files.exists(cliOut) ? Files.readString(cliOut).strip() : "none") + "]");
+    } finally {
+      cli.destroyForcibly();
+    }
+  }
+
   // ---- invalid use and failures to start
 
   @Test

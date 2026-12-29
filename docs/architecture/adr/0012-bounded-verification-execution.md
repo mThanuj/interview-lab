@@ -39,6 +39,8 @@ A new verdict was considered and rejected: the four verdicts and their exit code
 
 When the limit passes, the waiting thread is interrupted, or the CLI receives SIGTERM or SIGINT (a shutdown hook), the supervisor snapshots the child and **all its descendants first** (a grandchild is no longer reachable from its parent once the parent is dead), asks them to terminate, waits the grace period, then kills whatever is still alive, including processes that ignore the polite request, and anything the survivors started. A thread interrupt keeps its interrupt flag set for the caller and yields a `CANCELLED` termination.
 
+The shutdown hook is registered **before** the child is started, and starting the child is mutually exclusive with the hook: if the CLI is terminated before the start, nothing is started; if it is terminated during the start, the hook waits for the start to complete and then stops the child. Registering the hook after the start left the build running whenever SIGTERM arrived while `Process.start()` was still completing (found in CI on the first push of this change; see REVIEW_005).
+
 ## Alternatives rejected
 
 - **Per-test timeout only.** A busy loop that ignores interrupts is only abandoned with `SEPARATE_THREAD`; a blocked build, a hung compile, or a fork that does not exit still needs the outer limits.

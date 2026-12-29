@@ -50,11 +50,22 @@ final class ProcessSupervisor {
     if (log.getParent() != null) {
       Files.createDirectories(log.getParent());
     }
-    Process process =
-        new ProcessBuilder(command).directory(directory.toFile()).redirectErrorStream(true).redirectOutput(log.toFile()).start();
-    Thread hook = new Thread(() -> stopTree(process.toHandle(), grace), "lab-stop-build-processes");
-    Runtime.getRuntime().addShutdownHook(hook);
+    ProcessBuilder builder = new ProcessBuilder(command).directory(directory.toFile()).redirectErrorStream(true).redirectOutput(log.toFile());
+    // The hook exists before the child does. A termination of the CLI that arrived after the child had
+    // started but before the hook was registered used to leave the build running (seen in CI: SIGTERM
+    // while Process.start() was still completing). Now it either prevents the start or stops the child.
+    StartGuard guard = new StartGuard();
+    Thread hook = new Thread(() -> guard.stopAfterShutdownBegan(grace), "lab-stop-build-processes");
     try {
+      Runtime.getRuntime().addShutdownHook(hook);
+    } catch (IllegalStateException shuttingDown) {
+      return new Outcome(-1, Termination.cancelled("the command line is shutting down"), since(started));
+    }
+    try {
+      Process process = guard.start(builder);
+      if (process == null) {
+        return new Outcome(-1, Termination.cancelled("the command line is shutting down"), since(started));
+      }
       boolean ended = process.waitFor(timeout.toNanos(), TimeUnit.NANOSECONDS);
       if (ended) {
         return new Outcome(process.exitValue(), Termination.NORMAL, since(started));
@@ -62,6 +73,7 @@ final class ProcessSupervisor {
       stopTree(process.toHandle(), grace);
       return new Outcome(exitValueOrUnknown(process), Termination.timedOut("stopped after " + display(timeout)), since(started));
     } catch (InterruptedException e) {
+      Process process = guard.started();
       stopTree(process.toHandle(), grace);
       Thread.currentThread().interrupt();
       return new Outcome(exitValueOrUnknown(process), Termination.cancelled("interrupted"), since(started));
@@ -70,6 +82,40 @@ final class ProcessSupervisor {
         Runtime.getRuntime().removeShutdownHook(hook);
       } catch (IllegalStateException shuttingDown) {
         // the JVM is already running the hook, which is exactly what it was for
+      }
+    }
+  }
+
+  /**
+   * Makes starting the child and the CLI's shutdown mutually exclusive: once shutdown has begun no
+   * child is started, and a shutdown that begins while the child is being started waits for the
+   * start to finish and then stops it.
+   */
+  private static final class StartGuard {
+    private Process process;
+    private boolean shuttingDown;
+
+    /** Starts the child, or returns null if the CLI is already shutting down. */
+    synchronized Process start(ProcessBuilder builder) throws IOException {
+      if (shuttingDown) {
+        return null;
+      }
+      process = builder.start();
+      return process;
+    }
+
+    synchronized Process started() {
+      return process;
+    }
+
+    void stopAfterShutdownBegan(Duration grace) {
+      Process p;
+      synchronized (this) {
+        shuttingDown = true;
+        p = process;
+      }
+      if (p != null) {
+        stopTree(p.toHandle(), grace);
       }
     }
   }
