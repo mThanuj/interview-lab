@@ -1,0 +1,43 @@
+docs/planning/PROGRESS.md
+  s_214096f92b8a31::t_34ad9050de15df 14
+pom.xml
+  s_214096f92b8a31::t_a14b68723570ab 27
+tooling/lab-docs/pom.xml
+  s_214096f92b8a31::t_e34e50c81017f8 1-39
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/PageUrls.java
+  s_214096f92b8a31::t_6045d729669da0 1-48
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/PublicationPolicy.java
+  s_214096f92b8a31::t_82e0caf5373377 1-161
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/SourceSelector.java
+  s_214096f92b8a31::t_ed6a824aef7267 1-152
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/TrackedFiles.java
+  s_214096f92b8a31::t_219dc7e1ad91ed 1-148
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/package-info.java
+  s_214096f92b8a31::t_a5d658523cc126 1-6
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/PageUrlsTest.java
+  s_214096f92b8a31::t_2b0dc6b6e7d596 1-50
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/PublicationPolicyTest.java
+  s_214096f92b8a31::t_0e7c2e9962e99b 1-132
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/RepoFixture.java
+  s_214096f92b8a31::t_c3874af85b9b71 1-105
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/SourceSelectorTest.java
+  s_214096f92b8a31::t_d2020e9f6eba31 1-171
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/TrackedFilesTest.java
+  s_214096f92b8a31::t_ecbbb9bed15561 1-112
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "52ab97fc17a3e47004f1e0b01f6078346a0b209f",
+  "prompts": {},
+  "sessions": {
+    "s_214096f92b8a31": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d30b7993-21c1-473a-afff-3e6d289129c0",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
