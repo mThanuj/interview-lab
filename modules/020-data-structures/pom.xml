@@ -181,5 +181,53 @@
         </plugins>
       </build>
     </profile>
+
+    <!--
+      Assessment (OD-005, G3): a unit's independent assessment tests, run unaided against the
+      learner's starters. They are kept apart from every learning tier by construction: they live in
+      src/test/assessment/java, a source root only this profile adds, so learner-quick,
+      learner-verify, learner-stress, reference-verify, and the default build never compile or run
+      them, and what those tiers select is unchanged. Only tests tagged assessment run. Like every
+      verification profile it builds in its own directory and stamps its reports, so an assessment
+      verdict can never be read as a learning verdict or the reverse. Run it with `lab assess <unit>`.
+    -->
+    <profile>
+      <id>assessment</id>
+      <properties>
+        <surefire.excludedGroups>none-excluded</surefire.excludedGroups>
+        <lab.verification.mode>assessment</lab.verification.mode>
+        <lab.build.directory>${project.basedir}/target/assessment</lab.build.directory>
+      </properties>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>build-helper-maven-plugin</artifactId>
+            <version>${build.helper.plugin.version}</version>
+            <executions>
+              <execution>
+                <id>add-assessment-test-source</id>
+                <phase>generate-test-sources</phase>
+                <goals>
+                  <goal>add-test-source</goal>
+                </goals>
+                <configuration>
+                  <sources>
+                    <source>src/test/assessment/java</source>
+                  </sources>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+              <groups>assessment</groups>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
   </profiles>
 </project>
