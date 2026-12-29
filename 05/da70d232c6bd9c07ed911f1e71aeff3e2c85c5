@@ -1,0 +1,31 @@
+modules/020-data-structures/pom.xml
+  s_45422040ae70ee::t_a1fd251915cdab 184-231
+tooling/lab-curriculum/src/main/java/com/interviewlab/lab/curriculum/validate/VerificationMode.java
+  s_cecc75359ca625::t_728cb87f12a568 38-48
+tooling/lab-curriculum/src/test/java/com/interviewlab/lab/curriculum/validate/AssessmentTestsTest.java
+  s_45422040ae70ee::t_1e79d678dcc0dd 1-260
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "05da70d232c6bd9c07ed911f1e71aeff3e2c85c5",
+  "prompts": {},
+  "sessions": {
+    "s_45422040ae70ee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a4430ee364b475136",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    },
+    "s_cecc75359ca625": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a4cb40fad3598e746",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
