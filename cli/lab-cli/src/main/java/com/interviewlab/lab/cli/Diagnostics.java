@@ -35,6 +35,23 @@ final class Diagnostics {
 
   static void print(
       PrintStream out, Path repoRoot, String unitId, VerdictReport report, Path log, Path reportsDir, boolean recorded, Timeouts timeouts) {
+    print(out, repoRoot, unitId, report, log, reportsDir, recorded, timeouts, false);
+  }
+
+  /**
+   * As above. With {@code assessment} true (strict assessment mode) no hint is offered, because none
+   * can be shown, and the "not recorded" line speaks of the assessment, not of progress as a whole.
+   */
+  static void print(
+      PrintStream out,
+      Path repoRoot,
+      String unitId,
+      VerdictReport report,
+      Path log,
+      Path reportsDir,
+      boolean recorded,
+      Timeouts timeouts,
+      boolean assessment) {
     if (report.verdict() == Verdict.UNVERIFIED) {
       printUnverified(out, report, log);
       boolean ranOutOfTime = report.timedOut() > 0 || report.termination().kind() == Termination.Kind.TIMED_OUT;
@@ -50,14 +67,19 @@ final class Diagnostics {
       }
     } else if (report.verdict() != Verdict.COMPLETE) {
       printFindings(out, report);
-      out.println("stuck? `lab hint " + unitId + "` shows the next hint; nothing is shown unless you ask.");
+      if (!assessment) {
+        out.println("stuck? `lab hint " + unitId + "` shows the next hint; nothing is shown unless you ask.");
+      }
     }
     if (report.verdict() != Verdict.COMPLETE) {
       out.println("maven log: " + display(repoRoot, log));
       out.println("surefire reports: " + display(repoRoot, reportsDir) + " (full failure text)");
     }
     if (!recorded) {
-      out.println("not recorded: this run could not be trusted, so your progress is unchanged");
+      out.println(
+          assessment
+              ? "not recorded: this run could not be trusted, so no assessment attempt was recorded"
+              : "not recorded: this run could not be trusted, so your progress is unchanged");
     }
   }
 

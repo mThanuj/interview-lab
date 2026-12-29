@@ -106,6 +106,12 @@ class StrictModeTest {
   void theExceptionCarriesTheUnit() {
     ProgressFile open = ProgressFile.empty().withAssessmentOpened(A, T0);
     assertThatThrownBy(() -> open.withHint(A, 1))
-        .isInstanceOfSatisfying(StrictModeException.class, e -> assertThat(e.unit()).isEqualTo(A));
+        .isInstanceOfSatisfying(
+            StrictModeException.class,
+            e -> {
+              assertThat(e.unit()).isEqualTo(A);
+              assertThat(e.since()).isEqualTo(T0.toString());
+              assertThat(e.getMessage()).contains(T0.toString());
+            });
   }
 }
