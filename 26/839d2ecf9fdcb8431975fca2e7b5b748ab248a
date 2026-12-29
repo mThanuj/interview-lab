@@ -1,0 +1,59 @@
+docs/architecture/adr/0014-property-tests-graded-learner-tests-uncovered-failure-code-samples.md
+  s_214096f92b8a31::t_2973d1581d6977 30-52
+docs/testing/TEST_STRATEGY.md
+  s_76e4e2e62300c0::t_d07eb1b5e2c89a 46,168-180
+reference-solutions/020-data-structures/graded-defects/DS-ARRAY-001/GD-DS-ARRAY-001-01/com/interviewlab/datastructures/l010_foundation/t010_arrays/s010_fundamentals/ArrayBasics.java
+  s_71f0274702b61a::t_2748d5ca958834 1-53
+reference-solutions/020-data-structures/graded-defects/DS-ARRAY-001/GD-DS-ARRAY-001-02/com/interviewlab/datastructures/l010_foundation/t010_arrays/s010_fundamentals/ArrayBasics.java
+  s_71f0274702b61a::t_930fdce78de8e9 1-53
+reference-solutions/020-data-structures/graded-defects/DS-ARRAY-001/GD-DS-ARRAY-001-03/com/interviewlab/datastructures/l010_foundation/t010_arrays/s010_fundamentals/ArrayBasics.java
+  s_71f0274702b61a::t_4e0b4863768ac8 1-56
+reference-solutions/020-data-structures/graded-defects/DS-ARRAY-001/defects.yaml
+  s_71f0274702b61a::t_003d0a9c1e398d 1-11
+tooling/lab-curriculum/src/main/java/com/interviewlab/lab/curriculum/grade/GradedCheck.java
+  s_76e4e2e62300c0::t_95caeff92166fe 1-170
+tooling/lab-curriculum/src/main/java/com/interviewlab/lab/curriculum/grade/GradedDefects.java
+  s_71f0274702b61a::t_e37891e3585bb4 1-148
+tooling/lab-curriculum/src/test/java/com/interviewlab/lab/curriculum/grade/GradedCheckTest.java
+  s_71f0274702b61a::t_974bd9ef35c72e 1-303
+tooling/lab-curriculum/src/test/java/com/interviewlab/lab/curriculum/grade/GradedDefectsTest.java
+  s_71f0274702b61a::t_d85dd3df3086f2 1-176
+tooling/lab-verify/src/test/java/com/interviewlab/lab/verify/GradedTestsTest.java
+  s_76e4e2e62300c0::t_830c253d61bc42 1-208
+tooling/scripts/graded-tests-check.sh
+  s_214096f92b8a31::t_c5491caff558ba 1-119
+tooling/scripts/graded-tests.sh
+  s_76e4e2e62300c0::t_17809d85c98df0 1-77
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "26839d2ecf9fdcb8431975fca2e7b5b748ab248a",
+  "prompts": {},
+  "sessions": {
+    "s_214096f92b8a31": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d30b7993-21c1-473a-afff-3e6d289129c0",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    },
+    "s_71f0274702b61a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a5bbe12116d8b6b50",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    },
+    "s_76e4e2e62300c0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-ab599fdd2b2c20e3d",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
