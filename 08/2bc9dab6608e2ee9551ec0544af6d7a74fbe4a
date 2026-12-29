@@ -1,0 +1,39 @@
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/FileOps.java
+  s_214096f92b8a31::t_d9f90dde6ceeca 1-21
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/NioFileOps.java
+  s_214096f92b8a31::t_6144e1e008e966 1-64
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/OutputBusyException.java
+  s_214096f92b8a31::t_68d157c927352c 1-10
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/PreviousPortalPreservedException.java
+  s_214096f92b8a31::t_e2d638177099d9 1-22
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/UnsafeOutputException.java
+  s_214096f92b8a31::t_d76dbd964a3165 1-10
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/FaultOps.java
+  s_214096f92b8a31::t_4b1f3e7f5cbe5b 1-94
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/OutputFailureTest.java
+  s_214096f92b8a31::t_ba1ad00d46a496 1-84
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/OutputFaultInjectionTest.java
+  s_214096f92b8a31::t_38c57cffd32220 1-110
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/OutputRecoveryTest.java
+  s_214096f92b8a31::t_3cc481b2ef3ae0 1-156
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/OutputReplacementTest.java
+  s_214096f92b8a31::t_00010f6c662873 1-107
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/TestTrees.java
+  s_214096f92b8a31::t_f248b31ab9f151 1-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "082bc9dab6608e2ee9551ec0544af6d7a74fbe4a",
+  "prompts": {},
+  "sessions": {
+    "s_214096f92b8a31": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d30b7993-21c1-473a-afff-3e6d289129c0",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
