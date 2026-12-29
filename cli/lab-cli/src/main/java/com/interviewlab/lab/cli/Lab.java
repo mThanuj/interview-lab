@@ -312,7 +312,14 @@ public final class Lab implements Callable<Integer> {
     }
   }
 
-  @Command(name = "hint", description = "Show a hint. Hints are progressive: level 1 first.")
+  @Command(
+      name = "hint",
+      mixinStandardHelpOptions = true,
+      description = {
+        "Show a hint. Hints are progressive: level 1 first. Refused during an assessment.",
+        "",
+        "While a unit's assessment is open (`lab assess <unit-id>`, strict mode) no hint is shown and nothing is recorded; leave strict mode with `lab assess <unit-id> --end`. A hint viewed at any time makes every later attempt at the unit's assessment assisted."
+      })
   static final class HintCmd extends Sub {
     @Parameters(index = "0", description = "the unit id") String id;
 
@@ -351,7 +358,14 @@ public final class Lab implements Callable<Integer> {
     }
   }
 
-  @Command(name = "solution", description = "Reveal where the reference solution is. Marks the unit assisted.")
+  @Command(
+      name = "solution",
+      mixinStandardHelpOptions = true,
+      description = {
+        "Reveal where the reference solution is. Marks the unit assisted. Refused during an assessment.",
+        "",
+        "While a unit's assessment is open (`lab assess <unit-id>`, strict mode) the solution is not revealed and nothing is recorded; leave strict mode with `lab assess <unit-id> --end`. Viewing the solution at any time makes every later attempt at the unit's assessment assisted."
+      })
   static final class SolutionCmd extends Sub {
     @Parameters(index = "0", description = "the unit id") String id;
 
@@ -440,15 +454,11 @@ public final class Lab implements Callable<Integer> {
       description = {
         "Sit a unit's assessment: its independent tests, run unaided, in strict mode.",
         "",
-        "Runs the unit's assessment tests (the `assessment` Maven profile, apart from the learning tiers) against",
-        "your code and records the result separately from learning completion. Running it puts the unit in strict",
-        "mode: `lab hint` and `lab solution` refuse and this command never shows a hint or a solution. An attempt",
-        "is recorded as assisted if a hint or the solution was ever viewed for the unit, and an assisted attempt",
-        "never counts as unaided mastery. Learning verification (`lab verify`) is unaffected and still works.",
+        "Runs the unit's assessment tests (the `assessment` Maven profile, apart from the learning tiers) against your code and records the result separately from learning completion. Running it puts the unit in strict mode: `lab hint` and `lab solution` refuse and this command never shows a hint or a solution. An attempt is recorded as assisted if a hint or the solution was ever viewed for the unit, and an assisted attempt never counts as unaided mastery. Learning verification (`lab verify`) is unaffected and still works.",
+        "",
         "Leave strict mode with `lab assess <unit-id> --end`; nothing is run then.",
         "",
-        "Exit codes: 0 complete, 1 usage (including a unit with no automated assessment), 2 incomplete,",
-        "3 incorrect, 4 the run could not be trusted or the environment failed (nothing is recorded), 5 internal."
+        "Exit codes: 0 complete, 1 usage (including a unit with no automated assessment), 2 incomplete, 3 incorrect, 4 the run could not be trusted or the environment failed (nothing is recorded), 5 internal."
       })
   static final class AssessCmd extends Sub {
     @Parameters(index = "0", description = "the unit id") String id;

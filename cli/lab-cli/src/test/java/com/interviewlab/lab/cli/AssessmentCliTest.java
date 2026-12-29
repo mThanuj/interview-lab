@@ -507,9 +507,22 @@ class AssessmentCliTest extends CliTestBase {
   @Test
   void helpListsTheAssessCommandAndExplainsStrictMode() {
     assertThat(lab("--help")).isZero();
-    assertThat(stdout()).contains("assess");
+    assertThat(unwrapped(stdout())).contains("assess").contains("Refused during an assessment");
     assertThat(lab("assess", "--help")).isZero();
-    assertThat(stdout()).contains("strict mode").contains("--end").contains("unaided").contains("lab hint");
+    assertThat(unwrapped(stdout())).contains("strict mode").contains("--end").contains("unaided").contains("`lab hint` and `lab solution` refuse");
+  }
+
+  @Test
+  void hintAndSolutionHelpSayTheyAreRefusedDuringAnAssessmentAndHowToLeaveIt() {
+    assertThat(lab("hint", "--help")).isZero();
+    assertThat(unwrapped(stdout())).contains("no hint is shown and nothing is recorded").contains("lab assess <unit-id> --end").contains("assisted");
+    assertThat(lab("solution", "--help")).isZero();
+    assertThat(unwrapped(stdout())).contains("the solution is not revealed and nothing is recorded").contains("lab assess <unit-id> --end").contains("assisted");
+  }
+
+  /** Help text is wrapped to the terminal width, so compare it with the line breaks folded into spaces. */
+  private static String unwrapped(String text) {
+    return text.replaceAll("\\s+", " ");
   }
 
   private static void deleteTree(Path root) throws IOException {
