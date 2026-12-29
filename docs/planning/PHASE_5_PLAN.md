@@ -1,6 +1,6 @@
 # Phase 5 — Documentation Portal: Implementation Plan
 
-> **Status: PROPOSED, awaiting the owner's approval (prepared 2026-12-29). Nothing in this plan is implemented.** Phase 6 does not start without separate approval.
+> **Status: approved with conditions by Independent Review 007 (2026-12-29), at commit `4ade72e`.** The conditions (F-021 to F-023) are incorporated below, in "Amendments from Independent Review 007" and in an "Amended" block at the start of each affected task. Execution is in progress; progress is in `docs/planning/PROGRESS.md`. Phase 6, and the OD-005 verification-infrastructure gate, do not start until Phase 5 and the gate plan have each been reviewed and approved.
 >
 > **For agentic workers:** REQUIRED SUB-SKILL: use `superpowers:subagent-driven-development` (recommended for the mechanical tasks) or `superpowers:executing-plans`. Steps use checkbox (`- [ ]`) syntax. Test code is given in full for the tests that define a contract; the other tests are specified row by row (setup, action, exact assertion) and are written in the same step.
 
@@ -22,7 +22,9 @@ Every task's requirements include this section. Values are copied from the speci
 - **Markdown is the source of truth.** The portal adds derived navigation and a metadata panel built from `unit.yaml`; it never contains prose of its own. `src/main/resources` holds only a stylesheet and a script.
 - **One ordering system** (D-054): the curriculum order is `CurriculumOrder`, through `UnitLoader`. The portal never sorts units by anything else.
 - **Verification and progress are untouched.** The portal never runs Maven, never reads or writes `.lab/`, never changes a verdict, a plan, a scope, or the progress schema (ADR-0008 to ADR-0012).
-- **No spoilers.** Hints and reference solutions are never rendered, indexed, or copied (`PROJECT_SPEC.md`: hints are progressive; assisted and unassisted attempts are recorded separately). `lab hint` and `lab solution` stay the only way to see them, because they record that the learner did.
+- **Tracked files only** (D-068, F-023). The portal publishes files that git tracks, never untracked working-tree files, so personal notes are not published by accident.
+- **No developer-specific absolute paths** in any published document (F-023); the build fails on one.
+- **No spoilers.** Hints and reference solutions are never rendered, indexed, or copied (`PROJECT_SPEC.md`: hints are progressive; assisted and unassisted attempts are recorded separately). `lab hint` and `lab solution` stay the only way to see them, because they record that the learner did. Absence is proved on the escaped and encoded forms too (HTML entities, percent-encoding, JavaScript and JSON escapes, Unicode normalisation, case, whitespace), not only on literal text (F-023).
 - **Testing standards:** tests are never disabled or weakened to pass; no wall-clock assertions for correctness; a test that measures time uses a very large margin. Every defect class is proved by a seeded defect that makes a test fail. Defect injection (mutation) results are recorded.
 - Exit codes (D-010): 0 success, 1 usage, 2 incomplete, 3 incorrect, 4 environment or untrusted, 5 internal.
 - Git: repo-local identity `mthanuj`, `commit.gpgsign=false`, no AI attribution anywhere, no force-push. Push at verified task boundaries, after the repository host scan. Ping the owner after a push that needs review.
@@ -32,10 +34,12 @@ Every task's requirements include this section. Values are copied from the speci
 **Shell setup for every command in this plan** (the commands use these variables):
 
 ```bash
-export REPO=/Users/mullaguri.thanuj/IdeaProjects/InterviewLab
-export JAVA_HOME=/Users/mullaguri.thanuj/Library/Java/JavaVirtualMachines/temurin-25.0.5.1/Contents/Home
+export REPO=<absolute path of your checkout of this repository>
+export JAVA_HOME=<home directory of a JDK 25, for example a Temurin 25 install>
 export PATH="$JAVA_HOME/bin:$PATH"
 ```
+
+(Repository documents never contain a developer's own paths: F-023. Commands handed to the owner in a session use the owner's real absolute paths; the files in the repository use placeholders.)
 
 ---
 
@@ -74,6 +78,46 @@ I ran the planned path and command checks as a throwaway script over the 43 Mark
 1. `docs/curriculum/ROADMAP.md` says "The CLI's `next` command derives the real recommendation from prerequisites." There is no `next` command. It is reworded to say the command is planned and where it is tracked.
 2. `docs/testing/VERIFICATION_POLICY.md` says "Audit reports live in `docs/testing/audits/`." That directory does not exist, and the 2026-12-28 audit is recorded in `PROGRESS.md`. The policy text is owner-approved (D-023) and is **not** changed. Instead `docs/testing/audits/README.md` is added, an index of where the audit records are (`PROGRESS.md`, "Verification audit (2026-12-28)", and the verification-audit sections of the review reports). No audit is moved.
 
+## Amendments from Independent Review 007 (conditions of approval)
+
+Review 007 approved decisions A, B, and C (D-063 to D-066), the in-repository Java generator, the publication policy, the curriculum ordering, the remaining-CLI-command schedule, and the OD-005 gate before Phase 6. It made approval conditional on three findings, which are part of this plan from here on. Each task below begins with an "Amended (Review 007)" block that lists what changed in it.
+
+**Execution order.** The agent cannot download the Markdown library: the sandbox's domain allowlist blocks Maven Central, and the allowlist is the owner's to change, not the agent's. Task 1, Step 1 therefore stays an owner's-terminal command. Tasks 1, 4 (part 1, output safety), and 5 need no Markdown library, so they run first; Task 2 starts when the dependency is resolved. Only the order changes. Every task keeps its tests, its commit, and its push.
+
+### F-021: learner instructions (lands in Tasks 6, 7, 8, 9)
+
+**Finding.** Both array assessments tell the learner to run the module-wide `./mvnw -P learner-verify -pl modules/020-data-structures -am verify`. That verifies every exercise in the module, which is the behaviour ADR-0011 removed from the CLI for learners.
+
+**Audit** (done while amending; the full table is in `REVIEW_007.md`). Module-wide learner commands appear in these learner-facing files: the two `assessment.md` files; the "Check your work" section of both unit `README.md` files (quick, full, and stress); and one paragraph of the root `README.md` that tells the learner to "check an exercise" with a module-wide profile. They appear intentionally, for maintainers, in `AGENTS.md`, `docs/testing/TEST_STRATEGY.md`, `docs/planning/*`, and `docs/reviews/*`, and those stay. No hint, template, or `docs/curriculum/` file contains one.
+
+**Resolution.**
+1. The assessments use `./lab verify DS-ARRAY-001` and `./lab verify DS-ARRAY-002` ("the full check, not only `./lab test <id>`"). The unit READMEs use `./lab test <id>`, `./lab verify <id>`, and `./lab verify --stress <id>`. The root README keeps its build command, and says plainly that module-wide profiles are for maintainers and learners use `./lab`.
+2. **A regression guard** (Task 6): `OBSOLETE_LEARNER_COMMAND`, reported for a code span or a fenced line in any page under `curriculum/` that contains `-P learner-` together with `-pl modules/`. It is red against the real repository first (Task 7), then the docs are fixed.
+3. **A narrow exception to the frozen-path policy** (D-067). The frozen set stays frozen except for the two `assessment.md` files, and for each only lines that contain `mvnw` or `./lab` may change. The two unit READMEs and the root README are not frozen, but their edits are limited too: in a unit README, only inside `## Check your work`; in the root README, only the paragraph that carries the module-wide command. Contracts, requirements, "Exercise" sections, hints, and `verification.yaml` are untouched. `portal-check.sh` enforces this by reading `git diff -U0` and failing on any changed line outside those limits (Task 8), and the diff is printed in `REVIEW_007.md` for the owner.
+
+### F-022: output safety (lands in Task 4, part 1; Tasks 7, 8)
+
+**Design.** `--out` is resolved to a **canonical path** before any decision, and nothing is touched until every rule passes.
+
+1. **Canonical resolution.** The requested path is made absolute; any `..` segment is refused (no lexical normalisation, which symlinks make unsound); the deepest existing ancestor is resolved with `toRealPath()` (this follows symbolic links, including links in parent directories, and returns the true-case name on a case-insensitive filesystem, as measured on this machine); the remaining, not yet existing, segments are appended. A symlink as the final component is refused.
+2. **Protected paths.** `P` is the canonical repository root, the canonical `.lab/` (when it exists), `.git/`, and every top-level directory of the repository. The output is refused if it is in `P`, is an ancestor of anything in `P` (so the repository's parents, the home directory, and `/` are refused), or is inside `P`, except below the designated portal home `<repository>/.lab/portal`. That is the only place inside the repository where output is allowed, and `.lab/progress.json` and `.lab/logs` are therefore never reachable. A path that reaches the repository through a symbolic-link alias resolves to the same canonical paths, and is refused the same way.
+3. **Existing target.** It must be a directory. If it is not empty it must hold the marker file `.lab-portal` as a regular file (not a link); otherwise it is refused and left untouched.
+4. **Mutual exclusion.** A lock on the sibling file `.<name>.lock` (`FileChannel.tryLock`; a second holder in the same JVM is reported by `OverlappingFileLockException` and treated the same). A second build for the same output fails at once with `OutputBusyException` (exit 4). Lock files are never deleted, because deleting one while another process is opening it would let two builds both believe they hold it.
+5. **Replacement is not assumed atomic.** Renaming a directory over a non-empty directory fails on POSIX, so there is no single atomic replace. The protocol is: stage the whole site in a sibling `.<name>.build-<id>` (marked `.lab-portal-build`); then, holding the lock, rename the old site to `.<name>.old-<id>`, rename the stage to the output, and only then delete the old site. If the second rename fails, the old site is renamed back; if that also fails, the exception names the path where the previous site is preserved (`PreviousPortalPreservedException`) and nothing is deleted. A failure while staging deletes only the stage.
+6. **Recovery.** At the start of every build, under the lock: stale marked stages are deleted; if the output is missing and a marked `.old-*` exists, it is renamed back; if both exist, the marked `.old-*` is deleted. After a crash the previous portal is therefore either in place or restored by the next build; it is never silently lost. The window between the two renames is not atomic for a reader; this is stated in `KNOWN_LIMITATIONS.md`.
+7. **Verification, not assumption.** Every file operation goes through a small `FileOps` interface. The tests inject a fault at **every** operation index of a build over an existing portal (an exception, and separately a crash after which every later operation also fails, so no cleanup runs), then run recovery and assert: the output is the old site byte for byte, or the new site complete; no unmarked leftovers; a following build succeeds. A characterisation test records that, on this filesystem, an atomic rename of a directory onto a non-empty directory fails, which is why the protocol exists. `portal-check.sh` repeats the property across processes: two concurrent `./lab docs build` runs, and `kill -9` at varied moments (Task 8).
+
+### F-023: publication boundaries (lands in Tasks 1, 2, 3, 5, 6, 7, 8)
+
+1. **One `PublicationPolicy`** decides, for a canonical repository path, whether it is a page, an asset, excluded, outside the publication roots, untracked, a symbolic link, or an escape. Every rendered page, every search-index entry, every copied asset, and every generated page goes through it, and the site carries a **provenance manifest** (each output file, and the published sources it came from). `OutputAudit` fails the build if any output file has no provenance, or a source is not publishable.
+2. **Canonical identity.** The policy compares canonical (real) paths, and matches the exclusion names (`hints`, `_templates`, `reference-solutions`, `.lab`) case-insensitively on every segment, because on a case-insensitive filesystem `../HINTS/1.md` reaches the hint file (measured here: `DOCS/HINT.MD` exists and its real path is `Docs/hint.md`).
+3. **Symbolic links are never published.** A link in a page, an image, or a file under a published root that is, or passes through, a symbolic link is `SYMLINK_NOT_PUBLISHED`; it is not followed, copied, or indexed.
+4. **Assets are copied only from the publication roots.** An image must be a regular, tracked file under `curriculum/` or `docs/` (or the root `README.md`'s directory only for the root page), and not excluded. A link to a tracked file outside the roots (for example `modules/.../ArrayBasics.java`) still becomes a code path, because the path is text and nothing is copied.
+5. **No remote resource is ever loaded.** A Markdown image whose destination has a scheme or starts with `//` is `REMOTE_RESOURCE`, and `data:` images are rejected as `UNSAFE_URL`. `OutputAudit` scans the generated HTML, CSS, and JavaScript for anything that fetches: `src`, `srcset`, `poster`, `data`, `action`, `<link href>`, `<iframe>`, `<object>`, `<embed>`, `<meta http-equiv="refresh">`, CSS `url()` and `@import`, with a scheme or `//`. External `<a href>` links the docs themselves contain are navigation, not loading, and are allowed.
+6. **Tracked or working tree: tracked** (D-068). The portal publishes the files in the git index (`git ls-files`), reading their content from the working tree, so an uncommitted edit to a tracked document shows up, and an untracked file never does. Untracked Markdown under the published roots is reported as a warning (at most ten named, then a count), so a forgotten `git add` is visible. Units whose `unit.yaml` is untracked are left out. `--working-tree` is an explicit opt-in that publishes every regular file under the roots, and says so in its output. Where git cannot be used (no `.git`, no `git` program) the command stops with a message that names `--working-tree`.
+7. **No developer-specific absolute path** in any published page: `/Users/<name>/`, `/home/<name>/`, `C:\Users\<name>\` is `DEVELOPER_PATH`, for every published page (including planning and review records, which are published too). Placeholders replace them. The generated site must also contain neither the repository's absolute path nor the user's home directory.
+8. **Spoiler absence is tested on every form.** `SpoilerAudit` takes, as secrets, every non-trivial line of every hint file and every line of a reference overlay file that is not in the starter at the same path, drops any line that also appears in a published source (a hint that quotes a README sentence is not a leak), and looks for the rest in each output file after decoding: HTML entities (named, decimal, hexadecimal), percent-encoding, JavaScript and JSON string escapes (`\uXXXX`, `\xNN`, `\"`, `\n`), then Unicode NFKC, case folding, and collapsing of every run of non-alphanumeric characters. The search index is checked twice more: as parsed JSON strings, and by its **terms**, so a distinctive hint word may not appear as an index term. `portal-check.sh` repeats the scan with an independent Python implementation (`html.unescape`, `urllib.parse.unquote`, `unicodedata`). Base64, compression, and ciphers are out of scope, because an accident cannot produce them.
+
 ## Scope and non-goals
 
 **In scope:** the generator, the site, search (browser and `lab docs search`), the checks that make the docs trustworthy (links, anchors, repository paths, CLI commands named in the docs), the `lab docs` commands, the verification harness for all of it, CI, and the documentation of the above.
@@ -85,9 +129,9 @@ I ran the planned path and command checks as a throwaway script over the 43 Mark
 | Invariant | Guard in this plan |
 |---|---|
 | One curriculum order (D-054) | The navigation is built only from `UnitLoader.load(...).units()`. Task 3 tests it against shuffled input; Task 7 adds a test that the portal's unit order equals `lab list`. |
-| Independent exercise verification (ADR-0011) | No file under `modules/`, `reference-solutions/`, `tooling/lab-verify/`, `tooling/lab-progress/`, `curriculum/**/unit.yaml`, `verification.yaml`, `hints/`, or `assessment.md` changes. Task 8's script runs `git diff --name-only` against the baseline and fails if any is touched. `Lab.java` gains one registration line; `DocsCommand` is a new file. |
+| Independent exercise verification (ADR-0011) | No file under `modules/`, `reference-solutions/`, `tooling/lab-verify/`, `tooling/lab-progress/`, `curriculum/**/unit.yaml`, `verification.yaml`, `hints/`, or `assessment.md` changes. Task 8's script runs `git diff --name-only` against the baseline and fails if any is touched, with one narrow exception for F-021 (D-067; see "Amendments"): two `assessment.md` files, command lines only. `Lab.java` gains one registration line; `DocsCommand` is a new file. |
 | Progress integrity (ADR-0009, ADR-0010) | The portal never opens `.lab/`. Task 6 has a test that a build with a `.lab/progress.json` present is byte-identical to one without. Hints are not published, so a learner cannot read them without `lab hint` recording it. |
-| Testing standards | Test-first in every task; a seeded defect for each defect class (Tasks 1 to 7); a defect-injection pass with at least 32 mutants (Task 8); a real run on the real repository. |
+| Testing standards | Test-first in every task; a seeded defect for each defect class (Tasks 1 to 7); a defect-injection pass with at least 47 mutants (Task 8); a real run on the real repository. |
 | AI independence | JDK and Maven Wrapper only; no network at build or read time; Task 4 and Task 8 check the output for any URL the sources did not contain. |
 | Public dependencies (ADR-0006) | Two Maven Central artifacts, both BSD-2-Clause; the host scan runs on the sources and on the generated site. |
 | Verdict semantics and timeouts (ADR-0008 to ADR-0012) | Not touched; `LabCliTest`, `TimeoutCliTest`, and the other existing tests must pass unchanged. |
@@ -133,6 +177,42 @@ docs/...                                           see Task 9
 ---
 
 ## Task 1: Module, dependencies, and which files are pages
+
+**Amended (Review 007).**
+- The module POM first declares only `lab-curriculum`, `jackson-databind`, and the test dependencies. The two commonmark artifacts are added at the start of Task 2, after the owner has resolved them (Step 1 and Step 2 below move there).
+- Two classes are added (F-023, D-068, D-070):
+
+```java
+final class TrackedFiles {
+  static TrackedFiles ofGit(Path repoRoot) throws IOException;          // git ls-files -z --cached; content is read from the working tree
+  static TrackedFiles ofWorkingTree(Path repoRoot) throws IOException;  // every regular file; skips .git, target, .lab, node_modules
+  static TrackedFiles of(Collection<String> repoPaths);                 // for tests
+  boolean contains(String repoPath);  boolean hasDirectory(String repoDir);  SortedSet<String> files();  boolean workingTreeMode();
+}
+final class PublicationPolicy {
+  PublicationPolicy(Path repoRoot, TrackedFiles tracked, List<UnitLoader.LoadedUnit> units);
+  Decision decide(String repoPath);
+  enum Kind { PAGE, ASSET, EXCLUDED, OUTSIDE_ROOTS, UNTRACKED, SYMLINK, ESCAPES }
+  record Decision(Kind kind, String reason) { boolean published() { return kind == Kind.PAGE || kind == Kind.ASSET; } }
+}
+```
+
+- `SourceSelector.select(Path repoRoot, TrackedFiles tracked, List<LoadedUnit> units)`; `Selection` gains `List<String> warnings` (untracked Markdown under the published roots: ten named, then a count; deleted-but-tracked files).
+- Additional tests (all red first):
+
+| Test | Setup | Assertion |
+|---|---|---|
+| `anUntrackedNoteUnderTheRootsIsNeverAPageAndIsReported` | `docs/my-notes.md` on disk, not in `TrackedFiles` | not in `pages`; one warning naming it |
+| `workingTreeModePublishesItAndSaysSo` | the same, `ofWorkingTree` | in `pages`; `workingTreeMode()` is true |
+| `aUnitWhoseUnitYamlIsUntrackedIsLeftOut` | unit dir on disk, `unit.yaml` not tracked | its pages absent; a warning |
+| `ofGitInAPlainDirectoryExplainsWorkingTree` | no `.git` | `IOException` whose message contains `--working-tree` |
+| `aTrackedFileDeletedFromTheWorkingTreeIsSkippedWithAWarning` | tracked, missing on disk | not a page; warning |
+| `ofGitReadsARealRepository` | `git init`, `git add` one file, leave another untracked | exactly the added file is tracked |
+| `exclusionNamesMatchCaseInsensitively` | link target `curriculum/.../HINTS/1.md`, real dir `hints` | `decide` is `EXCLUDED` (on any filesystem, because the match is on the lower-cased segment) |
+| `aSymlinkedDirectoryOrFileIsNeverPublished` (POSIX) | `docs/alias` links to the hints directory; `docs/p.md` links to `.lab/progress.json` | `decide` is `SYMLINK`; neither is a page, an asset, or read |
+| `aSymlinkedParentDirectoryIsNotFollowed` (POSIX) | `docs/up -> ..`, path `docs/up/reference-solutions/x.md` | `SYMLINK` |
+| `dotDotSegmentsThatLeaveTheRootsAreAnEscape` | `docs/../../outside.md` | `ESCAPES` |
+| `decisionTable` | `README.md`, `docs/a.md`, `docs/img/a.png`, `.lab/x`, `reference-solutions/a.md`, `curriculum/_templates/unit/README.md`, `modules/m/A.java` | `PAGE`, `PAGE`, `ASSET`, `OUTSIDE_ROOTS`, `OUTSIDE_ROOTS`, `EXCLUDED`, `OUTSIDE_ROOTS` |
 
 **Files:**
 - Modify: `$REPO/pom.xml` (module list, `commonmark.version` property, two `dependencyManagement` entries)
@@ -208,6 +288,23 @@ Expected: compilation failure (the classes do not exist).
 
 ## Task 2: Render Markdown safely and resolve every link
 
+**Amended (Review 007).** Starts with Task 1, Steps 1 and 2 (resolve and declare the two commonmark artifacts), which wait for the owner's command. `SiteRenderer.render` takes the `PublicationPolicy` (and `TrackedFiles`) as well: existence means *tracked*, and every target is classified by `decide` on its canonical path.
+
+New violation codes: `SYMLINK_NOT_PUBLISHED`, `ASSET_OUTSIDE_PUBLICATION_ROOT`, `ASSET_EXCLUDED`, `REMOTE_RESOURCE`. `UNSAFE_URL` also covers `data:` images. A link to a tracked file that is not a page is still shown as its repository path (the path is text; nothing is copied). Only assets are copied, and only from the publication roots.
+
+| Added test | Setup | Assertion |
+|---|---|---|
+| `aRemoteImageIsRejected` | `![x](https://example.org/a.png)` | `REMOTE_RESOURCE`; the html contains no `<img` |
+| `aProtocolRelativeImageIsRejected` | `![x](//cdn.example.org/a.png)` | `REMOTE_RESOURCE` |
+| `aDataImageIsRejected` | `![x](data:image/png;base64,AAAA)` | `UNSAFE_URL`; no `data:` in the output |
+| `anImageOutsideThePublicationRootsIsNotCopied` | `![x](../modules/m/d.png)`, tracked | `ASSET_OUTSIDE_PUBLICATION_ROOT`; `images` empty |
+| `anImageInAHintsDirectoryIsNotCopied` | image under `.../hints/` | `ASSET_EXCLUDED` |
+| `aSymlinkedImageIsNotCopied` (POSIX) | `docs/img/a.png` is a link to a file in `reference-solutions/` | `SYMLINK_NOT_PUBLISHED`; `images` empty |
+| `anUntrackedImageIsABrokenLinkNotAFile` | file on disk, not tracked | `IMAGE_MISSING` |
+| `aLinkThroughASymlinkedDirectoryIsRejected` (POSIX) | `[x](alias/1.md)` where `alias` links to the hints directory | `SYMLINK_NOT_PUBLISHED`; the hint text is never read |
+| `aCaseVariantOfAHintPathIsStillExcluded` | `[h](../HINTS/1.md)` | shown as a code path; the content is never read |
+| `anExternalLinkIsStillAllowed` | `[e](https://example.org)` | kept, with `rel="noopener noreferrer"` |
+
 **Files:** create `Slugger.java`, `LinkResolver.java`, `SiteRenderer.java`; test `SlugAndRenderTest.java`, `LinkResolverTest.java`.
 
 **Interfaces:**
@@ -279,6 +376,15 @@ Remaining rows:
 
 ## Task 3: Navigation and unit pages
 
+**Amended (Review 007).** Units are taken from `UnitLoader` and then filtered by the policy: a unit whose `unit.yaml` is not tracked is dropped with the warning `UNTRACKED_UNIT`. `Site` also carries the provenance manifest (F-023):
+
+```java
+record Provenance(String outputPath, Kind kind, List<String> sources) { enum Kind { PAGE, GENERATED, ASSET, PORTAL_ASSET } }
+record Site(List<SitePage> pages, List<SitePage> units, List<Provenance> manifest, List<Violation> violations, List<String> warnings) {}
+```
+
+Every page, generated listing, the sitemap, and the unit panel records the published sources it was derived from. Added tests: `everyOutputPageHasProvenance` (each `SitePage` URL appears once in the manifest); `generatedListingsAndThePanelNameOnlyPublishedSources`; `aUnitPanelNeverMentionsTheContentOfAnExcludedFile` (a hint file's text is absent from the panel, the page, and the sitemap).
+
 **Files:** create `Navigation.java`, `UnitPanel.java`; test `NavigationTest.java`, `UnitPanelTest.java`.
 
 **Interfaces:**
@@ -339,17 +445,61 @@ void aUnitPageShowsHowToGetHintsButNeverThem(@TempDir Path tmp) throws Exception
 
 ## Task 4: The static site, written safely
 
+**Amended (Review 007).** Task 4 has two parts. **Part 1 is output safety (F-022) and needs no Markdown library**, so it runs in the first group of tasks; **Part 2 is the template and the writer.** The design is in "Amendments, F-022".
+
+**Part 1 files:** create `FileOps.java`, `NioFileOps.java`, `OutputDirectory.java`, `OutputLock.java`, `OutputBusyException.java`, `UnsafeOutputException.java`, `PreviousPortalPreservedException.java`; test `OutputDirectoryTest.java`, `OutputReplacementFaultTest.java`, `OutputConcurrencyTest.java`.
+
+**Interfaces:**
+
+```java
+interface FileOps { void createDirectories(Path p) throws IOException; void write(Path p, byte[] bytes) throws IOException;
+                    void rename(Path from, Path to) throws IOException; void deleteTree(Path p) throws IOException; boolean exists(Path p); }
+final class OutputDirectory {
+  record Target(Path canonicalOut, Path parent, String name) {}
+  static Target resolve(Path repoRoot, Path requested) throws IOException;   // canonical, protection rules; touches nothing; UnsafeOutputException
+  static void replace(Target target, FileOps ops, IOConsumer<Path> populate) throws IOException; // lock, recover, stage, swap, cleanup
+  static void recover(Target target, FileOps ops) throws IOException;
+}
+```
+
+| Test | Setup | Assertion |
+|---|---|---|
+| `lexicalUnsafePathsAreRefused` | `.`, `curriculum`, `docs`, `modules`, `.git`, `..` (parameterized) | `UnsafeOutputException` |
+| `dotDotSegmentsAreRefused` | `<repo>/.lab/portal/../x` | `UnsafeOutputException` |
+| `aSymlinkAliasOfTheRepositoryIsRefused` (POSIX) | `/tmp/x/alias -> <repo>`; out `alias`, `alias/docs`, `alias/.lab` | each refused |
+| `aSymlinkInAParentDirectoryIsFollowedBeforeTheRulesApply` (POSIX) | `/tmp/x/link -> <repo>/docs`; out `link/portal` | refused (canonical is inside `docs`) |
+| `aSymlinkAtTheLeafIsRefused` (POSIX) | `out` is a link to an empty temp directory | refused |
+| `aSymlinkInsideDotLabPointingElsewhereIsHandledOnItsRealPath` (POSIX) | `.lab -> /tmp/x/data` holding `progress.json`; out `.lab` | refused (non-empty, no marker); `progress.json` unchanged |
+| `ancestorsOfTheRepositoryAreRefused` | out is the repository's parent, the temp root, and the user's home (parameterized from the canonical repo) | refused |
+| `learnerProgressAndLogsAreProtected` | out `.lab`, `.lab/logs`, `.lab/progress.json` | refused; the files are unchanged |
+| `theDesignatedPortalHomeIsAllowed` | out `.lab/portal` and `.lab/portal/sub` | accepted |
+| `anOutsidePathThatIsNotAnAncestorIsAccepted` | a fresh temp directory | accepted |
+| `aCaseVariantOfAProtectedPathIsRefused` | out `<repo>/DOCS` (a case-insensitive filesystem aliases it; the rule matches on the canonical name) | refused when it resolves to `docs` |
+| `characterisation_aDirectoryCannotBeAtomicallyRenamedOntoANonEmptyOne` (POSIX) | `Files.move(a, nonEmptyB, ATOMIC_MOVE)` | throws; documents why the protocol is three steps |
+| `aFailedStageLeavesThePreviousSiteAndNoStage` | fault while writing the stage | old site byte-identical; stage removed; no `.old-*` |
+| `aFailureOfTheSecondRenameRestoresThePreviousSite` | rename(stage, out) fails | old site back in place, byte-identical; the stage removed |
+| `aFailureOfTheRestoreNamesWherePreviousSiteIs` | both renames fail | `PreviousPortalPreservedException.preservedAt()` is the `.old-*` directory, still complete; nothing deleted |
+| `aFailureToDeleteTheOldSiteIsOnlyAWarning` | last `deleteTree` fails | the new site is in place; the next build removes the leftover |
+| `exhaustiveFaultInjection` | over an existing portal, for every operation index `i` of a build: (a) throw at `i`; (b) *crash* at `i`, all later operations also throw | after recovery, `out` is the old site or the new site, complete and byte-identical to one of them; no unmarked leftover; the next build succeeds |
+| `recoveryRestoresAnOutputThatWasMovedAside` | state after a crash between the two renames | recovery renames `.old-*` back |
+| `recoveryDeletesStaleMarkedStagesButNeverUnmarkedDirectories` | a marked `.build-*` and an unmarked `.build-keep` | only the marked one is deleted |
+| `aSecondBuildForTheSameOutputIsRefusedWhileOneHoldsTheLock` | a build paused inside `populate`; a second `replace` | `OutputBusyException` (same JVM) |
+| `manyConcurrentBuildsLeaveOneCompleteSite` | 8 threads, same target | each succeeds or `OutputBusyException`; at least one succeeds; the result equals the expected tree; no leftovers |
+| `buildsForDifferentOutputsDoNotBlockEachOther` | two targets | both succeed |
+
+**Part 2** keeps the template, the writer, the page rules, and the tests listed below, with these changes: `SiteWriter.write` takes an `OutputDirectory.Target` and a `FileOps`, stages through `OutputDirectory.replace`, and copies only the images the manifest lists; its additional tests are `aStageIsWrittenOnlyFromTheManifest` (a file not in the manifest cannot appear) and `portalAssetsAreTheOnlyNonPageFilesWithoutSources`.
+
 **Files:** create `PageTemplate.java`, `OutputDirectory.java`, `SiteWriter.java`, `src/main/resources/portal/style.css`; test `PageTemplateTest.java`, `OutputDirectoryTest.java`, `SiteWriterTest.java`, `ContrastTest.java`.
 
 **Interfaces:**
 - Consumes: `Site`.
-- Produces: `static String PageTemplate.html(SitePage page, Site site, String assetsPrefix)`; `final class OutputDirectory { static Path prepare(Path repoRoot, Path requested) throws IOException; }` (throws `UnsafeOutputException extends IOException`); `static void SiteWriter.write(Site site, Path repoRoot, Path out, byte[] searchScript, byte[] searchIndexScript) throws IOException` (the images to copy come from each page's `RenderedPage.images()`).
+- Produces: `static String PageTemplate.html(SitePage page, Site site, String assetsPrefix)`; `final class OutputDirectory { static Path prepare(Path repoRoot, Path requested) throws IOException; }` (throws `UnsafeOutputException extends IOException`); `static void SiteWriter.write(Site site, Path repoRoot, OutputDirectory.Target target, FileOps ops, byte[] searchScript, byte[] searchIndexScript) throws IOException` (the images to copy come from each page's `RenderedPage.images()`).
 
 Rules the tests pin:
 - Every page is well-formed XHTML-compatible HTML (parsed by the JDK's own XML parser in the test, after removing the doctype), has `lang="en"`, one `<title>`, exactly one `<h1>`, `<header>`, `<nav>`, `<main>`, a skip link that is the first focusable element, heading levels that never skip, unique ids, and works with JavaScript off (the search box is the only element that needs it, and it is hidden until the script runs).
 - Every `href` and `src` the template emits is relative; every internal one resolves to a file in the output. No `http://` or `https://` appears in `style.css`, `search.js`, or a template. The page opens from `file://`.
 - Output is deterministic: sorted, UTF-8, LF, no timestamps, no absolute path of the machine.
-- **The write is safe.** `--out` is refused if it is the repository root, an ancestor of it, inside `curriculum/`, `docs/`, `modules/`, `reference-solutions/`, `tooling/`, `cli/`, or `.git/`, a file, or a non-empty directory without the marker file `.lab-portal`. The site is written to a sibling temporary directory and moved into place only after every file is written, so a failed build leaves the previous site intact. Only a directory that holds the marker is ever emptied, and symlinks are not followed.
+- **The write is safe.** The rules, the replacement protocol, the recovery, and the fault-injection tests are those of F-022 in "Amendments" and in the "Amended (Review 007)" block above. The older wording that the site "is moved into place" in one step is superseded: replacing a non-empty directory is not atomic.
 
 - [ ] **Step 1: Write the failing tests.** Contract-defining:
 
@@ -367,9 +517,9 @@ void unsafeOutputDirectoriesAreRefused(String relative, @TempDir Path tmp) throw
 @Test
 void aFailedBuildLeavesThePreviousSiteIntact(@TempDir Path tmp) throws Exception {
   Path out = tmp.resolve("site");
-  SiteWriter.write(smallSite(), repo, out, js, idx);
+  SiteWriter.write(smallSite(), repo, target(out), NioFileOps.INSTANCE, js, idx);
   String before = hashTree(out);
-  assertThatThrownBy(() -> SiteWriter.write(siteWithAnUnwritablePage(), repo, out, js, idx)).isInstanceOf(IOException.class);
+  assertThatThrownBy(() -> SiteWriter.write(siteWithAnUnwritablePage(), repo, target(out), NioFileOps.INSTANCE, js, idx)).isInstanceOf(IOException.class);
   assertThat(hashTree(out)).isEqualTo(before);
 }
 ```
@@ -396,6 +546,16 @@ void aFailedBuildLeavesThePreviousSiteIntact(@TempDir Path tmp) throws Exception
 ---
 
 ## Task 5: Search, with one reference implementation
+
+**Amended (Review 007).** The index is built from `SearchDocument`s, not from `SitePage`s, so it is testable without a Markdown library and cannot see anything the manifest did not publish:
+
+```java
+record SearchDocument(String url, String title, String breadcrumb, List<String> headings, String text) {}
+static SearchIndex SearchIndex.build(List<SearchDocument> documentsInNavigationOrder);   // replaces build(List<SitePage>)
+static List<SearchDocument> SearchDocuments.of(Site site);                                 // only pages and generated listings that have provenance
+```
+
+Added tests: `aDistinctiveHintWordIsNeverAnIndexTerm` (a fixture hint holding the invented word `zanzibarquux` and the camel-case `hintOnlyHelper`; none of `zanzibarquux`, `hintonlyhelper`, `hint`-derived parts that occur only there, appears among the index terms, and the script text does not contain them); `anExcludedPageCannotBeIndexedEvenIfPassedByMistake` (`SearchDocuments.of` rejects a page whose provenance is missing); `theIndexJsonParsedAsStringsHasNoSpoiler` (the script is parsed back with Jackson and every string value is searched, which defeats JSON escaping of the sentinel).
 
 **Files:** create `SearchIndex.java`, `src/main/resources/portal/search.js`; test `SearchIndexTest.java`, `SearchScriptContractTest.java`.
 
@@ -448,6 +608,32 @@ void aTitleMatchOutranksABodyMatchAndTiesFollowNavigationOrder() {
 ---
 
 ## Task 6: The pipeline, and the checks that make the docs trustworthy
+
+**Amended (Review 007).** `SiteBuilder` takes `BuildOptions(boolean workingTree)`; `build`, `check`, and `index` use `TrackedFiles.ofGit` unless `workingTree` is set. `BuildReport.warnings` carries the untracked-notes and untracked-unit warnings. New classes: `SpoilerAudit` and `OutputAudit` additions. New `DocChecks` rules: `DEVELOPER_PATH` (every published page) and `OBSOLETE_LEARNER_COMMAND` (pages under `curriculum/`). `OutputAudit` now also checks the provenance manifest (every output file has a source that `PublicationPolicy` allows) and scans for remote resource loading (list in "Amendments, F-023", item 5).
+
+```java
+final class SpoilerAudit {
+  static List<Violation> audit(Map<String, byte[]> outputFiles, Collection<String> secretLines, Collection<String> publishedSourceTexts);
+  static String normalise(String text);   // NFKC, case-fold, every run of non-letters/digits becomes one space, trimmed
+}
+```
+
+The secrets are every hint line and every reference-only line (reference overlay lines absent from the starter at the same path), at least 20 normalised characters, minus any line whose normalised text appears in a published source.
+
+| Added test | Setup | Assertion |
+|---|---|---|
+| `aHintLineIsFoundInEveryEncodingOfTheOutput` (parameterized) | the secret `if (a < b && "x\u00e9") { return 'q'; }` placed in an output file as: raw; `&lt;`/`&amp;`/`&quot;`/`&#39;`; `&#x3c;`; percent-encoded; `\u003c` JS escapes; a JSON string with `\"`; the NFD form of `é`; upper case; extra whitespace and line breaks | `SPOILER_IN_OUTPUT` for each |
+| `aLineThatAlsoAppearsInAPublishedSourceIsNotASecret` | the same sentence in a hint and in a README | no violation |
+| `shortCommonLinesAreIgnored` | a hint line `Hint 1:` | no violation |
+| `aSecretSplitAcrossTagsOrLinesIsStillFound` | the secret with a `<span>` and a newline in the middle (tags are stripped in one of the views) | `SPOILER_IN_OUTPUT` |
+| `aReferenceOnlyLineIsFound` | overlay and starter differ by one body line placed in a page | `SPOILER_IN_OUTPUT`; the shared signature line is not |
+| `theRealPipelineOutputHasNoSecretInAnyForm` | a fixture whose hint contains `<`, `&`, quotes, non-ASCII, and camel-case | `check` and `build` report no violation, and `SpoilerAudit` over the written tree finds nothing |
+| `developerPathsAreRejectedInEveryPublishedPage` | a home-directory path of each form (macOS, Linux, Windows), assembled in the test from parts so that this plan does not contain one, in `docs/a.md`, in `docs/planning/p.md`, and in a unit README | `DEVELOPER_PATH` each; a `$REPO` placeholder and a `<name>` placeholder are accepted |
+| `theOutputContainsNeitherTheRepositoryPathNorTheHomeDirectory` | build from a temp repository | no output file contains `repoRoot.toString()` or `System.getProperty("user.home")` |
+| `remoteResourceScan` (parameterized) | a deliberately bad site with each of: `<img src="https://x/y">`, `<script src="//x/y">`, `<link rel=stylesheet href="https://x/y">`, `<iframe src>`, `<object data>`, `<embed src>`, `<img srcset>`, `<meta http-equiv=refresh content="0;url=https://x">`, CSS `url(https://x)`, `@import "https://x"` | `OUTPUT_REMOTE_RESOURCE` each; a plain `<a href="https://x">` is allowed |
+| `anOutputFileWithoutProvenanceFailsTheBuild` | a file added to the staged tree that the manifest does not list | `OUTPUT_WITHOUT_PROVENANCE` |
+| `obsoleteLearnerCommandIsReported` | a unit README with `./mvnw -P learner-verify -pl modules/m -am verify` in a fence and in a span | `OBSOLETE_LEARNER_COMMAND` for both; the same text in `docs/testing/x.md` and `AGENTS.md`-like paths is not reported; `./lab verify DS-X-001` is not |
+| `untrackedNotesAreWarnedAboutAndNeverBuilt` | untracked `docs/notes.md` holding `SENTINEL-NOTE` | `BuildReport.warnings` names it; no output file or index term contains it |
 
 **Files:** create `DocChecks.java`, `OutputAudit.java`, `BuildReport.java`, `SiteBuilder.java`; test `DocChecksTest.java`, `OutputAuditTest.java`, `SiteBuilderTest.java`.
 
@@ -508,6 +694,12 @@ void aProgressFileAnywhereChangesNothingInTheOutput() throws Exception {
 
 ## Task 7: `lab docs build | check | search`, and the real repository
 
+**Amended (Review 007).**
+- `lab docs build` and `check` take `--working-tree` (publish every regular file under the roots instead of only tracked files; the output says so) and by default use the git index. Where git cannot be used the command exits 4 and names `--working-tree`.
+- Exit 4, with the target untouched, for an unsafe `--out`, an `OutputBusyException`, and an unsafe path through a symlink; a `PreviousPortalPreservedException` exits 4 and prints the path where the previous portal is preserved.
+- **F-021 documentation fixes happen here**, red first, with the same discipline as the two defects below: `PortalRealRepositoryTest` fails with `OBSOLETE_LEARNER_COMMAND` on the four learner-facing files before they are fixed. The fixes are exactly those in "Amendments, F-021": the two assessments (command lines only), the two unit READMEs (inside `## Check your work` only), and the root README paragraph. The full `git diff` of these files goes into `REVIEW_007.md`.
+- Added CLI tests: `anUntrackedNoteIsNotPublishedAndIsWarnedAbout`; `workingTreeFlagPublishesItAndSaysSo`; `buildIntoASymlinkAliasOfTheRepositoryIsRefusedAndNothingChanges`; `buildIntoTheDefaultPortalHomeIsAllowedAndProgressIsUntouched` (the `.lab/progress.json` hash is equal before and after); `aBuildFailureKeepsThePreviousPortalAndSaysWhere` (fault injected through a `FileOps` seam in the command's environment); `aSecondBuildForTheSameOutputIsRefused`.
+
 **Files:** create `DocsCommand.java`, `DocsCommandTest.java`, `PortalRealRepositoryTest.java`; modify `Lab.java` (register the subcommand, one line), `cli/lab-cli/pom.xml` (depend on `lab-docs`).
 
 **Interfaces:**
@@ -538,6 +730,15 @@ git -C "$REPO" status --short                                # must show only th
 
 ## Task 8: Verification harness: script, CI job, defect injection, browser check
 
+**Amended (Review 007).** `portal-check.sh` gains these checks, each with a seeded failure shown to make it exit non-zero:
+- **Output safety across processes:** two `./lab docs build` processes started together into the same output (exactly one may fail, with exit 4 and "busy", and the other must leave a complete site; the loser must leave nothing behind); a build whose `--out` is a symlink alias of the repository, of `docs/`, and of `.lab/` (exit 4, hashes of the repository and of `.lab/progress.json` unchanged); a loop of builds killed with `kill -9` at 12 varied moments, after each of which the invariant holds: the output directory is either absent, a complete site (every internal link resolves), or recoverable by the next build, which succeeds and leaves no marked leftover. The loop asserts the invariant, never a timing.
+- **Spoilers in every form:** an independent Python implementation of `SpoilerAudit` (`html.unescape`, `urllib.parse.unquote`, `unicodedata.normalize('NFKC')`, `casefold`, JS and JSON unescape) over the real site; and a check that no hint word that occurs only in hint files is an index term.
+- **Tracked files only:** an untracked `docs/zz-personal-note.md` containing a sentinel is absent from the site and from the index, and is named in a warning; with `--working-tree` it is present.
+- **No developer paths and no remote resources** in the site; the same scan over the repository's published Markdown.
+- **Frozen paths with the F-021 exception** (D-067): `git diff --name-only 0c360cc..HEAD` may include only these exception files from the frozen set: the two `assessment.md`, and for each the changed lines (from `git diff -U0`) must all contain `mvnw` or `./lab`. For the two unit READMEs every changed line must fall inside `## Check your work`. Any other frozen path fails the script. (Frozen: `modules/`, `reference-solutions/`, `tooling/lab-verify/`, `tooling/lab-progress/`, `curriculum/**/unit.yaml`, `verification.yaml`, `hints/`, `assessment.md`.)
+- Relocation compares two clones of `HEAD` at different paths (the portal publishes tracked files, so a plain copy of the working tree is not the comparison).
+The defect-injection mutant list gains: S6 `TrackedFiles` ignored (working tree always), S7 exclusion match case-sensitive, S8 symlinks followed, O1 canonicalisation removed, O2 the protected-path ancestor rule removed, O3 `.lab/portal` exception widened to `.lab/`, O4 the lock removed, O5 old site deleted before the new one is in place, O6 recovery skipped, O7 the restore step removed, P1 provenance check removed, P2 remote-resource scan removed, P3 the spoiler decoding stages removed one by one (HTML entities, percent, JS escapes, NFKC/case-fold), P4 `DEVELOPER_PATH` off, P5 `OBSOLETE_LEARNER_COMMAND` off: at least 47 mutants in all.
+
 **Files:** create `tooling/scripts/portal-check.sh`; modify `.github/workflows/verification.yml`; create (not committed, like Review 005's) a mutant runner under `/tmp`.
 
 - [ ] **Step 1: `portal-check.sh`** (real repository, real `./lab`, in a throwaway copy where it writes). It fails with a clear message on the first failure and checks:
@@ -550,13 +751,15 @@ git -C "$REPO" status --short                                # must show only th
   7. **Frozen paths.** `git diff --name-only <baseline>..HEAD` (baseline `0c360cc`) contains nothing under `modules/`, `reference-solutions/`, `tooling/lab-verify/`, `tooling/lab-progress/`, `curriculum/**/unit.yaml`, `verification.yaml`, `hints/`, or any `assessment.md`.
 - [ ] **Step 2: Run it** and record the output. Expected: every check prints `ok`. Then prove each check can fail: seed a hint line into a rendered README, add a CDN URL to the template, move a relative link target, and touch `modules/`; each must make the script exit non-zero (the results go in `REVIEW_007.md`).
 - [ ] **Step 3: CI.** Add a `portal` job to `verification.yml` (public actions only, JDK 25) running `tooling/scripts/portal-check.sh`.
-- [ ] **Step 4: Defect injection.** Write at least 32 mutants **before** running any, covering: `SourceSelector` (S1 hint convention removed, S2 declared hints ignored, S3 templates included, S4 roots widened to `modules/`, S5 collision check removed), `SiteRenderer`/`LinkResolver` (R1 `escapeHtml` off, R2 `sanitizeUrls` off, R3 root-escape check removed, R4 missing-target check removed, R5 anchor check removed, R6 unrendered target emitted as a link, R7 `.md` not rewritten, R8 duplicate-id suffix removed, R9 image size check removed), `Navigation` (N1 order by id, N2 previous and next swapped, N3 unknown docs directory dropped, N4 prerequisites linked wrongly, N5 answer-key check removed), `SiteWriter`/`OutputDirectory` (W1 marker check removed, W2 refusal list shortened, W3 non-atomic replace, W4 absolute path embedded, W5 timestamp embedded, W6 symlinks followed), `SearchIndex` (Q1 prefix to exact, Q2 AND to OR, Q3 title weight removed, Q4 camel-case split removed, Q5 unstable tie-break), `DocChecks`/`OutputAudit` (A1 command check off, A2 path check off, A3 external-URL audit off, A4 host scan off), and the CLI (C1 unsafe `--out` accepted, C2 wrong exit code on violations, C3 `search` ignores the limit). Run each against the `lab-docs` and `lab-cli` tests in a throwaway copy. **Every mutant must be killed by a named test, or be shown equivalent with a written reason; a survivor gets a test and is re-run.** Results and the survivors found go in `REVIEW_007.md`.
+- [ ] **Step 4: Defect injection.** Write at least 47 mutants **before** running any (the 32 below plus the 15 added in the "Amended (Review 007)" block of this task), covering: `SourceSelector` (S1 hint convention removed, S2 declared hints ignored, S3 templates included, S4 roots widened to `modules/`, S5 collision check removed), `SiteRenderer`/`LinkResolver` (R1 `escapeHtml` off, R2 `sanitizeUrls` off, R3 root-escape check removed, R4 missing-target check removed, R5 anchor check removed, R6 unrendered target emitted as a link, R7 `.md` not rewritten, R8 duplicate-id suffix removed, R9 image size check removed), `Navigation` (N1 order by id, N2 previous and next swapped, N3 unknown docs directory dropped, N4 prerequisites linked wrongly, N5 answer-key check removed), `SiteWriter`/`OutputDirectory` (W1 marker check removed, W2 refusal list shortened, W3 non-atomic replace, W4 absolute path embedded, W5 timestamp embedded, W6 symlinks followed), `SearchIndex` (Q1 prefix to exact, Q2 AND to OR, Q3 title weight removed, Q4 camel-case split removed, Q5 unstable tie-break), `DocChecks`/`OutputAudit` (A1 command check off, A2 path check off, A3 external-URL audit off, A4 host scan off), and the CLI (C1 unsafe `--out` accepted, C2 wrong exit code on violations, C3 `search` ignores the limit). Run each against the `lab-docs` and `lab-cli` tests in a throwaway copy. **Every mutant must be killed by a named test, or be shown equivalent with a written reason; a survivor gets a test and is re-run.** Results and the survivors found go in `REVIEW_007.md`.
 - [ ] **Step 5: Browser check of search.** Open the built site from `file://` in a real browser (a headless Playwright run from a scratch directory outside the repository, which is not a repository dependency): reading works with JavaScript disabled; with it enabled, typing `sumrange` lists DS-ARRAY-001 first, Enter opens it, and the results match `lab docs search` for five fixed queries. If no browser can run in the agent's sandbox, this step is **pending the owner's run**, with the exact commands, and is reported that way.
 - [ ] **Step 6: Commit and push:** `test(docs): portal verification script and CI job (Phase 5, task 8)`.
 
 ---
 
 ## Task 9: Documentation, decisions, and the review packet
+
+**Amended (Review 007).** ADR-0013 also records the output-safety protocol, its non-atomic replacement window, and the tracked-files decision. `KNOWN_LIMITATIONS.md` also states: the replacement is not a single atomic operation (a reader may see the output missing for the instant between two renames; the previous site is never lost); lock files are not deleted; `--working-tree` can publish personal notes and says so; a hostile concurrent local actor changing symbolic links between the check and the write is out of scope (accidental races are handled by the lock and by re-checking the canonical path immediately before the swap). The decision log gains D-067 to D-070 as listed in "Amendments". `README.md` documents `--working-tree`. `REVIEW_007.md` carries the evidence for F-021 to F-023, including the F-021 audit table and the diff of the learner-facing files.
 
 **Files:** modify `README.md`, `curriculum/README.md`, `docs/curriculum/EXERCISE_AUTHORING_STANDARD.md`, `docs/curriculum/ROADMAP.md`, `docs/testing/TEST_STRATEGY.md`, `docs/planning/KNOWN_LIMITATIONS.md`, `DECISION_LOG.md`, `IMPLEMENTATION_PLAN.md`, `PROGRESS.md`; create `docs/architecture/adr/0013-documentation-portal.md`, `docs/reviews/REVIEW_007.md`.
 
@@ -576,8 +779,8 @@ git -C "$REPO" status --short                                # must show only th
 
 1. `./mvnw -o -B verify` passes, including every `lab-docs` test and `PortalRealRepositoryTest`; the baseline test counts and tier counts above are unchanged.
 2. `./lab docs build` on the real repository has zero violations; the site opens from `file://`, reads with JavaScript off, and searches with it on.
-3. `portal-check.sh` passes: no hint line and no reference-only line anywhere in the site, no foreign URL, deterministic and relocatable output, safe `--out` handling, every internal link resolves, no frozen path touched.
-4. Defect injection: at least 32 mutants, each killed by a named test or shown equivalent with a reason.
+3. `portal-check.sh` passes (including the F-021 to F-023 checks above): no hint line and no reference-only line anywhere in the site, no foreign URL, deterministic and relocatable output, safe `--out` handling, every internal link resolves, no frozen path touched.
+4. Defect injection: at least 47 mutants, each killed by a named test or shown equivalent with a reason.
 5. `CI` and `Verification` (with the `portal` job) pass on GitHub for the final commit.
 6. Documentation, decision log, plan, `PROGRESS.md`, and the commitments register are updated, and every register row that was not built is still there, unchanged.
 7. The report separates what was verified here from what is pending the owner's run (the browser check, if no browser is available to the agent; Windows).

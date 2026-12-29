@@ -72,4 +72,4 @@
 
 ## Open decisions
 
-See `DECISION_LOG.md`: OD-001 (licence), OD-002 (documentation portal tool), and OD-005 (jqwik, PIT, assessment execution, `UNCOVERED_FAILURE`). OD-003 is closed (D-031).
+See `DECISION_LOG.md`: OD-001 (licence), OD-002 (closed by D-063), and OD-005 (jqwik, PIT, assessment execution, `UNCOVERED_FAILURE`). OD-003 is closed (D-031).

@@ -10,22 +10,23 @@
 - **Independent Review 005:** accepted F-017 to F-019, conditionally approved Phase 4 (subject to green GitHub workflows, which passed: D-056), and raised F-020 (non-terminating learner code made `lab verify` hang). F-020 addressed in this change: three nested time limits per tier, process-tree supervision, and timeouts reported as `UNVERIFIED`, never `INCORRECT` and never recorded. Pushed as `1d6256f`: `Verification` passed on GitHub, `CI` failed because a termination of the CLI during the build's start-up left the build running (an intermittent test failure). Root cause found and fixed in `3481ace` (the shutdown hook is registered before the child starts); `CI` and `Verification` both passed on `3481ace` (D-060). Report `docs/reviews/REVIEW_005.md`, design in ADR-0012 (D-057 to D-059). Accepted by Review 006.
 - **Independent Review 006:** approved Phase 4 at commit `0c360cc` and accepted all findings of Reviews 001 to 005; `CI` and `Verification` pass (D-061). Record: `docs/reviews/REVIEW_006.md`.
 - **Phase 4:** plan approved. Tasks 1 and 2 (progress store, mastery rules) are pushed (`d1ac3c7`, reworked by Reviews 002 and 003). Tasks 3 to 6 (CLI, `./lab`, `lab.cmd`, `cli-check.sh`, docs) were built in the Review 003 change and reworked by Reviews 004 and 005. **Approved 2026-12-29** by Independent Review 006 at `0c360cc`.
-- **Phase 5 (documentation portal):** the detailed plan is written (`docs/planning/PHASE_5_PLAN.md`) and **awaits the owner's approval**. Nothing of Phase 5 is built. Phase 6 does not start without separate approval.
+- **Independent Review 007:** conditionally approved the Phase 5 plan at `4ade72e` (D-063 to D-066 accepted) on three amendments, F-021 to F-023 (D-067 to D-070), now in the plan. Record: `docs/reviews/REVIEW_007.md`.
+- **Phase 5 (documentation portal):** approved with conditions; **in progress**, nine tasks, test-first (`docs/planning/PHASE_5_PLAN.md`). Done so far: none of the nine tasks (the amendments and records only). The Markdown library cannot be downloaded in the sandbox, so Tasks 1, 4 (part 1), and 5 run first. Phase 6 and the verification-infrastructure gate do not start until Phase 5 and the gate plan have each been reviewed and approved.
 
 ### Outstanding commitments (not built)
 
-This is the register (D-062). An item leaves it only when it is built and verified by a real run, or by an owner decision recorded in `DECISION_LOG.md`. "Proposed landing" is where the Phase 5 plan suggests the item is done; it is not a decision until the owner approves it.
+This is the register (D-062). An item leaves it only when it is built and verified by a real run, or by an owner decision recorded in `DECISION_LOG.md`. "Landing" was proposed in the Phase 5 plan and approved by Independent Review 007 (D-066). The documentation portal tool (OD-002) is decided (D-063) and leaves the register when Phase 5 is built and verified.
 
-| Item | Source | Proposed landing |
+| Item | Source | Landing (approved by Review 007, D-066) |
 |---|---|---|
-| jqwik property tests, with a classifier fixture for its report format | OD-005, ADR-0010 | a gate before Phase 6 (see `PHASE_5_PLAN.md`, "Commitments") |
+| jqwik property tests, with a classifier fixture for its report format | OD-005, ADR-0010 | the gate before Phase 6 (its own plan and approval, after Phase 5) |
 | PIT mutation testing, and a CI job that enforces a score; this also provides the `mutation` profile that `EXERCISE_AUTHORING_STANDARD.md` sections 4 and 7 require of every unit | OD-005, authoring standard | the same gate before Phase 6 |
 | `assessment` Maven profile and assessment execution (strict mode shows no hints or solutions through its normal interface) | OD-005, `PROJECT_SPEC.md` | the same gate before Phase 6 |
 | `UNCOVERED_FAILURE` validator check | OD-005 | the same gate before Phase 6 |
 | "Every code sample in the docs is compiled or run": a manual checklist item today, with no automated check | authoring standard section 6 | the same gate before Phase 6 |
 | Windows verification, including `lab.cmd` and the process supervisor | `KNOWN_LIMITATIONS.md` | needs a Windows machine; the owner decides when. Phase 12 at the latest |
 | Licence (OD-001) | `DECISION_LOG.md` | before the first public release; the owner chooses |
-| Documentation portal tool (OD-002) | `DECISION_LOG.md` | resolved by approving the Phase 5 plan |
+| Documentation portal tool (OD-002) | `DECISION_LOG.md` | decided (D-063); leaves when Phase 5 is built and verified |
 | CLI commands in the specification that no phase was assigned: `modules`, `topics`, `roadmap`, `next`, `progress`, `dashboard` | `PROJECT_SPEC.md` | Phase 6, with the first multi-domain content (they need more than one domain to be useful) |
 | `revise`, `weaknesses` | `PROJECT_SPEC.md` | Phase 11 (spaced repetition and regression) |
 | `interview` | `PROJECT_SPEC.md` | Phase 10 (interview preparation) |

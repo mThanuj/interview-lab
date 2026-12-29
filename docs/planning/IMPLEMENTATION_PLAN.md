@@ -15,7 +15,7 @@ Every phase that publishes exercises or assessments must meet [`docs/testing/VER
 | 2 | Curriculum infrastructure (metadata schema, DAG, validators, templates) | Approved 2026-12-28; commit e8ed051 |
 | 3 | Complete vertical slice (array fundamentals and traversal, end to end) | Approved 2026-12-28; commit 06b62b1. Reworked by Independent Review 001 (see below). jqwik, PIT, `assessment` profile, and `UNCOVERED_FAILURE` remain open (OD-005) |
 | 4 | Learning CLI and progress foundation | **Approved 2026-12-29** by Independent Review 006 at commit `0c360cc` (F-020 resolved; Reviews 001 to 005 accepted; `CI` and `Verification` passing). Plan approved 2026-12-28; tasks 1-2 in `d1ac3c7`, tasks 3-6 in `eb8eb58`, reworked by Reviews 002 to 005 |
-| 5 | Documentation portal | Detailed plan prepared 2026-12-29 (`docs/planning/PHASE_5_PLAN.md`); **awaiting the owner's approval**. No implementation has started |
+| 5 | Documentation portal | Plan **approved with conditions** 2026-12-29 by Independent Review 007 at `4ade72e`; amended (F-021 to F-023) in `docs/planning/PHASE_5_PLAN.md`; **in progress** (see `PROGRESS.md`). A gate for the OD-005 verification infrastructure follows it, before Phase 6 |
 | 6 | Core computer science curriculum | Not started |
 | 7 | Advanced Java engineering (internals, concurrency, advanced testing, LLD, performance) | Not started |
 | 8 | Backend and system fundamentals (databases, networking, HLD, backend, infrastructure) | Not started |
@@ -47,6 +47,12 @@ A fifth review of baseline `4252f4c` accepted F-017 to F-019, conditionally appr
 ## Independent Review 006 (Phase 4 approved)
 
 A sixth review approved Phase 4 at commit `0c360cc`. F-020 is resolved, all findings of Reviews 001 to 005 are accepted, and `CI` and `Verification` pass. The record is `docs/reviews/REVIEW_006.md`. The owner asked for a detailed Phase 5 plan, presented for approval before implementation, that preserves the established architecture, curriculum ordering, independent exercise verification, progress integrity, testing standards, and AI-independent learner workflows, and that keeps every outstanding commitment tracked (`docs/planning/PROGRESS.md`, "Outstanding commitments"). Phase 5 does not start without the owner's approval of that plan.
+
+## Independent Review 007 (Phase 5 plan approved with conditions)
+
+A seventh review conditionally approved the Phase 5 plan at commit `4ade72e`. Approved as written: the in-repository Java generator (D-063), the publication policy (D-064), the curriculum ordering, the schedule for the remaining CLI commands, and the OD-005 verification-infrastructure gate before Phase 6 (D-066). Conditions: F-021 (learner-facing documents still tell the learner to run the module-wide verification), F-022 (output safety: canonical paths, symlinks, protected paths, failed and concurrent replacement, recovery, no assumed atomicity), and F-023 (publication boundaries: every page, index entry, and asset; remote loading; symlinked assets; tracked versus working-tree files; developer paths; encoded spoilers). They are in the plan. The record is `docs/reviews/REVIEW_007.md`.
+
+**Gate before Phase 6.** The verification infrastructure that Review 007 approved in principle (jqwik with a classifier fixture, PIT with a CI-enforced score and the `mutation` profile, the `assessment` profile and assessment execution, `UNCOVERED_FAILURE`, and an automated check that code samples in the docs are compiled or run) gets its own detailed plan, written after Phase 5 is reviewed, and its own approval. Phase 6 does not start until Phase 5 and that gate have each been reviewed and approved.
 
 ## Phase 1 — Repository and build foundation
 
