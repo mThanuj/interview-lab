@@ -1,0 +1,69 @@
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/Crumb.java
+  s_45422040ae70ee::t_f82beae8063989 1-4
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/HtmlText.java
+  s_45422040ae70ee::t_9cb74ef68eeca0 1-40
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/Navigation.java
+  s_45422040ae70ee::t_2883b9b91196d4 1-325
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/OutputPaths.java
+  s_45422040ae70ee::t_beaf75a9fc92a4 1-28
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/Provenance.java
+  s_45422040ae70ee::t_f42246c1320db7 1-30
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/Section.java
+  s_45422040ae70ee::t_cceaa5719b3d63 1-13
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/Site.java
+  s_45422040ae70ee::t_d40fe1b520e419 1-33
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/SitePage.java
+  s_45422040ae70ee::t_e1a4af2dd7abf3 1-22
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/SiteTree.java
+  s_45422040ae70ee::t_d5c4f449db1f0a 1-184
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/UnitPanel.java
+  s_45422040ae70ee::t_a07659be5a3980 1-101
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/Assembling.java
+  s_cecc75359ca625::t_bc2bd8eda859e1 1-29
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/NavigationTest.java
+  s_74bfc66aaff808::t_d9e1b73c649dea 1-531
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/SiteTreeTest.java
+  s_e59c62c54ad9bf::t_fdadc4d0811d8e 1-130
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/UnitYaml.java
+  s_cecc75359ca625::t_25ef2b708b458e 1-129
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "950a09eec90937e93bb6b96bd3b50fe70d306abe",
+  "prompts": {},
+  "sessions": {
+    "s_45422040ae70ee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a4430ee364b475136",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    },
+    "s_74bfc66aaff808": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a8338262fb31fcbde",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    },
+    "s_cecc75359ca625": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a4cb40fad3598e746",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    },
+    "s_e59c62c54ad9bf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-aba7b0ab8e5ec0976",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
