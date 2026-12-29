@@ -52,6 +52,7 @@ Accepted decisions, newest last. Each decision that changes the architecture als
 | D-047 | 2026-12-29 | A `@ParameterizedTest` with one literal `@ValueSource` or `@CsvSource` array is planned exactly (`REPEATED`). Any other dynamic test cannot be completion evidence: `UNVERIFIABLE_COMPLETION_TEST` in the validator, and a non-exact plan is refused for the full tier. | Accepted | ADR-0010, F-016 |
 | D-048 | 2026-12-29 | The learner CLI is `cli/lab-cli` (picocli), run through `./lab` and `lab.cmd`; commands `list`, `status`, `due`, `doctor`, `start`, `hint`, `solution`, `test`, `verify`. Progress is `.lab/progress.json`; `LAB_MAVEN_ARGS` adds Maven arguments. | Accepted | ADR-0005 update |
 | D-049 | 2026-12-29 | Review 002's commit `7e58f81` passed `CI` and `Verification` (all jobs) on GitHub Actions. | Recorded | PROGRESS |
+| D-050 | 2026-12-29 | Review 003 and Phase 4 tasks 3 to 6 (`eb8eb58`) passed `CI` and `Verification` (including the new `cli` job) on GitHub Actions. | Recorded | PROGRESS |
 
 ## Open decisions
 

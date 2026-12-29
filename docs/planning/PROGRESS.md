@@ -5,8 +5,8 @@
 - **Phases 0 to 3:** approved by the owner and pushed to `origin`.
 - **Independent Review 001:** addressed and pushed (`6407695`, `c6d6fc3`). Report: `docs/reviews/REVIEW_001.md`.
 - **Independent Review 002:** addressed and pushed (`7e58f81`); `CI` and `Verification` both passed on GitHub. Report: `docs/reviews/REVIEW_002.md`, design in ADR-0009.
-- **Independent Review 003:** F-013 to F-016 addressed in the working tree; report `docs/reviews/REVIEW_003.md`, design in ADR-0010. Not pushed until the commit hash is recorded here.
-- **Phase 4:** plan approved. Tasks 1 and 2 (progress store, mastery rules) are pushed (`d1ac3c7`, reworked by Reviews 002 and 003). Tasks 3 to 6 (CLI skeleton, read-only commands, action commands, docs and gates) are built in the Review 003 change: `cli/lab-cli`, `./lab`, `lab.cmd`, `tooling/scripts/cli-check.sh`, README and ADR-0005 update. Phase 4 awaits the owner's review.
+- **Independent Review 003:** F-013 to F-016 addressed and pushed (`eb8eb58`); `CI` and `Verification` (all four jobs, including the new `cli` job) passed on GitHub. Report `docs/reviews/REVIEW_003.md`, design in ADR-0010.
+- **Phase 4:** plan approved. Tasks 1 and 2 (progress store, mastery rules) are pushed (`d1ac3c7`, reworked by Reviews 002 and 003). Tasks 3 to 6 (CLI skeleton, read-only commands, action commands, docs and gates) are built in the Review 003 change: `cli/lab-cli`, `./lab`, `lab.cmd`, `tooling/scripts/cli-check.sh`, README and ADR-0005 update. Phase 4 awaits the owner's review (needs your review: `docs/reviews/REVIEW_003.md`).
 - **Phase 5:** not started. It needs the owner's approval.
 
 ### Outstanding commitments (not built)
@@ -34,7 +34,7 @@ All rows are **verified here** unless marked otherwise.
 | `tooling/scripts/negative-controls.sh 020-data-structures` (both `reference-verify` and `learner-verify`) | 31 controls, 0 not killed |
 | Fault injection on the Review 003 logic | 31 mutants: 29 killed, 1 dead branch deleted, 1 equivalent at CLI level (see REVIEW_003) |
 
-**Not verified:** Review 003 changes on GitHub Actions, Windows and `lab.cmd`, an online Maven run, and everything under "Outstanding commitments".
+**Not verified:** Windows and `lab.cmd`, an online Maven run, and everything under "Outstanding commitments".
 
 > **Historical reports.** Everything below this line records what was verified at the time it was written. Counts (47, 62, 21 and similar) and statements such as "nothing is pushed" were true then and are **superseded** by the current state above. They are kept as an audit trail and are not edited, except for explicit "superseded" notes.
 

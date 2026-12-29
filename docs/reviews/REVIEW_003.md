@@ -2,7 +2,7 @@
 
 Baseline reviewed: commit `7e58f81`. This report is a historical record of what the review found and what was done. Current repository status is in `docs/planning/PROGRESS.md`.
 
-All results come from runs on 2026-12-29 on macOS with Temurin 25 and Maven wrapper 3.9.16, run offline (`-o`). They have not been run on Windows or on GitHub Actions (this file is updated after the push if they are). Review 002's own commit `7e58f81` did pass both GitHub workflows (`CI` run 52419079027 and `Verification` run 52419079021). Confirmed defects were fixed test-first where the old code could be run; where a test was written against a behavior that did not yet exist, the test failed to compile or failed on assertion before the fix (stated per finding).
+All results come from runs on 2026-12-29 on macOS with Temurin 25 and Maven wrapper 3.9.16, run offline (`-o`). They have not been run on Windows. The resulting commit `eb8eb58` passed both GitHub workflows on 2026-12-29 (`CI` run 52425367690; `Verification` run 52425367686, all four jobs including the new `cli` job). Review 002's own commit `7e58f81` did pass both GitHub workflows (`CI` run 52419079027 and `Verification` run 52419079021). Confirmed defects were fixed test-first where the old code could be run; where a test was written against a behavior that did not yet exist, the test failed to compile or failed on assertion before the fix (stated per finding).
 
 ## Confirmed versus rejected
 
