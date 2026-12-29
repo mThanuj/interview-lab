@@ -1,0 +1,27 @@
+modules/020-data-structures/src/test/assessment/java/com/interviewlab/datastructures/l010_foundation/t010_arrays/s010_fundamentals/ArrayBasicsAssessmentTest.java
+  s_fa85c65812023f::t_97ca96823f9133 1-270
+modules/020-data-structures/src/test/assessment/java/com/interviewlab/datastructures/l010_foundation/t010_arrays/s020_traversal/ArrayTraversalAssessmentTest.java
+  s_fa85c65812023f::t_613fc9b1c1e7b0 1-342
+modules/020-data-structures/src/test/java/com/interviewlab/datastructures/l010_foundation/t010_arrays/s020_traversal/ArrayTraversalFullTest.java
+  s_fa85c65812023f::t_ba7346abd7b54b 171
+modules/020-data-structures/src/test/java/com/interviewlab/datastructures/l010_foundation/t010_arrays/s020_traversal/ArrayTraversalPropertyTest.java
+  s_fa85c65812023f::t_109de97f7ae3a1 109-110
+modules/020-data-structures/src/test/java/com/interviewlab/datastructures/l010_foundation/t010_arrays/s020_traversal/ArrayTraversalTest.java
+  s_fa85c65812023f::t_b4323bca3d00d5 120-132
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "74175c2bdf503e0f436cd3c64c8e6049a71973ef",
+  "prompts": {},
+  "sessions": {
+    "s_fa85c65812023f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a097bf87b93db2bf7",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
