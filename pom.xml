@@ -39,6 +39,7 @@
     <assertj.version>3.27.7</assertj.version>
     <jackson.version>2.23.1</jackson.version>
     <picocli.version>4.7.7</picocli.version>
+    <commonmark.version>0.33.0</commonmark.version>
 
     <maven.enforcer.plugin.version>3.8.0</maven.enforcer.plugin.version>
     <maven.compiler.plugin.version>3.16.0</maven.compiler.plugin.version>
@@ -71,6 +72,16 @@
         <groupId>org.assertj</groupId>
         <artifactId>assertj-core</artifactId>
         <version>${assertj.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.commonmark</groupId>
+        <artifactId>commonmark</artifactId>
+        <version>${commonmark.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.commonmark</groupId>
+        <artifactId>commonmark-ext-gfm-tables</artifactId>
+        <version>${commonmark.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>

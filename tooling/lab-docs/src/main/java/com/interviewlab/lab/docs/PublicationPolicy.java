@@ -37,7 +37,8 @@ final class PublicationPolicy {
     }
   }
 
-  private static final Set<String> IMAGE_EXTENSIONS = Set.of("png", "jpg", "jpeg", "gif", "svg", "webp");
+  /** The image types a page may show (the only files besides Markdown that are ever copied). */
+  static final Set<String> IMAGE_EXTENSIONS = Set.of("png", "jpg", "jpeg", "gif", "svg", "webp");
 
   private final Path repoRoot;
   private final TrackedFiles tracked;

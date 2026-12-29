@@ -11,7 +11,7 @@
 - **Independent Review 006:** approved Phase 4 at commit `0c360cc` and accepted all findings of Reviews 001 to 005; `CI` and `Verification` pass (D-061). Record: `docs/reviews/REVIEW_006.md`.
 - **Phase 4:** plan approved. Tasks 1 and 2 (progress store, mastery rules) are pushed (`d1ac3c7`, reworked by Reviews 002 and 003). Tasks 3 to 6 (CLI, `./lab`, `lab.cmd`, `cli-check.sh`, docs) were built in the Review 003 change and reworked by Reviews 004 and 005. **Approved 2026-12-29** by Independent Review 006 at `0c360cc`.
 - **Independent Review 007:** conditionally approved the Phase 5 plan at `4ade72e` (D-063 to D-066 accepted) on three amendments, F-021 to F-023 (D-067 to D-070), now in the plan. Record: `docs/reviews/REVIEW_007.md`.
-- **Phase 5 (documentation portal):** approved with conditions; **in progress**, nine tasks, test-first (`docs/planning/PHASE_5_PLAN.md`). Done so far: Task 1 (module `tooling/lab-docs`, `PageUrls`, `TrackedFiles`, `PublicationPolicy`, `SourceSelector`; 49 tests) and Task 4 part 1 (output safety, F-022: canonical output resolution, lock, staged replacement, crash recovery; 72 tests including a fault and a crash injected at every operation of a build, lock tests repeated 40 times, 14 mutants killed; whole build green, lab-docs 121 tests, every other module count unchanged). Stopped at this checkpoint on the owner's instruction (2026-12-29): an accelerated delivery plan for v1.0 is proposed in `docs/planning/ACCELERATED_PLAN.md`, awaiting approval. Nothing further starts until it is approved; Task 2 still needs the owner to resolve the Markdown library. The Markdown library cannot be downloaded in the sandbox, so Tasks 1, 4 (part 1), and 5 run first. Phase 6 and the verification-infrastructure gate do not start until Phase 5 and the gate plan have each been reviewed and approved.
+- **Phase 5 (documentation portal):** approved with conditions; **in progress**, nine tasks, test-first (`docs/planning/PHASE_5_PLAN.md`). Done so far: Task 1 (module `tooling/lab-docs`, `PageUrls`, `TrackedFiles`, `PublicationPolicy`, `SourceSelector`; 49 tests); Task 4 part 1 (output safety, F-022: canonical output resolution, lock, staged replacement, crash recovery; 72 tests, lock tests repeated 40 times, 14 mutants killed); Task 2 (safe Markdown rendering and link resolution: `Slugger`, `LinkResolver`, `SiteRenderer`; 28 tests, 7 mutants with two test gaps found and fixed, both killed; known limits recorded in `PHASE_5_PLAN.md`). Whole build green; `lab-docs` 149 tests; every other module count unchanged. Next: Task 3 (navigation and unit pages), then Task 5 (search index), Task 4 part 2, Tasks 6 to 9. The owner approved the accelerated v1.0 plan (`docs/planning/ACCELERATED_PLAN.md`, D-072 to D-075) on 2026-12-29; Day 1 (portal completion, verification gate G1 to G7, blueprint and authoring kit) is running in parallel worktrees, with milestone review M1 before any new unit is merged. Task 2 still needs the owner to resolve the Markdown library.
 
 ### Outstanding commitments (not built)
 
@@ -19,21 +19,28 @@ This is the register (D-062). An item leaves it only when it is built and verifi
 
 | Item | Source | Landing (approved by Review 007, D-066) |
 |---|---|---|
-| jqwik property tests, with a classifier fixture for its report format | OD-005, ADR-0010 | the gate before Phase 6 (its own plan and approval, after Phase 5) |
-| PIT mutation testing, and a CI job that enforces a score; this also provides the `mutation` profile that `EXERCISE_AUTHORING_STANDARD.md` sections 4 and 7 require of every unit | OD-005, authoring standard | the same gate before Phase 6 |
-| `assessment` Maven profile and assessment execution (strict mode shows no hints or solutions through its normal interface) | OD-005, `PROJECT_SPEC.md` | the same gate before Phase 6 |
-| `UNCOVERED_FAILURE` validator check | OD-005 | the same gate before Phase 6 |
-| "Every code sample in the docs is compiled or run": a manual checklist item today, with no automated check | authoring standard section 6 | the same gate before Phase 6 |
+| jqwik property tests, with a classifier fixture for its report format | OD-005, ADR-0010 | the verification gate, Day 1 (`ACCELERATED_PLAN.md` G1); reviewed at M1 |
+| PIT mutation testing, and a CI job that enforces a score; this also provides the `mutation` profile that `EXERCISE_AUTHORING_STANDARD.md` sections 4 and 7 require of every unit | OD-005, authoring standard | the verification gate, Day 1 (G2); reviewed at M1 |
+| `assessment` Maven profile and assessment execution (strict mode shows no hints or solutions through its normal interface) | OD-005, `PROJECT_SPEC.md` | the verification gate, Day 1 (G3); reviewed at M1 |
+| `UNCOVERED_FAILURE` validator check | OD-005 | the verification gate, Day 1 (G4); reviewed at M1 |
+| "Every code sample in the docs is compiled or run": a manual checklist item today, with no automated check | authoring standard section 6 | the verification gate, Day 1 (G5); reviewed at M1 |
 | Windows verification, including `lab.cmd` and the process supervisor | `KNOWN_LIMITATIONS.md` | needs a Windows machine; the owner decides when. Phase 12 at the latest |
 | Licence (OD-001) | `DECISION_LOG.md` | before the first public release; the owner chooses |
 | Documentation portal tool (OD-002) | `DECISION_LOG.md` | decided (D-063); leaves when Phase 5 is built and verified |
-| CLI commands in the specification that no phase was assigned: `modules`, `topics`, `roadmap`, `next`, `progress`, `dashboard` | `PROJECT_SPEC.md` | Phase 6, with the first multi-domain content (they need more than one domain to be useful) |
-| `revise`, `weaknesses` | `PROJECT_SPEC.md` | Phase 11 (spaced repetition and regression) |
-| `interview` | `PROJECT_SPEC.md` | Phase 10 (interview preparation) |
-| `benchmark` | `PROJECT_SPEC.md` | Phase 7 (performance) |
-| `infra start|stop` | `PROJECT_SPEC.md` | Phase 8 (the first databases content that needs Docker Compose) |
-| `audit` | `PROJECT_SPEC.md` | Phase 12 (comprehensive verification) |
+| CLI commands in the specification that no phase was assigned: `modules`, `topics`, `roadmap`, `next`, `progress`, `dashboard` | `PROJECT_SPEC.md` | v1.0, Day 2 (`ACCELERATED_PLAN.md`, D-072); originally Phase 6 |
+| `revise`, `weaknesses` | `PROJECT_SPEC.md` | v1.0 stretch on Day 5, otherwise post-v1 backlog (D-072); originally Phase 11 |
+| `interview` | `PROJECT_SPEC.md` | v1.0 first version (profiles, timed DSA round, question banks, rubrics), Days 3 to 5; complete loops post-v1 (D-072); originally Phase 10 |
+| `benchmark` | `PROJECT_SPEC.md` | post-v1 backlog (D-072); originally Phase 7 |
+| `infra start|stop` | `PROJECT_SPEC.md` | post-v1 backlog (D-072); originally Phase 8 |
+| `audit` | `PROJECT_SPEC.md` | post-v1 backlog (D-072); originally Phase 12 |
 | Correct `docs/curriculum/ROADMAP.md`, which tells the learner that "the CLI's `next` command" exists; and add `docs/testing/audits/README.md`, because `VERIFICATION_POLICY.md` says audit reports live there and the directory does not exist | REVIEW_006 | Phase 5, Task 7 (found by the new documentation checks) |
+| Curriculum topics of specification 5.1 to 5.13 not in the v1.0 core list (`ACCELERATED_PLAN.md` section 4), including the stretch list where unbuilt, and the intermediate, advanced, and capstone levels beyond the core units | `PROJECT_SPEC.md`, owner's specification section 5 | post-v1 backlog (D-072); about 3 to 5 weeks at the same budget |
+| Domain-level capstones for all 14 domains, and further cross-domain capstones | specification section 16 | post-v1 backlog (D-072); one cross-domain capstone is in v1.0 |
+| Infrastructure-dependent labs: Docker, Docker Compose, Testcontainers, Kafka, Redis, Kubernetes | specification 5.12, 5.13, 20 | post-v1 backlog (D-072); needs a machine with Docker, or CI-only verification |
+| Problem-solving modes beyond topic and pattern mode (mixed practice, full interview mode) | specification 5.3 | post-v1 backlog (D-072) |
+| Phase 11 items: spaced repetition beyond the existing interval rules, regression tracking, mastery recommendations, advanced assessment reporting, curriculum migration tooling, AI interviewer context packages | specification section 27 | post-v1 backlog (D-072) |
+| Phase 12 items: full coverage audit, fork and migration testing, learner usability review, retroactive audit records for every unit | specification section 27, `VERIFICATION_POLICY.md` section 12 | post-v1 backlog (D-072); audit records for the v1.0 units are produced at M3 |
+| Complete interview loops and company-type profiles beyond the v1.0 profiles | specification section 19 | post-v1 backlog (D-072) |
 
 ### Current evidence (the Review 005 resolution, commit `3481ace`; Review 006 approved `0c360cc`, which differs from it only in documentation; JDK 25 Temurin, Maven wrapper 3.9.16, offline `-o`)
 

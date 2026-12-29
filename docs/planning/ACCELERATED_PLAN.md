@@ -1,7 +1,7 @@
 # Accelerated Delivery Plan (v1.0 in five days)
 
-- **Status:** PROPOSED 2026-12-29, awaiting the owner's approval. Nothing in it starts until it is approved.
-- **Supersedes, once approved:** the sequential phase-by-phase approval gates for the work listed here (Phases 5 to 10 in part). It does not supersede any accepted decision (D-001 to D-071), any independent-review fix, the verification policy, or the commitments register.
+- **Status:** **APPROVED by the owner 2026-12-29 (D-072 to D-075).** Day 1 (portal completion, then the verification gate and blueprint) is the first work under it.
+- **Supersedes:** the sequential phase-by-phase approval gates for the work listed here (Phases 5 to 10 in part). It does not supersede any accepted decision (D-001 to D-071), any independent-review fix, the verification policy, or the commitments register.
 - **Baseline:** commit `082bc9d` (Phase 5 Tasks 1 and 4 part 1 done; `CI` and `Verification` green).
 
 ## 1. Feasibility assessment

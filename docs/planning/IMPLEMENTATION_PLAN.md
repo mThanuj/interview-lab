@@ -24,9 +24,9 @@ Every phase that publishes exercises or assessments must meet [`docs/testing/VER
 | 11 | Advanced learning management (spaced repetition, regression, migration tooling, AI context packages) | Not started |
 | 12 | Comprehensive verification and refinement | Not started |
 
-## Accelerated delivery plan (proposed 2026-12-29)
+## Accelerated delivery plan (approved 2026-12-29)
 
-The owner asked for a v1.0 within five days. The feasibility assessment and the proposed plan (parallel workstreams, milestone reviews M1 to M3, v1.0 acceptance criteria, the post-v1 backlog) are in [`ACCELERATED_PLAN.md`](ACCELERATED_PLAN.md). It is **proposed, awaiting approval**; until then the phase gates above stand.
+The owner asked for a v1.0 within five days. The feasibility assessment and the proposed plan (parallel workstreams, milestone reviews M1 to M3, v1.0 acceptance criteria, the post-v1 backlog) are in [`ACCELERATED_PLAN.md`](ACCELERATED_PLAN.md). It was **approved by the owner on 2026-12-29** (D-072 to D-075). Milestone reviews M1 to M3 replace per-phase approval gates for the work it lists; no accepted decision, review fix, or verification rule is changed.
 
 ## Independent Review 001 (inserted between Phase 4 tasks 2 and 3)
 
