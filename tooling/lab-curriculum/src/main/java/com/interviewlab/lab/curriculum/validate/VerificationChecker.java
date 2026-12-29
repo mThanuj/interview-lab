@@ -100,6 +100,7 @@ final class VerificationChecker {
       out.add(invalid(file, "contracts must list at least one verified behaviour"));
     }
     checkMutation(spec.mutation(), file, out);
+    MutationThresholds.check(spec.mutation(), file, out);
 
     Set<String> ids = new HashSet<>();
     for (Claim claim : claims(spec)) {

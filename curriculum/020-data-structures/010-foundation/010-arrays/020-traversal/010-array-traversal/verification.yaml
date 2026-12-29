@@ -141,6 +141,8 @@ negativeControls:
 mutation:
   tool: pit
   status: not-run
+  threshold: 80.0
+  justification: "Provisional, label tested: the suite kills all 15 negative controls above, each a different realistic defect, under negative-controls.sh in both modes. PIT has not run yet, so the real score of the reference solution is unknown; 80 is set well below what that evidence suggests so that the first CI run measures instead of guessing. After that run, replace it with the measured score less the equivalent mutants listed under limitations, and say so here."
   notes: "PIT has not been run. The negative controls above are hand-written defects, not a substitute for mutation testing."
 limitations:
   - "Complexity (linear time for prefixSums, O(rows x columns) for transpose) is reasoned from the reference solution and is not machine-checked. The exercise states it as guidance, not as a contract."

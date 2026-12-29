@@ -72,6 +72,11 @@ public record VerificationSpec(
   /**
    * The latest mutation-testing result, or {@code not-run}. A run records when it happened, how
    * many mutants were generated, how many were killed, and the resulting score in percent.
+   *
+   * <p>{@code threshold} is the lowest score, in percent, that the unit's tests must reach in the CI
+   * mutation job (G2), and {@code justification} says why that number is the right one. The
+   * verification policy forbids arbitrary score targets, so the validator requires both: a number
+   * with no reason is rejected.
    */
   public record Mutation(
       String tool,
@@ -80,5 +85,7 @@ public record VerificationSpec(
       String runAt,
       Integer total,
       Integer killed,
-      Double score) {}
+      Double score,
+      Double threshold,
+      String justification) {}
 }
