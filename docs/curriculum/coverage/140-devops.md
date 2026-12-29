@@ -1,0 +1,11 @@
+# Coverage: devOps
+
+Domain `140-devops`, specification section 5.13. One row for every unit in the [blueprint](../blueprint/BLUEPRINT.md): 0 existing, 2 core, 1 stretch.
+
+Status values: **Planned** (in the blueprint, not authored), **In progress**, **Authored** (followed by what was verified and what is pending), **Covered**. Only `Planned` is true until the unit exists; never write a status that claims verification that has not happened. A unit's row is updated in the same change that adds or changes the unit. The [coverage matrix](../COVERAGE_MATRIX.md) links every domain file and shows the domain-level status.
+
+| Unit ID | Concepts | Competencies | Objectives | Prerequisites | Mastery criteria | Exercises | Assessments | Coverage status |
+|---|---|---|---|---|---|---|---|---|
+| DEV-PROCESS-001 | linux and processes: process lifecycle | implementation, testing, explanation | Start a child process and capture its exit code and both output streams without deadlocking on a full pipe; Enforce a timeout by terminating the process and its descendants, and report which of exited, failed, and timed-out occurred; Restart a failing process under a bounded, backed-off policy with an injected clock | JF-EXCEPT-001 | Assessment passed unaided; exercise tests pass under `learner-verify` | DEV-PROCESS-001-E1 | assessment.md | Planned |
+| DEV-CONFIG-001 | configuration and secrets: layered configuration | implementation, testing, explanation | Merge defaults, a file, environment variables, and command-line arguments with a documented precedence; Fail with an error that names the key and the source for every missing or malformed value; Keep secret values out of toString output, logs, and error messages, and verify it on every code path | JF-EXCEPT-001 | Assessment passed unaided; exercise tests pass under `learner-verify` | DEV-CONFIG-001-E1 | assessment.md | Planned |
+| DEV-HEALTH-001 | health and resources: health checks | implementation, testing, explanation | Implement liveness and readiness checks with per-check timeouts and a cached last result; Report a degraded state without failing the whole service, and verify the transitions under a fake clock | DEV-PROCESS-001 | Assessment passed unaided; exercise tests pass under `learner-verify` | DEV-HEALTH-001-E1 | assessment.md | Planned |
