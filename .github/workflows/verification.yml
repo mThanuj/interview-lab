@@ -144,6 +144,14 @@ jobs:
             ./mvnw -B -P mutation -pl "modules/$module" -am verify
             echo "::endgroup::"
           done
+      - name: Show what PIT wrote (report header and mutant statuses)
+        run: |
+          for report in $(find modules -name mutations.xml | sort); do
+            echo "--- $report"
+            head -c 400 "$report"
+            echo
+            grep -o 'status="[A-Z_]*"' "$report" | sort | uniq -c
+          done
       - name: Fail when a unit scores below its threshold
         run: |
           set -e
