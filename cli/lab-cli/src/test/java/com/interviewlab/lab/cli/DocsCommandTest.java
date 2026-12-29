@@ -246,7 +246,8 @@ class DocsCommandTest {
     Path site = Files.createDirectories(tmp.resolve("site"));
     assertThat(lab("docs", "build", "--out", site.toString())).isEqualTo(4);
     assertThat(site).isEmptyDirectory();
-    assertThat(stderr()).contains("BROKEN_LINK").contains("docs/bad.md").contains("1 problem").contains("nothing was written");
+    assertThat(stderr()).contains("1 problem").contains("nothing was written");
+    assertThat(stderr().lines().filter(l -> l.startsWith("  BROKEN_LINK docs/bad.md: "))).as("the file is shown from the repository root").hasSize(1);
     assertThat(stdout()).doesNotContain("open: ");
     Path absent = tmp.resolve("absent");
     assertThat(lab("docs", "build", "--out", absent.toString())).isEqualTo(4);
@@ -273,7 +274,7 @@ class DocsCommandTest {
     List<String> lines = stderr().lines().filter(l -> l.contains("BROKEN_LINK")).toList();
     assertThat(lines).hasSize(10);
     assertThat(stderr()).contains("25 problem").contains("15 more");
-    assertThat(lines.get(0)).contains("docs/bulk/p00.md");
+    assertThat(lines.get(0)).startsWith("  BROKEN_LINK docs/bulk/p00.md: ");
     assertThat(stderr()).doesNotContain("p10.md");
   }
 
@@ -352,6 +353,20 @@ class DocsCommandTest {
     assertThat(Files.readString(repo.resolve(".lab/portal/docs/notes.html"), StandardCharsets.UTF_8)).contains("SENTINEL-NOTE");
     assertThat(lab("docs", "check", "--working-tree")).as(stderr()).isZero();
     assertThat(stdout()).contains("from the working tree");
+  }
+
+  @Test
+  void warningsAreBoundedToo() throws Exception {
+    for (int i = 0; i < 15; i++) {
+      write("docs/notes/n" + String.format("%02d", i) + ".md", "# Note " + i + "\n");
+    }
+    assertThat(lab("docs", "check")).as(stderr()).isZero();
+    List<String> warnings = stdout().lines().filter(l -> l.startsWith("warning: ")).toList();
+    // ten named, one that counts the other five (the selector's), and of those eleven the command shows ten and counts one
+    assertThat(warnings).hasSize(11);
+    assertThat(warnings.get(0)).contains("docs/notes/n00.md");
+    assertThat(warnings.get(10)).isEqualTo("warning: 1 more warning");
+    assertThat(stdout()).doesNotContain("n10.md");
   }
 
   @Test

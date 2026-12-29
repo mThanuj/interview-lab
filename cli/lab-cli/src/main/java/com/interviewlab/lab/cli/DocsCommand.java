@@ -100,7 +100,8 @@ final class DocsCommand implements Callable<Integer> {
         out.println("warning: " + warning);
       }
       if (warnings.size() > MAX_LISTED) {
-        out.println("warning: " + (warnings.size() - MAX_LISTED) + " more warnings");
+        int more = warnings.size() - MAX_LISTED;
+        out.println("warning: " + more + " more warning" + (more == 1 ? "" : "s"));
       }
     }
 
