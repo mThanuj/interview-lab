@@ -2,14 +2,12 @@ package com.interviewlab.lab.docs;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.interviewlab.lab.curriculum.load.UnitLoader;
 import com.interviewlab.lab.curriculum.load.UnitLoader.LoadedUnit;
 import com.interviewlab.lab.curriculum.model.Violation;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -27,6 +25,7 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class SpoilerAuditRealRepositoryTest {
 
+  private static StandInSite site;
   private static Path root;
   private static TrackedFiles tracked;
   private static List<LoadedUnit> units;
@@ -36,41 +35,15 @@ class SpoilerAuditRealRepositoryTest {
 
   @BeforeAll
   static void load() throws IOException {
-    root = RealRepository.root();
-    tracked = TrackedFiles.ofGit(root);
-    units = SourceSelector.trackedUnits(root, tracked, UnitLoader.load(root.resolve("curriculum")).units()).units();
+    site = StandInSite.ofRealRepository();
+    root = site.root;
+    tracked = site.tracked;
+    units = site.units;
     collected = SpoilerAuditSecrets.collect(root, tracked, units);
-    render();
   }
 
-  /** Every published page as an HTML file, rendered once; and the documents the search index is built from. */
-  private static Map<String, byte[]> pageFiles;
-
-  private static List<SearchDocument> documents;
-
-  private static void render() throws IOException {
-    SourceSelector.Selection selection = SourceSelector.select(root, tracked, units);
-    SiteRenderer.Result rendered = SiteRenderer.render(root, tracked, units, selection);
-    assertThat(rendered.violations()).isEmpty();
-    pageFiles = new TreeMap<>();
-    documents = new ArrayList<>();
-    for (SiteRenderer.RenderedPage page : rendered.pages()) {
-      String url = PageUrls.of(page.repoPath());
-      String html = "<!doctype html><html><head><title>" + page.title() + "</title></head><body>" + page.html() + "</body></html>";
-      pageFiles.put(url, html.getBytes(StandardCharsets.UTF_8));
-      documents.add(new SearchDocument(url, page.title(), "", page.headings().stream().map(SiteRenderer.Heading::text).toList(), page.text()));
-    }
-  }
-
-  /** A fresh copy of the stand-in output: the pages, and the real index built from them plus any extra index text. */
   private static Map<String, byte[]> standInOutput(String extraIndexText) {
-    Map<String, byte[]> files = new TreeMap<>(pageFiles);
-    List<SearchDocument> all = new ArrayList<>(documents);
-    if (!extraIndexText.isEmpty()) {
-      all.add(new SearchDocument("extra.html", "Extra", "", List.of(), extraIndexText));
-    }
-    files.put("search-index.js", SearchIndex.build(all).toScript().getBytes(StandardCharsets.UTF_8));
-    return files;
+    return site.output(extraIndexText);
   }
 
   private static List<Violation> audit(Map<String, byte[]> files) {
