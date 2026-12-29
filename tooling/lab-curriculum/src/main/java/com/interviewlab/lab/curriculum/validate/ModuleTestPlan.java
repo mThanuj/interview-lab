@@ -37,6 +37,11 @@ public final class ModuleTestPlan {
     return rejectDuplicates(plan);
   }
 
+  /** The tests {@code mode} runs in one source file (empty for a file with no test methods). */
+  public static List<ExpectedTest> discoverFile(Path source, VerificationMode mode) throws IOException {
+    return forSource(TestSourceInspector.inspect(source, false), mode);
+  }
+
   /** The tests of the given test classes (by fully qualified top-level name) that {@code mode} runs. */
   static List<ExpectedTest> forClasses(Path testRoot, List<String> topLevelClasses, VerificationMode mode)
       throws IOException {

@@ -5,7 +5,6 @@ import com.interviewlab.lab.curriculum.load.UnitLoader.LoadedUnit;
 import com.interviewlab.lab.curriculum.model.UnitMetadata;
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,9 +25,8 @@ final class Catalog {
       throw new IOException(
           "the curriculum has unreadable units (run `lab doctor`): " + loaded.violations().get(0).message());
     }
-    return new Catalog(
-        repoRoot,
-        loaded.units().stream().sorted(Comparator.comparing((LoadedUnit u) -> u.metadata().id())).toList());
+    // The loader returns the units in curriculum (learning) order; ids play no part in it.
+    return new Catalog(repoRoot, loaded.units());
   }
 
   List<LoadedUnit> units() {

@@ -36,6 +36,10 @@ A second review of baseline `c6d6fc3` found that completeness was checked per te
 
 A third review of baseline `7e58f81` found that verification evidence was not bound to its unit, tier, run, and plan (F-013), that invocation-index validation was unbounded (F-014), that published test classes no unit selects went unnoticed (F-015), and that run-time-generated tests could become mastery evidence (F-016). The resolution is in `docs/reviews/REVIEW_003.md` and ADR-0010. Phase 4 tasks 3 to 6 (CLI skeleton, read-only commands, action commands, docs and gates) were built in the same change, with the F-013 integration tests in `cli/lab-cli`.
 
+## Independent Review 004 (after Phase 4 tasks 3 to 6)
+
+A fourth review of baseline `0569e36` found that verifying one exercise ran every test of its module, so an unrelated unfinished exercise blocked a correct one (F-017, phase blocker); that `lab list` followed unit ids, not the curriculum's directory order (F-018); and that a failed verification printed only counts (F-019). The resolution is in `docs/reviews/REVIEW_004.md` and ADR-0011. Phase 4 is not complete until the owner has reviewed it; Phase 5 does not start without approval.
+
 ## Phase 1 — Repository and build foundation
 
 **Goal:** a healthy default build with integrity checks, and nothing learner-facing yet.

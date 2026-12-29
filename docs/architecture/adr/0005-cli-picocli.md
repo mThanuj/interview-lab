@@ -29,3 +29,10 @@ The CLI must run on macOS, Linux, and Windows, provide consistent help text, and
 - A verification runs Maven with a fresh `lab.run.id`, classifies the reports against the plan from `UnitTestPlan`, and records through `ProgressFile.withVerification` (ADR-0010). An UNVERIFIED result exits 4 and records nothing. Exit codes: 0 verdict COMPLETE or a successful command, 1 usage (including an unknown unit), 2 INCOMPLETE, 3 INCORRECT, 4 environment (UNVERIFIED, unreadable curriculum or progress file), 5 internal (including an evidence mismatch).
 - Progress is `.lab/progress.json` in the repository root; `LAB_MAVEN_ARGS` adds Maven arguments (for example `-o`).
 
+
+## Update (2026-12-29, Review 004)
+
+- `lab verify` and `lab test` run only the requested exercise's tests (ADR-0011, F-017), so an unfinished neighbouring exercise cannot block a correct one.
+- `lab list`, `lab due`, and every consumer of the loader follow the curriculum order (domain, level, topic, subtopic, unit prefixes), not the ids (F-018).
+- A verdict that is not COMPLETE prints the failed tests with messages, the not-implemented, incorrect, and skipped categories, and the locations of the Maven log and Surefire reports (F-019). Output is bounded; the log has everything.
+- `lab doctor` warns (exit code unchanged) about learner tests that no exercise owns.

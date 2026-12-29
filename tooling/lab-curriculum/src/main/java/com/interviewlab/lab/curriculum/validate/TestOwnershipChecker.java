@@ -37,6 +37,8 @@ import java.util.stream.Stream;
  *   <li>{@code TEST_OUTSIDE_UNIT_PACKAGE}: a unit selects a class outside its {@code starter.package};
  *   <li>{@code INVALID_TEST_OWNERSHIP}: a bad {@code shared-tests.yaml}, a shared class that does not
  *       exist or is also selected, or a test source that cannot be read;
+ *   <li>{@code OVERLAPPING_UNIT_PACKAGE}: two units of one module have equal or nested starter
+ *       packages, so a test's owner would be ambiguous (Review 004, F-017);
  *   <li>{@code SELECTED_TEST_NOT_EXERCISE}: a selected test that learner verification runs but the
  *       reference verification (tests tagged {@code exercise}) does not, so the reference would
  *       never prove it can pass;
@@ -158,6 +160,8 @@ final class TestOwnershipChecker {
       }
     }
 
+    checkPackages(units, out);
+
     Set<String> referenceIds = new HashSet<>();
     referencePlan.forEach(t -> referenceIds.add(t.id()));
 
@@ -201,6 +205,31 @@ final class TestOwnershipChecker {
                   m.id() + ": " + test.id() + " generates its invocations at run time, so its coverage cannot be established"
                       + " and it cannot count towards mastery; write literal @ValueSource/@CsvSource arguments or separate"
                       + " @Test methods, or tag it stress"));
+        }
+      }
+    }
+  }
+
+  /** Units of one module must have disjoint starter packages, so a test's owner is never ambiguous (F-017). */
+  private static void checkPackages(List<LoadedUnit> units, List<Violation> out) {
+    for (int i = 0; i < units.size(); i++) {
+      for (int j = i + 1; j < units.size(); j++) {
+        UnitMetadata a = units.get(i).metadata();
+        UnitMetadata b = units.get(j).metadata();
+        if (a.starter() == null || b.starter() == null || a.starter().packageName() == null || b.starter().packageName() == null) {
+          continue;
+        }
+        String pa = a.starter().packageName();
+        String pb = b.starter().packageName();
+        if (pa.equals(pb) || pa.startsWith(pb + ".") || pb.startsWith(pa + ".")) {
+          for (LoadedUnit unit : List.of(units.get(i), units.get(j))) {
+            out.add(
+                new Violation(
+                    "OVERLAPPING_UNIT_PACKAGE",
+                    unit.unitFile(),
+                    a.id() + " (" + pa + ") and " + b.id() + " (" + pb + ") share or nest starter packages in one module;"
+                        + " each unit needs its own package so that tests and learner tests have one owner"));
+          }
         }
       }
     }

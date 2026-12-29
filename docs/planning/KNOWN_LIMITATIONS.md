@@ -42,6 +42,16 @@
 - **Progress is local and self-reported.** Evidence binding stops a caller or a tooling bug recording the wrong result; it does not stop a learner who forges Surefire XML or edits `.lab/progress.json` (ADR-0008, ADR-0009, ADR-0010).
 - **The ownership check reads sources, not classes.** `TestOwnershipChecker` finds test classes with the same parser as the planner, so it shares its limits (overloaded names, inherited tests, and `@Tags` are rejected; annotation-processor-generated tests are invisible).
 
+## Verification limits (Independent Review 004)
+
+- **Compilation is module-wide.** A compile error in any starter or learner test of a module makes every unit in that module `UNVERIFIED` (exit 4, nothing recorded). The CLI says it is a build problem, not a verdict on the code, and quotes the compiler output.
+- **Shared module-level tests never block a unit.** Classes declared in `shared-tests.yaml` run only in reference verification. None exists today.
+- **Learner tests outside a unit's package are ignored.** `lab doctor` warns about them. A learner test belongs to a unit by its package directory, and only the full tier runs it.
+- **`-Dtest` and `failIfNoSpecifiedTests` are Surefire 3.x properties.** They were verified only with the pinned Surefire (3.7.0) by `cli-check.sh`; a different Surefire major version is not covered.
+- **The directory-prefix ordering has one Windows-only branch.** `CurriculumOrder` normalises `\` to `/` in the tie-break path; the mutant that removes this cannot be told apart on macOS. Not run on Windows.
+- **A learner can still edit published tests or the Surefire reports.** Evidence is local and self-reported (unchanged from earlier reviews).
+- **Failure text is cut.** Messages are limited to 8 lines and 600 characters, and ten tests are listed; the complete text is in the Surefire reports and the Maven log.
+
 ## Curriculum risks
 
 - **Content volume is large.** The spec asks for quality over quantity. Each phase ships a vertical slice, so no phase depends on finishing all content.

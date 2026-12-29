@@ -19,8 +19,40 @@ import java.util.function.Function;
  */
 class FakeMaven implements MavenRunner {
 
-  /** What one fake run writes. */
-  record Run(String mode, String runId, List<ExpectedTest> tests, String outcome, int mavenExit) {}
+  /**
+   * What one fake run writes: every test passes, fails, or is a stub according to {@code outcome},
+   * except tests in {@code failingClasses} (which fail) and tests named in {@code perTest}
+   * (class#case, with its own outcome: pass, wrong, stub, or skip).
+   */
+  record Run(
+      String mode,
+      String runId,
+      List<ExpectedTest> tests,
+      String outcome,
+      int mavenExit,
+      java.util.Set<String> failingClasses,
+      Map<String, String> perTest) {
+    Run(String mode, String runId, List<ExpectedTest> tests, String outcome, int mavenExit) {
+      this(mode, runId, tests, outcome, mavenExit, java.util.Set.of(), Map.of());
+    }
+
+    /** The same run, except that every test of {@code className} fails. */
+    Run failing(String className) {
+      java.util.Set<String> more = new java.util.HashSet<>(failingClasses);
+      more.add(className);
+      return new Run(mode, runId, tests, outcome, mavenExit, more, perTest);
+    }
+
+    /** The same run, except that one case has its own outcome. */
+    Run with(String testCase, String caseOutcome) {
+      Map<String, String> more = new java.util.HashMap<>(perTest);
+      more.put(testCase, caseOutcome);
+      return new Run(mode, runId, tests, outcome, mavenExit, failingClasses, more);
+    }
+  }
+
+  /** Text Maven "printed" into the log of every run, or null. */
+  String logText;
 
   private final Path repoRoot;
   private final Function<Invocation, Run> behaviour;
@@ -35,6 +67,10 @@ class FakeMaven implements MavenRunner {
   public int run(Invocation invocation) throws IOException {
     invocations.add(invocation);
     Run run = behaviour.apply(invocation);
+    if (logText != null) {
+      Files.createDirectories(invocation.log().getParent());
+      Files.writeString(invocation.log(), logText);
+    }
     if (run == null) {
       return 1; // Maven died before writing any report
     }
@@ -48,7 +84,8 @@ class FakeMaven implements MavenRunner {
       int n = test.kind() == ExpectedTest.Kind.SINGLE ? 1 : Math.max(1, test.invocations());
       for (int i = 1; i <= n; i++) {
         String name = test.kind() == ExpectedTest.Kind.SINGLE ? test.method() : test.method() + "(int)[" + i + "]";
-        cases.add(testcase(test.className(), name, run.outcome()));
+        String outcome = run.perTest().getOrDefault(test.className() + "#" + name, run.failingClasses().contains(test.className()) ? "wrong" : run.outcome());
+        cases.add(testcase(test.className(), name, outcome));
       }
     }
     for (Map.Entry<String, List<String>> entry : byClass.entrySet()) {
@@ -64,11 +101,19 @@ class FakeMaven implements MavenRunner {
   }
 
   private static String testcase(String cls, String name, String outcome) {
+    String simple = cls.substring(cls.lastIndexOf('.') + 1);
     String head = "<testcase name=\"" + name + "\" classname=\"" + cls + "\"";
+    String method = name.contains("(") ? name.substring(0, name.indexOf('(')) : name;
     return switch (outcome) {
       case "pass" -> head + "/>";
-      case "wrong" -> head + "><failure type=\"org.opentest4j.AssertionFailedError\" message=\"expected 3\"/></testcase>";
+      case "wrong" ->
+          head + "><failure type=\"org.opentest4j.AssertionFailedError\" message=\"expected: &lt;3&gt; but was: &lt;4&gt;\">"
+              + "org.opentest4j.AssertionFailedError: expected: &lt;3&gt; but was: &lt;4&gt;\n"
+              + "\tat org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)\n"
+              + "\tat com.interviewlab.datastructures.ArrayBasics.something(ArrayBasics.java:23)\n"
+              + "\tat " + cls + "." + method + "(" + simple + ".java:42)\n</failure></testcase>";
       case "stub" -> head + "><error type=\"com.interviewlab.lab.support.NotImplementedYet\" message=\"Not implemented yet\"/></testcase>";
+      case "skip" -> head + "><skipped message=\"disabled for now\"/></testcase>";
       default -> throw new IllegalArgumentException(outcome);
     };
   }

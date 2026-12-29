@@ -49,6 +49,7 @@ public final class CurriculumValidator {
     out.addAll(VerificationChecker.check(loaded.units(), repoRoot));
     out.addAll(TestOwnershipChecker.check(loaded.units(), repoRoot));
     checkDuplicates(loaded.units(), out);
+    checkOrdering(loaded.units(), curriculum, out);
     checkGraph(loaded.units(), out);
     out.addAll(LinkChecker.check(curriculum));
     return List.copyOf(out);
@@ -180,6 +181,81 @@ public final class CurriculumValidator {
               "DIR_ORDER_MISMATCH",
               file,
               "unit directory prefix " + unitMatcher.group(1) + " does not match order " + m.order()));
+    }
+  }
+
+  /** The levels of every domain, in their required learning order. Other level names are ordered by prefix only. */
+  static final List<String> LEVELS = List.of("foundation", "intermediate", "advanced", "capstone");
+
+  private static final String[] DIRECTORY_KINDS = {"domain", "level", "topic", "subtopic"};
+
+  /**
+   * The prefixes that order the directories must be unambiguous (Independent Review 004, F-018):
+   * two different sibling directories may not share a prefix, and within a domain the levels
+   * foundation, intermediate, advanced, and capstone must appear in that order. Unit order
+   * duplicates are {@code DUP_ORDER}, and a unit directory prefix that differs from {@code order} is
+   * {@code DIR_ORDER_MISMATCH}; there is no second ordering system.
+   */
+  private static void checkOrdering(List<LoadedUnit> units, Path curriculum, List<Violation> out) {
+    // parent path -> prefix -> distinct directory names (and a unit file to report against)
+    Map<String, Map<String, Map<String, Path>>> siblings = new java.util.TreeMap<>();
+    // domain directory -> level name -> prefix
+    Map<String, Map<String, Integer>> levels = new java.util.TreeMap<>();
+    Map<String, Path> domainUnit = new HashMap<>();
+    for (LoadedUnit unit : units) {
+      Path rel = curriculum.relativize(unit.unitDir());
+      if (rel.getNameCount() != 5) {
+        continue; // BAD_LAYOUT is reported elsewhere
+      }
+      StringBuilder parent = new StringBuilder();
+      for (int depth = 0; depth < DIRECTORY_KINDS.length; depth++) {
+        String segment = rel.getName(depth).toString();
+        Matcher matcher = PREFIXED.matcher(segment);
+        if (matcher.matches()) {
+          siblings
+              .computeIfAbsent(depth + ":" + parent, k -> new java.util.TreeMap<>())
+              .computeIfAbsent(matcher.group(1), k -> new java.util.TreeMap<>())
+              .putIfAbsent(segment, unit.unitFile());
+          if (depth == 1) {
+            levels
+                .computeIfAbsent(rel.getName(0).toString(), k -> new java.util.TreeMap<>())
+                .put(matcher.group(2), Integer.parseInt(matcher.group(1)));
+            domainUnit.putIfAbsent(rel.getName(0).toString(), unit.unitFile());
+          }
+        }
+        parent.append('/').append(segment);
+      }
+    }
+    for (Map.Entry<String, Map<String, Map<String, Path>>> level : siblings.entrySet()) {
+      int depth = Integer.parseInt(level.getKey().substring(0, 1));
+      String where = level.getKey().substring(2).isEmpty() ? "the curriculum" : level.getKey().substring(2);
+      for (Map.Entry<String, Map<String, Path>> prefix : level.getValue().entrySet()) {
+        if (prefix.getValue().size() > 1) {
+          for (Path file : prefix.getValue().values()) {
+            out.add(
+                new Violation(
+                    "AMBIGUOUS_ORDER",
+                    file,
+                    DIRECTORY_KINDS[depth] + " directories " + String.join(" and ", prefix.getValue().keySet())
+                        + " share the prefix " + prefix.getKey() + " under " + where + ", so their order is undefined"));
+          }
+        }
+      }
+    }
+    for (Map.Entry<String, Map<String, Integer>> domain : levels.entrySet()) {
+      for (int a = 0; a < LEVELS.size(); a++) {
+        for (int b = a + 1; b < LEVELS.size(); b++) {
+          Integer pa = domain.getValue().get(LEVELS.get(a));
+          Integer pb = domain.getValue().get(LEVELS.get(b));
+          if (pa != null && pb != null && pa > pb) {
+            out.add(
+                new Violation(
+                    "LEVEL_ORDER_MISMATCH",
+                    domainUnit.get(domain.getKey()),
+                    "in " + domain.getKey() + " level " + LEVELS.get(a) + " (" + pa + ") must come before " + LEVELS.get(b) + " (" + pb + ")"));
+          }
+        }
+      }
     }
   }
 

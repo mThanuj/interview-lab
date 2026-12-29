@@ -52,6 +52,8 @@ On the unmodified starters it fails by design, and every failure is `NotImplemen
 ./lab doctor                    # JDK, Maven Wrapper, curriculum, progress file
 ```
 
+`lab verify <id>` runs only the tests that belong to that exercise (the provided tests of the requested tier, plus the learner tests in the exercise's own package for the full check), so another exercise you have not started never affects the result. When a check does not pass it names each failed test with its message and, where available, the expected and actual values, says whether the test is not implemented yet, incorrect, or skipped, and prints where the Maven log and the Surefire reports are. A build that cannot be trusted (for example a compile error anywhere in the module) is reported as such and records nothing. `lab list` shows units in curriculum order (domain, level, topic, subtopic, unit), not alphabetically by id. `lab doctor` warns about learner tests that are in no exercise's package, because nothing runs them.
+
 Exit codes: 0 success, 1 usage, 2 incomplete, 3 incorrect, 4 environment or an untrusted run (nothing recorded), 5 internal. Progress is the local file `.lab/progress.json`, which is git-ignored; it is never sent anywhere. Add Maven arguments with `LAB_MAVEN_ARGS` (for example `-o` to work offline).
 
 ## Repository layout

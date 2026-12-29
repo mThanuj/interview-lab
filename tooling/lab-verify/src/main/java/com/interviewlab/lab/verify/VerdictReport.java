@@ -7,7 +7,9 @@ import java.util.List;
  * could not be trusted. {@code ignoredReports} counts reports from other runs. {@code caveats} lists
  * what was verified only weakly (for example dynamic tests whose invocation count cannot be known
  * beforehand); they never change the verdict. {@code runId} and {@code scope} record what the verdict
- * is evidence of (Independent Review 003, F-013).
+ * is evidence of (Independent Review 003, F-013). {@code findings} names the tests behind the
+ * incomplete, incorrect, and skipped counts, sorted by class and test, at most {@value
+ * #MAX_FINDINGS} of them; {@code findingsOmitted} counts the rest (Independent Review 004, F-019).
  */
 public record VerdictReport(
     Verdict verdict,
@@ -19,7 +21,27 @@ public record VerdictReport(
     List<String> problems,
     List<String> caveats,
     String runId,
-    VerificationScope scope) {
+    VerificationScope scope,
+    List<TestFinding> findings,
+    int findingsOmitted) {
+
+  /** The most findings a report carries; the Surefire reports and the Maven log hold the rest. */
+  public static final int MAX_FINDINGS = 50;
+
+  /** A report with no findings, for callers that only have counts. */
+  public VerdictReport(
+      Verdict verdict,
+      int passed,
+      int incomplete,
+      int incorrect,
+      int skipped,
+      int ignoredReports,
+      List<String> problems,
+      List<String> caveats,
+      String runId,
+      VerificationScope scope) {
+    this(verdict, passed, incomplete, incorrect, skipped, ignoredReports, problems, caveats, runId, scope, List.of(), 0);
+  }
 
   public VerdictReport {
     if (verdict == null || runId == null || runId.isBlank() || scope == null) {
@@ -27,5 +49,9 @@ public record VerdictReport(
     }
     problems = List.copyOf(problems);
     caveats = List.copyOf(caveats);
+    findings = List.copyOf(findings);
+    if (findingsOmitted < 0 || findings.size() > MAX_FINDINGS) {
+      throw new IllegalArgumentException("findings are capped at " + MAX_FINDINGS);
+    }
   }
 }

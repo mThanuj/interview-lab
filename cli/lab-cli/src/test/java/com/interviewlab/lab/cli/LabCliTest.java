@@ -37,107 +37,7 @@ import org.junit.jupiter.api.io.TempDir;
  * integration tests: whatever a verification produced, progress records it only as the unit, tier,
  * and run it was for.
  */
-class LabCliTest {
-
-  private static final String A = "DS-ARRAY-001";
-  private static final String B = "DS-ARRAY-002";
-  private static final Instant NOW = Instant.parse("2026-12-29T12:00:00Z");
-
-  @TempDir Path repo;
-
-  private ByteArrayOutputStream out;
-  private ByteArrayOutputStream err;
-  private final AtomicInteger runCounter = new AtomicInteger();
-
-  @BeforeEach
-  void copyTheRealRepositoryParts() throws IOException {
-    Path real = realRepoRoot();
-    for (String part : List.of("curriculum", "modules/020-data-structures/src", "reference-solutions")) {
-      copy(real.resolve(part), repo.resolve(part));
-    }
-    Files.writeString(repo.resolve("mvnw"), "#!/bin/sh\n");
-  }
-
-  private static Path realRepoRoot() {
-    Path p = Path.of("").toAbsolutePath();
-    while (p != null && !Files.isDirectory(p.resolve("curriculum"))) {
-      p = p.getParent();
-    }
-    if (p == null) {
-      throw new IllegalStateException("cannot find the repository root from " + Path.of("").toAbsolutePath());
-    }
-    return p;
-  }
-
-  private static void copy(Path from, Path to) throws IOException {
-    try (Stream<Path> files = Files.walk(from)) {
-      for (Path f : files.toList()) {
-        Path target = to.resolve(from.relativize(f).toString());
-        if (Files.isDirectory(f)) {
-          Files.createDirectories(target);
-        } else {
-          Files.createDirectories(target.getParent());
-          Files.copy(f, target);
-        }
-      }
-    }
-  }
-
-  private int lab(FakeMaven maven, String stdin, String... args) {
-    out = new ByteArrayOutputStream();
-    err = new ByteArrayOutputStream();
-    Environment env =
-        new Environment(
-            repo,
-            repo.resolve(".lab/progress.json"),
-            Clock.fixed(NOW, ZoneOffset.UTC),
-            new PrintStream(out, true, StandardCharsets.UTF_8),
-            new PrintStream(err, true, StandardCharsets.UTF_8),
-            new BufferedReader(new StringReader(stdin)),
-            maven,
-            () -> "run-" + runCounter.incrementAndGet());
-    return Lab.execute(args, env);
-  }
-
-  private int lab(String... args) {
-    return lab(maven(inv -> null), "", args);
-  }
-
-  private String stdout() {
-    return out.toString(StandardCharsets.UTF_8);
-  }
-
-  private String stderr() {
-    return err.toString(StandardCharsets.UTF_8);
-  }
-
-  private UnitMetadata unit(String id) throws IOException {
-    return UnitLoader.load(repo.resolve("curriculum")).units().stream()
-        .map(UnitLoader.LoadedUnit::metadata)
-        .filter(m -> m.id().equals(id))
-        .findFirst()
-        .orElseThrow();
-  }
-
-  private FakeMaven maven(Function<MavenRunner.Invocation, FakeMaven.Run> behaviour) {
-    return new FakeMaven(repo, behaviour);
-  }
-
-  /** A well-behaved Maven: runs the unit's tests for the requested tier with this outcome. */
-  private FakeMaven honest(String unitId, String outcome, int mavenExit) {
-    return maven(
-        inv -> {
-          try {
-            return new FakeMaven.Run(inv.mode(), inv.runId(), FakeMaven.planOf(unit(unitId), repo, inv.mode()), outcome, mavenExit);
-          } catch (IOException e) {
-            throw new IllegalStateException(e);
-          }
-        });
-  }
-
-  private ProgressFile progress() {
-    return new ProgressStore(repo.resolve(".lab/progress.json"), Clock.fixed(NOW, ZoneOffset.UTC)).load();
-  }
+class LabCliTest extends CliTestBase {
 
   // ---- F-013: the five required scenarios
 
@@ -196,7 +96,7 @@ class LabCliTest {
           @Override
           public int run(Invocation invocation) throws IOException {
             // Write as reference-verify, then move the reports to the directory the learner tier reads.
-            int exit = super.run(new Invocation(invocation.repoRoot(), invocation.moduleDir(), "reference-verify", invocation.runId(), invocation.log()));
+            int exit = super.run(new Invocation(invocation.repoRoot(), invocation.moduleDir(), "reference-verify", invocation.runId(), invocation.log(), invocation.testClasses()));
             Path module = repo.resolve("modules").resolve(invocation.moduleDir()).resolve("target");
             copy(module.resolve("reference-verify"), module.resolve("learner-verify"));
             return exit;
@@ -235,6 +135,119 @@ class LabCliTest {
     assertThat(stdout()).contains("UNVERIFIED");
     assertThat(progress()).isEqualTo(completed);
     assertThat(MasteryRules.status(progress().unit(A))).isEqualTo(UnitStatus.COMPLETE);
+  }
+
+  // ---- F-017: a unit is verified by its own tests only
+
+  private static final String PKG_A = "com.interviewlab.datastructures.l010_foundation.t010_arrays.s010_fundamentals";
+  private static final String PKG_B = "com.interviewlab.datastructures.l010_foundation.t010_arrays.s020_traversal";
+
+  private void learnerTest(String pkg, String name, String body) throws IOException {
+    Path file = repo.resolve("modules/020-data-structures/src/test/learner/java").resolve(pkg.replace('.', '/')).resolve(name + ".java");
+    Files.createDirectories(file.getParent());
+    Files.writeString(file, "package " + pkg + ";\nimport org.junit.jupiter.api.*;\nclass " + name + " {\n" + body + "\n}\n");
+  }
+
+  @Test
+  void mavenIsToldToRunOnlyTheSelectedUnitsTestsOfTheRequestedTier() {
+    FakeMaven quick = honest(A, "pass", 0);
+    assertThat(lab(quick, "", "test", A)).isZero();
+    assertThat(quick.invocations.get(0).testClasses()).containsExactly(PKG_A + ".ArrayBasicsTest");
+
+    FakeMaven full = honest(A, "pass", 0);
+    assertThat(lab(full, "", "verify", A)).isZero();
+    assertThat(full.invocations.get(0).testClasses())
+        .containsExactlyInAnyOrder(PKG_A + ".ArrayBasicsTest", PKG_A + ".ArrayBasicsFullTest");
+
+    FakeMaven stress = honest(A, "pass", 0);
+    assertThat(lab(stress, "", "verify", "--stress", A)).isZero();
+    assertThat(stress.invocations.get(0).testClasses()).containsExactly(PKG_A + ".ArrayBasicsStressTest");
+
+    for (FakeMaven maven : List.of(quick, full, stress)) {
+      assertThat(maven.invocations.get(0).testClasses()).noneMatch(c -> c.startsWith(PKG_B));
+    }
+  }
+
+  @Test
+  void theFullTierAddsTheLearnerTestsTheUnitOwnsAndNothingElse() throws IOException {
+    learnerTest(PKG_A, "MineTest", "@Test void works() {}");
+    learnerTest(PKG_B, "MyTraversalTest", "@Test void fails() { Assertions.fail(\"mine\"); }");
+    FakeMaven maven = honest(A, "pass", 0);
+    assertThat(lab(maven, "", "verify", A)).isZero();
+    assertThat(maven.invocations.get(0).testClasses())
+        .contains(PKG_A + ".MineTest")
+        .doesNotContain(PKG_B + ".MyTraversalTest");
+    // The quick and stress tiers do not compile learner tests, so they are not asked for.
+    FakeMaven quick = honest(A, "pass", 0);
+    lab(quick, "", "test", A);
+    assertThat(quick.invocations.get(0).testClasses()).noneMatch(c -> c.contains("MineTest"));
+  }
+
+  @Test
+  void aLearnerTestTheUnitOwnsCountsInItsVerdict() throws IOException {
+    learnerTest(PKG_A, "MineTest", "@Test void mine() {}");
+    FakeMaven failingLearnerTest =
+        maven(
+            inv -> {
+              try {
+                List<ExpectedTest> plan = new java.util.ArrayList<>(FakeMaven.planOf(unit(A), repo, inv.mode()));
+                plan.add(ExpectedTest.single(PKG_A + ".MineTest", "mine"));
+                return new FakeMaven.Run(inv.mode(), inv.runId(), plan, "pass", 1).failing(PKG_A + ".MineTest");
+              } catch (IOException e) {
+                throw new IllegalStateException(e);
+              }
+            });
+    assertThat(lab(failingLearnerTest, "", "verify", A)).isEqualTo(3);
+    assertThat(stdout()).contains("INCORRECT");
+    assertThat(MasteryRules.status(progress().unit(A))).isEqualTo(UnitStatus.IN_PROGRESS);
+  }
+
+  @Test
+  void learnerTestsInNoUnitsPackageAreIgnoredAndDoctorSaysSo() throws IOException {
+    Path stray = repo.resolve("modules/020-data-structures/src/test/learner/java/stray/StrayTest.java");
+    Files.createDirectories(stray.getParent());
+    Files.writeString(stray, "package stray;\nimport org.junit.jupiter.api.*;\nclass StrayTest { @Test void fails() { Assertions.fail(\"x\"); } }\n");
+    FakeMaven maven = honest(A, "pass", 0);
+    assertThat(lab(maven, "", "verify", A)).isZero();
+    assertThat(maven.invocations.get(0).testClasses()).noneMatch(c -> c.contains("Stray"));
+    assertThat(lab("doctor")).isZero();
+    assertThat(stdout()).contains("warn").contains("StrayTest.java").contains("no unit owns it");
+  }
+
+  @Test
+  void aLearnerTestThatClaimsAnotherUnitsPackageStopsTheVerificationBeforeMavenRuns() throws IOException {
+    Path sneaky = repo.resolve("modules/020-data-structures/src/test/learner/java").resolve(PKG_A.replace('.', '/')).resolve("SneakyTest.java");
+    Files.writeString(sneaky, "package " + PKG_B + ";\nimport org.junit.jupiter.api.*;\nclass SneakyTest { @Test void t() {} }\n");
+    FakeMaven maven = honest(A, "pass", 0);
+    assertThat(lab(maven, "", "verify", A)).isEqualTo(4);
+    assertThat(stderr()).contains("SneakyTest");
+    assertThat(maven.invocations).isEmpty();
+    assertThat(progress().hasUnit(A)).isFalse();
+  }
+
+  @Test
+  void verifyingOneUnitNeverTouchesAnotherUnitsProgress() {
+    assertThat(lab(honest(B, "pass", 0), "", "verify", B)).isZero();
+    ProgressFile before = progress();
+    assertThat(lab(honest(A, "wrong", 1), "", "verify", A)).isEqualTo(3);
+    assertThat(progress().unit(B)).isEqualTo(before.unit(B));
+    assertThat(MasteryRules.status(progress().unit(B))).isEqualTo(UnitStatus.COMPLETE);
+    assertThat(progress().unit(A).attempts()).hasSize(1);
+  }
+
+  @Test
+  void aRunThatCannotNameAnyTestToRunIsRefusedNotRunAsTheWholeModule() throws IOException {
+    // A stress plan with no tests would otherwise be an empty filter, which Maven treats as "everything".
+    Path stress = repo.resolve("modules/020-data-structures/src/test/java").resolve(PKG_A.replace('.', '/')).resolve("ArrayBasicsStressTest.java");
+    Files.delete(stress);
+    Files.writeString(
+        repo.resolve("curriculum/020-data-structures/010-foundation/010-arrays/010-fundamentals/010-array-basics/unit.yaml"),
+        Files.readString(repo.resolve("curriculum/020-data-structures/010-foundation/010-arrays/010-fundamentals/010-array-basics/unit.yaml"))
+            .replace("    - " + PKG_A + ".ArrayBasicsStressTest\n", ""));
+    FakeMaven maven = honest(A, "pass", 0);
+    assertThat(lab(maven, "", "verify", "--stress", A)).isEqualTo(4);
+    assertThat(maven.invocations).isEmpty();
+    assertThat(stderr()).contains("no tests");
   }
 
   // ---- verdict outcomes and exit codes
@@ -296,6 +309,18 @@ class LabCliTest {
   void listShowsEveryUnitWithItsStatus() {
     assertThat(lab("list")).isZero();
     assertThat(stdout()).contains(A).contains(B).contains("NOT_STARTED");
+  }
+
+  @Test
+  void listFollowsTheCurriculumOrderNotTheUnitIds() throws IOException {
+    // An ID that sorts first alphabetically but sits last in the curriculum (Independent Review 004, F-018).
+    Path source = repo.resolve("curriculum/020-data-structures/010-foundation/010-arrays/010-fundamentals/010-array-basics/unit.yaml");
+    Path extra = repo.resolve("curriculum/020-data-structures/010-foundation/010-arrays/030-extra/010-first-by-id/unit.yaml");
+    Files.createDirectories(extra.getParent());
+    Files.writeString(extra, Files.readString(source).replace("id: DS-ARRAY-001", "id: DS-AAA-001").replace("subtopic: fundamentals", "subtopic: extra"));
+    assertThat(lab("list")).isZero();
+    List<String> ids = stdout().lines().map(l -> l.split("\\s+")[0]).toList();
+    assertThat(ids).containsExactly(A, B, "DS-AAA-001");
   }
 
   @Test

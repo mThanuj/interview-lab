@@ -2,9 +2,8 @@ package com.interviewlab.lab.cli;
 
 import com.interviewlab.lab.curriculum.load.UnitLoader.LoadedUnit;
 import com.interviewlab.lab.curriculum.model.UnitMetadata;
-import com.interviewlab.lab.curriculum.validate.ModuleTestPlan;
+import com.interviewlab.lab.curriculum.validate.LearnerTestOwnership;
 import com.interviewlab.lab.curriculum.validate.UnitTestPlan;
-import com.interviewlab.lab.curriculum.validate.VerificationMode;
 import com.interviewlab.lab.progress.Profile;
 import com.interviewlab.lab.progress.ProgressFile;
 import com.interviewlab.lab.progress.ProgressStore;
@@ -15,9 +14,9 @@ import com.interviewlab.lab.verify.VerdictReport;
 import com.interviewlab.lab.verify.VerificationRequest;
 import com.interviewlab.lab.verify.VerificationScope;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalInt;
 
@@ -32,7 +31,7 @@ import java.util.OptionalInt;
 final class VerificationService {
 
   /** The outcome of one verification: the report, and whether it changed progress. */
-  record Result(VerdictReport report, VerificationScope scope, boolean recorded, Path log) {}
+  record Result(VerdictReport report, VerificationScope scope, boolean recorded, Path log, Path reportsDir) {}
 
   private final Environment env;
   private final Catalog catalog;
@@ -59,17 +58,25 @@ final class VerificationService {
     Path moduleRoot = catalog.moduleRoot(m);
     Path log = env.logDirectory().resolve(m.id() + "-" + mode + "-" + runId + ".log");
 
-    int mavenExit = env.maven().run(new MavenRunner.Invocation(env.repoRoot(), moduleDir, mode, runId, log));
+    List<String> learnerTests = profile == Profile.FULL ? ownedLearnerTests(m, env.repoRoot()) : List.of();
+    List<String> testClasses = new ArrayList<>(UnitTestPlan.classes(required).stream().map(VerificationService::topLevel).distinct().toList());
+    testClasses.addAll(learnerTests);
+    if (testClasses.isEmpty()) {
+      throw new IOException(m.id() + " has no tests in the " + mode + " tier, so there is nothing to verify");
+    }
 
+    int mavenExit = env.maven().run(new MavenRunner.Invocation(env.repoRoot(), moduleDir, mode, runId, log, testClasses));
+
+    Path reportsDir = moduleRoot.resolve("target").resolve(mode).resolve("surefire-reports");
     VerificationRequest request =
         new VerificationRequest(
-            moduleRoot.resolve("target").resolve(mode).resolve("surefire-reports"),
+            reportsDir,
             mode,
             runId,
             moduleRoot.resolve("src/main/java").toString(),
             m.id(),
             required,
-            profile == Profile.FULL ? learnerTestClasses(moduleRoot) : List.of(),
+            learnerTests,
             OptionalInt.of(mavenExit));
     VerdictReport report = SurefireVerdicts.classify(request);
 
@@ -77,15 +84,24 @@ final class VerificationService {
     VerificationScope expected = VerificationScope.of(m.id(), mode, required);
     Instant at = env.clock().instant();
     store.update(p -> p.withVerification(report, expected, runId, at));
-    return new Result(report, expected, VerdictMapping.recordable(report), log);
+    return new Result(report, expected, VerdictMapping.recordable(report), log, reportsDir);
   }
 
-  /** Learner-authored test classes, which count in the full tier when they run. */
-  private static List<String> learnerTestClasses(Path moduleRoot) throws IOException {
-    Path learnerRoot = moduleRoot.resolve("src/test/learner/java");
-    if (!Files.isDirectory(learnerRoot)) {
-      return List.of();
+  /**
+   * The learner-written test classes this unit owns, which count in its full tier. A learner test
+   * in no unit's package belongs to nobody and is left out; one that contradicts its directory is an
+   * error, because the unit's evidence could not be trusted to be complete.
+   */
+  private static List<String> ownedLearnerTests(UnitMetadata m, Path repoRoot) throws IOException {
+    LearnerTestOwnership.Owned owned = LearnerTestOwnership.forUnit(m, repoRoot);
+    if (!owned.problems().isEmpty()) {
+      throw new IOException("learner tests of " + m.id() + " cannot be trusted: " + String.join("; ", owned.problems()));
     }
-    return ModuleTestPlan.classesOf(ModuleTestPlan.discover(learnerRoot, VerificationMode.LEARNER_VERIFY));
+    return owned.classes();
+  }
+
+  private static String topLevel(String binaryName) {
+    int nested = binaryName.indexOf('$');
+    return nested < 0 ? binaryName : binaryName.substring(0, nested);
   }
 }

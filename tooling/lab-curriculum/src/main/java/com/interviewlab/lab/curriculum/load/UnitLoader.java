@@ -54,7 +54,7 @@ public final class UnitLoader {
         violations.add(new Violation("INVALID_META", file, e.getOriginalMessage()));
       }
     }
-    return new Loaded(units, violations);
+    return new Loaded(CurriculumOrder.sort(units, curriculum), violations);
   }
 
   private static boolean isTemplate(Path curriculum, Path file) {

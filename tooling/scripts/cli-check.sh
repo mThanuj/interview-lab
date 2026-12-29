@@ -1,16 +1,34 @@
 #!/usr/bin/env bash
-# End-to-end check of the learner CLI with real Maven (Independent Review 003, F-013).
+# End-to-end check of the learner CLI with real Maven (Independent Review 003 F-013; Review 004 F-017).
 #
-# On a throwaway copy of the working tree it runs `./lab` against the starter code (INCOMPLETE,
-# exit 2, in progress), then against the reference solution: quick (COMPLETE but does not complete
-# the unit), full (COMPLETE, unit complete), and stress (recorded, status unchanged). It never
-# touches the real learner code or the real .lab/ progress.
+# Exercise-level isolation: a learner works on one exercise at a time, so verifying one exercise must
+# not depend on any other exercise being finished. On a throwaway copy of the working tree this
+# script implements ONE exercise at a time (copying only that exercise's package from the reference
+# solution, or from a negative control) while the others stay as unfinished starters, and checks the
+# verdict, the exit code, the counted tests and the progress file for each scenario:
+#
+#    1. A implemented, B untouched                -> `lab verify A` is COMPLETE (exit 0)
+#    2. B implemented, A untouched                -> `lab verify B` is COMPLETE (exit 0)
+#    3. selected exercise unfinished              -> INCOMPLETE (exit 2), even though B is implemented
+#    4. selected exercise incorrect (control)     -> INCORRECT (exit 3), even though B is implemented
+#    5. both implemented                          -> each is COMPLETE independently
+#    6. unrelated failing learner tests (B's)     -> A's verdict is unchanged
+#    7. failing learner tests owned by A          -> INCORRECT (exit 3), also from a nested class
+#    8. a required test skipped                   -> never COMPLETE
+#    9. a compile error                           -> UNVERIFIED (exit 4), never INCORRECT or COMPLETE
+#   10. quick / full / stress                     -> keep their semantics and counts (26 / 31 / 3)
+#   11. verifying one exercise                    -> never changes another exercise's progress
+#
+# The real learner code, learner tests and .lab/ progress are never touched.
 #
 # usage: cli-check.sh        Extra Maven arguments can be passed through LAB_MAVEN_ARGS (for example -o).
 set -euo pipefail
 
-UNIT=DS-ARRAY-001
+A=DS-ARRAY-001
+B=DS-ARRAY-002
 MODULE=020-data-structures
+PKG_A=com/interviewlab/datastructures/l010_foundation/t010_arrays/s010_fundamentals
+PKG_B=com/interviewlab/datastructures/l010_foundation/t010_arrays/s020_traversal
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/interviewlab-cli-check.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
@@ -19,31 +37,183 @@ mkdir -p "$COPY"
 (cd "$ROOT" && git ls-files -z -co --exclude-standard | tar --null -T - -cf -) | tar -xf - -C "$COPY"
 cd "$COPY"
 
+MOD="modules/$MODULE"
+REF="reference-solutions/$MODULE"
+PRISTINE="$WORK/pristine-src"
+cp -R "$MOD/src" "$PRISTINE"
+
 fail() { echo "FAIL: $1" >&2; exit 1; }
-expect() { # description, expected exit code, command...
-  local what="$1" want="$2" got=0
-  shift 2
+
+# Back to the starters, no learner tests of our own, no progress.
+reset() {
+  rm -rf "$MOD/src" "$MOD/target" .lab
+  cp -R "$PRISTINE" "$MOD/src"
+}
+implement() { # package directory: the reference solution of one exercise only
+  cp -R "$REF/src/main/java/$1/." "$MOD/src/main/java/$1/"
+}
+learner_test() { # package directory, class name, java source of the class body (after the package)
+  local dir="$MOD/src/test/learner/java/$1"
+  mkdir -p "$dir"
+  printf 'package %s;\n\n%s\n' "$(echo "$1" | tr '/' '.')" "$3" >"$dir/$2.java"
+}
+
+# expect <description> <exit code> <first output word> <command...>
+expect() {
+  local what="$1" want="$2" word="$3" got=0
+  shift 3
   "$@" >"$WORK/out.txt" 2>"$WORK/err.txt" || got=$?
   [ "$got" -eq "$want" ] || { cat "$WORK/out.txt" "$WORK/err.txt" >&2; fail "$what: expected exit $want, got $got"; }
+  if [ -n "$word" ]; then
+    grep -q "^$word " "$WORK/out.txt" || { cat "$WORK/out.txt" >&2; fail "$what: no '$word' verdict line"; }
+  fi
   echo "ok   $what (exit $got)"
 }
-status_is() { ./lab status "$UNIT" | grep -q "^status: $1\$" || fail "status of $UNIT is not $1"; }
+counts_are() { # description, expected "passed=N" text
+  grep -q "$2" "$WORK/out.txt" || { cat "$WORK/out.txt" >&2; fail "$1: expected $2"; }
+}
+status_is() { ./lab status "$1" | grep -q "^status: $2\$" || { ./lab status "$1" >&2; fail "status of $1 is not $2"; }; }
+has_no_progress() { # the unit has no recorded attempts
+  [ ! -f .lab/progress.json ] || ! grep -q "\"$1\"" .lab/progress.json || fail "$1 has recorded progress"
+}
 
-expect "starter code: verify is INCOMPLETE" 2 ./lab verify "$UNIT"
-grep -q '^INCOMPLETE' "$WORK/out.txt" || fail "no INCOMPLETE line"
-status_is IN_PROGRESS
+echo "== 1. A implemented, B untouched"
+reset; implement "$PKG_A"
+expect "verify A is COMPLETE although B is only a starter" 0 COMPLETE ./lab verify "$A"
+counts_are "A's full tier" "passed=31 "
+status_is "$A" COMPLETE
+has_no_progress "$B"
 
-cp -R "$ROOT/reference-solutions/$MODULE/src/main/java/." "$COPY/modules/$MODULE/src/main/java/"
+echo "== 2. B implemented, A untouched"
+reset; implement "$PKG_B"
+expect "verify B is COMPLETE although A is only a starter" 0 COMPLETE ./lab verify "$B"
+status_is "$B" COMPLETE
+has_no_progress "$A"
 
-expect "reference code: quick check passes" 0 ./lab test "$UNIT"
+echo "== 3. selected exercise unfinished while the other is implemented"
+reset; implement "$PKG_B"
+expect "verify A is INCOMPLETE" 2 INCOMPLETE ./lab verify "$A"
+status_is "$A" IN_PROGRESS
+grep -q 'not implemented yet' "$WORK/out.txt" || fail "no 'not implemented yet' diagnostics for A"
+has_no_progress "$B"
+
+echo "== 4. selected exercise incorrect while the other is implemented"
+reset; implement "$PKG_B"
+cp -R "$REF/negative-controls/NC-DS-ARRAY-001-01/$PKG_A/." "$MOD/src/main/java/$PKG_A/"
+expect "verify A with a wrong implementation is INCORRECT" 3 INCORRECT ./lab verify "$A"
+grep -q 'incorrect (' "$WORK/out.txt" || fail "no 'incorrect' diagnostics"
+grep -q 'maven log:' "$WORK/out.txt" || fail "the Maven log location is not shown"
+status_is "$A" IN_PROGRESS
+
+echo "== 5. both implemented"
+reset; implement "$PKG_A"; implement "$PKG_B"
+expect "verify A" 0 COMPLETE ./lab verify "$A"
+expect "verify B" 0 COMPLETE ./lab verify "$B"
+status_is "$A" COMPLETE
+status_is "$B" COMPLETE
+
+echo "== 6. unrelated failing learner tests"
+reset; implement "$PKG_A"
+learner_test "$PKG_B" BrokenLearnerTest 'import org.junit.jupiter.api.Test;
+
+class BrokenLearnerTest {
+  @Test
+  void unrelatedAndFailing() {
+    throw new AssertionError("this test belongs to the other exercise");
+  }
+}'
+expect "verify A ignores B's failing learner test" 0 COMPLETE ./lab verify "$A"
+./lab doctor >"$WORK/doctor.txt" 2>&1 || true
+echo "   ok (B's failing learner test did not change A's verdict)"
+
+echo "== 7. failing learner tests owned by the selected exercise"
+reset; implement "$PKG_A"
+learner_test "$PKG_A" MyOwnTest 'import org.junit.jupiter.api.Test;
+
+class MyOwnTest {
+  @Test
+  void myCheckFails() {
+    throw new AssertionError("expected: <3> but was: <4>");
+  }
+}'
+expect "A's own failing learner test is INCORRECT" 3 INCORRECT ./lab verify "$A"
+grep -q 'MyOwnTest#myCheckFails' "$WORK/out.txt" || { cat "$WORK/out.txt" >&2; fail "the failing learner test is not named"; }
+status_is "$A" IN_PROGRESS
+learner_test "$PKG_A" MyOwnTest 'import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+class MyOwnTest {
+  @Nested
+  class Inner {
+    @Test
+    void nestedCheckFails() {
+      throw new AssertionError("nested");
+    }
+  }
+}'
+expect "a failing nested learner test is INCORRECT too" 3 INCORRECT ./lab verify "$A"
+grep -q 'nestedCheckFails' "$WORK/out.txt" || { cat "$WORK/out.txt" >&2; fail "the nested failing test is not named"; }
+
+echo "== 8. a required test that does not run can never complete the unit"
+reset; implement "$PKG_A"
+perl -0pi -e 's/\@Test/\@org.junit.jupiter.api.Disabled \@Test/' "$MOD/src/test/java/$PKG_A/ArrayBasicsFullTest.java"
+grep -q 'api.Disabled' "$MOD/src/test/java/$PKG_A/ArrayBasicsFullTest.java" || fail "could not disable a required test"
+got=0
+./lab verify "$A" >"$WORK/out.txt" 2>&1 || got=$?
+[ "$got" -ne 0 ] || { cat "$WORK/out.txt" >&2; fail "a skipped required test still gave COMPLETE"; }
+grep -q '^COMPLETE ' "$WORK/out.txt" && fail "a skipped required test printed COMPLETE"
+echo "ok   a skipped required test is never COMPLETE (exit $got)"
+status_is "$A" IN_PROGRESS
+
+echo "== 9. a genuine compile error is UNVERIFIED"
+reset; implement "$PKG_A"
+printf '\nthis does not compile\n' >>"$MOD/src/main/java/$PKG_A/ArrayBasics.java"
+expect "a compile error is UNVERIFIED" 4 UNVERIFIED ./lab verify "$A"
+grep -q 'does not compile' "$WORK/out.txt" || { cat "$WORK/out.txt" >&2; fail "the compile error is not explained"; }
+status_is "$A" NOT_STARTED
+
+echo "== 10. quick, full and stress keep their semantics (B stays a starter)"
+reset; implement "$PKG_A"
+expect "quick check passes" 0 COMPLETE ./lab test "$A"
+counts_are "quick tier" "passed=26 "
 grep -q 'does not complete the unit' "$WORK/out.txt" || fail "quick check did not say it does not complete the unit"
-status_is IN_PROGRESS
+status_is "$A" IN_PROGRESS
+expect "full verification completes" 0 COMPLETE ./lab verify "$A"
+counts_are "full tier" "passed=31 "
+status_is "$A" COMPLETE
+expect "stress passes" 0 COMPLETE ./lab verify --stress "$A"
+counts_are "stress tier" "passed=3 "
+status_is "$A" COMPLETE
+./lab status "$A" | grep -q 'latest stress result: COMPLETE' || fail "the stress result was not recorded"
 
-expect "reference code: full verification passes" 0 ./lab verify "$UNIT"
-status_is COMPLETE
+echo "== 11. verifying one exercise never changes another's progress"
+reset; implement "$PKG_A"; implement "$PKG_B"
+expect "verify B first" 0 COMPLETE ./lab verify "$B"
+cp .lab/progress.json "$WORK/progress-b.json"
+python3 - "$WORK/progress-b.json" "$B" "$A" <<'PY'
+import json, sys
+data = json.load(open(sys.argv[1]))
+units = data.get("units", data)
+assert sys.argv[2] in units, "B has no progress"
+assert sys.argv[3] not in units, "A has progress before it was verified"
+PY
+expect "verify A" 0 COMPLETE ./lab verify "$A"
+python3 - ".lab/progress.json" "$WORK/progress-b.json" "$B" <<'PY'
+import json, sys
+now = json.load(open(sys.argv[1]))
+before = json.load(open(sys.argv[2]))
+n = now.get("units", now)[sys.argv[3]]
+b = before.get("units", before)[sys.argv[3]]
+assert n == b, "verifying A changed B's progress"
+PY
+echo "ok   B's progress is byte-for-byte what it was before A was verified"
 
-expect "reference code: stress passes" 0 ./lab verify --stress "$UNIT"
-status_is COMPLETE
-./lab status "$UNIT" | grep -q 'latest stress result: COMPLETE' || fail "the stress result was not recorded"
+echo "== starter code, then the whole reference tree (the earlier single scenario, kept)"
+reset
+expect "starter code: verify is INCOMPLETE" 2 INCOMPLETE ./lab verify "$A"
+status_is "$A" IN_PROGRESS
+cp -R "$REF/src/main/java/." "$MOD/src/main/java/"
+expect "reference tree: verify A" 0 COMPLETE ./lab verify "$A"
+expect "reference tree: verify B" 0 COMPLETE ./lab verify "$B"
 
 echo "CLI check passed"

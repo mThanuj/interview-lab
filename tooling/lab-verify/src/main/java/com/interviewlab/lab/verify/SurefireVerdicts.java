@@ -66,6 +66,7 @@ public final class SurefireVerdicts {
     int incomplete = 0;
     int incorrect = 0;
     int skipped = 0;
+    List<TestFinding> findings = new ArrayList<>();
 
     for (Path file : reports(request.reportsDir())) {
       Document document;
@@ -101,7 +102,7 @@ public final class SurefireVerdicts {
       }
       for (Element testcase : testcases) {
         String className = testcase.getAttribute("classname");
-        if (!counted.contains(className)) {
+        if (!counted.contains(className) && !nestedInOwned(className, request.additionalClasses())) {
           continue;
         }
         CaseName caseName = CaseName.parse(testcase.getAttribute("name"));
@@ -111,13 +112,19 @@ public final class SurefireVerdicts {
             .add(caseName);
         Element failure = firstChild(testcase, "failure", "error");
         if (failure != null) {
-          if (mentionsNotImplemented(failure)) {
+          boolean stub = mentionsNotImplemented(failure);
+          if (stub) {
             incomplete++;
           } else {
             incorrect++;
           }
+          findings.add(finding(stub ? TestFinding.Kind.INCOMPLETE : TestFinding.Kind.INCORRECT, className, testcase, failure));
         } else if (firstChild(testcase, "skipped") != null) {
           skipped++;
+          findings.add(
+              new TestFinding(
+                  TestFinding.Kind.SKIPPED, className, testcase.getAttribute("name"), "",
+                  firstChild(testcase, "skipped").getAttribute("message"), "", ""));
         } else {
           passed++;
         }
@@ -149,8 +156,75 @@ public final class SurefireVerdicts {
     } else {
       verdict = Verdict.COMPLETE;
     }
+    findings.sort(
+        java.util.Comparator.comparing(TestFinding::className)
+            .thenComparing(TestFinding::testName)
+            .thenComparing(TestFinding::kind));
+    int shown = Math.min(findings.size(), VerdictReport.MAX_FINDINGS);
     return new VerdictReport(
-        verdict, passed, incomplete, incorrect, skipped, ignored, problems, caveats, request.runId(), request.scope());
+        verdict, passed, incomplete, incorrect, skipped, ignored, problems, caveats, request.runId(), request.scope(),
+        findings.subList(0, shown), findings.size() - shown);
+  }
+
+  /** Frames scanned in a stack trace before giving up, so a huge trace costs a bounded amount of work. */
+  private static final int MAX_TRACE_LINES = 400;
+
+  private static final Pattern FRAME =
+      Pattern.compile("^\\s*at\\s+(?:[\\w.]+/)?([\\w.$]+)\\.[\\w$<>]+\\(([\\w$]+\\.java):(\\d+)\\)");
+  private static final List<String> FRAMEWORK_PREFIXES =
+      List.of("org.junit.", "org.opentest4j.", "org.assertj.", "java.", "javax.", "jdk.", "sun.", "org.apache.maven.");
+
+  private static TestFinding finding(TestFinding.Kind kind, String className, Element testcase, Element failure) {
+    String trace = failure.getTextContent();
+    String message = failure.getAttribute("message");
+    if (message.isBlank()) {
+      int newline = trace.indexOf('\n');
+      message = newline < 0 ? trace : trace.substring(0, newline);
+    }
+    String testFile = simpleTopLevel(className) + ".java";
+    String testLocation = "";
+    String codeLocation = "";
+    int scanned = 0;
+    for (String line : trace.lines().toList()) {
+      if (++scanned > MAX_TRACE_LINES) {
+        break;
+      }
+      Matcher m = FRAME.matcher(line);
+      if (!m.find()) {
+        continue;
+      }
+      String owner = m.group(1);
+      String file = m.group(2);
+      String where = file + ":" + m.group(3);
+      if (file.equals(testFile)) {
+        if (testLocation.isEmpty()) {
+          testLocation = where;
+        }
+      } else if (codeLocation.isEmpty() && FRAMEWORK_PREFIXES.stream().noneMatch(owner::startsWith)) {
+        codeLocation = where;
+      }
+    }
+    return new TestFinding(kind, className, testcase.getAttribute("name"), failure.getAttribute("type"), message, testLocation, codeLocation);
+  }
+
+  /**
+   * A nested class of a learner test class the unit owns ({@code Owned$Inner}, at any depth)
+   * belongs to the unit as well: the runner selects it with the owning class, so ignoring it would
+   * turn a learner's failing nested test into an unexplained build failure. The match is on the
+   * exact owner followed by {@code $}, so a class that merely shares a name prefix is not owned.
+   */
+  private static boolean nestedInOwned(String className, List<String> owned) {
+    for (String owner : owned) {
+      if (className.startsWith(owner + "$")) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static String simpleTopLevel(String className) {
+    String top = className.contains("$") ? className.substring(0, className.indexOf('$')) : className;
+    return top.substring(top.lastIndexOf('.') + 1);
   }
 
   /**

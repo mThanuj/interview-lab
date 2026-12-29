@@ -48,7 +48,7 @@ JDK 25 is required; set `JAVA_HOME` to it. Use the Maven Wrapper from the reposi
 | The learner CLI with real Maven | `tooling/scripts/cli-check.sh` |
 | Run the learner CLI | `./lab <command>` (`./lab --help`) |
 
-A verdict also requires every test method the sources declare for that mode (`TestPlanTool`), so a run filtered with `-Dtest` is `UNVERIFIED`. Helpers and oracles belong in classes with no test methods. Give test methods distinct names and declare tests in the class itself; prefer plain `@Test` for completion-critical checks.
+A verdict also requires every test method the sources declare for that mode (`TestPlanTool`), so a run filtered by hand with `-Dtest` is `UNVERIFIED`. The learner CLI scopes its own run to one exercise (ADR-0011): its plan and its `-Dtest` classes come from the same unit, so they agree. Helpers and oracles belong in classes with no test methods. Give test methods distinct names and declare tests in the class itself; prefer plain `@Test` for completion-critical checks.
 
 Progress records only evidence that belongs to the unit, tier, run, and plan it is recorded for (ADR-0010): use `ProgressFile.withVerification(report, expectedScope, expectedRunId, at)`, never build attempts by hand. Every test class under a module's `src/test/java` must be selected by exactly one unit or declared in `modules/<module>/shared-tests.yaml` with a reason; a parameterized or dynamic test in a unit's full plan fails validation unless its arguments are written out literally.
 

@@ -6,7 +6,8 @@
 - **Independent Review 001:** addressed and pushed (`6407695`, `c6d6fc3`). Report: `docs/reviews/REVIEW_001.md`.
 - **Independent Review 002:** addressed and pushed (`7e58f81`); `CI` and `Verification` both passed on GitHub. Report: `docs/reviews/REVIEW_002.md`, design in ADR-0009.
 - **Independent Review 003:** F-013 to F-016 addressed and pushed (`eb8eb58`); `CI` and `Verification` (all four jobs, including the new `cli` job) passed on GitHub. Report `docs/reviews/REVIEW_003.md`, design in ADR-0010.
-- **Phase 4:** plan approved. Tasks 1 and 2 (progress store, mastery rules) are pushed (`d1ac3c7`, reworked by Reviews 002 and 003). Tasks 3 to 6 (CLI skeleton, read-only commands, action commands, docs and gates) are built in the Review 003 change: `cli/lab-cli`, `./lab`, `lab.cmd`, `tooling/scripts/cli-check.sh`, README and ADR-0005 update. Phase 4 awaits the owner's review (needs your review: `docs/reviews/REVIEW_003.md`).
+- **Independent Review 004:** F-017 to F-019 addressed (exercise-scoped verification, curriculum ordering, failure diagnostics). Report `docs/reviews/REVIEW_004.md`, design in ADR-0011. Needs the owner's review.
+- **Phase 4:** plan approved. Tasks 1 and 2 (progress store, mastery rules) are pushed (`d1ac3c7`, reworked by Reviews 002 and 003). Tasks 3 to 6 (CLI, `./lab`, `lab.cmd`, `cli-check.sh`, docs) were built in the Review 003 change and reworked by Review 004. Phase 4 awaits the owner's review.
 - **Phase 5:** not started. It needs the owner's approval.
 
 ### Outstanding commitments (not built)
@@ -20,21 +21,21 @@
 | Windows verification, including `lab.cmd` | `KNOWN_LIMITATIONS.md` |
 | Licence (OD-001); docs portal tool (OD-002) | `DECISION_LOG.md` |
 
-### Current evidence (Review 003 working tree, JDK 25 Temurin, Maven wrapper 3.9.16, offline `-o`)
+### Current evidence (Review 004 working tree, JDK 25 Temurin, Maven wrapper 3.9.16, offline `-o`)
 
 All rows are **verified here** unless marked otherwise.
 
 | Command | Result |
 |---|---|
-| `./mvnw -o -B verify` (default) | BUILD SUCCESS. lab-support 1, lab-verify 94, lab-curriculum 143, lab-progress 160, lab-cli 23 tests, 0 failures. Exercise tests excluded |
+| `./mvnw -o -B verify` (default) | BUILD SUCCESS. lab-support 1, lab-verify 118, lab-curriculum 167, lab-progress 160, lab-cli 57 tests, 0 failures. Exercise tests excluded |
 | `tooling/scripts/reference-verify.sh 020-data-structures` | `COMPLETE passed=63`, exit 0 |
 | `tooling/scripts/verdict-trust-check.sh` | a run of 6 of 63 required tests is `UNVERIFIED` (exit 4) |
 | `tooling/scripts/learner-tests-check.sh` | all stages pass |
-| `tooling/scripts/cli-check.sh` | real Maven through `./lab`: starter `INCOMPLETE` (exit 2); reference quick `COMPLETE` (26), full `COMPLETE` (31, unit complete), stress `COMPLETE` (3, status unchanged) |
-| `tooling/scripts/negative-controls.sh 020-data-structures` (both `reference-verify` and `learner-verify`) | 31 controls, 0 not killed |
-| Fault injection on the Review 003 logic | 31 mutants: 29 killed, 1 dead branch deleted, 1 equivalent at CLI level (see REVIEW_003) |
+| `tooling/scripts/cli-check.sh` | real Maven through `./lab`, one exercise implemented at a time with the other a starter: 11 isolation scenarios plus starter and whole-reference runs all pass (quick 26, full 31, stress 3) |
+| `tooling/scripts/negative-controls.sh 020-data-structures` | `reference-verify`: 31 controls, 0 not killed. `learner-verify`: 31 controls, 0 not killed |
+| Fault injection on the Review 004 logic | 33 mutants: 31 killed, 2 equivalent (see REVIEW_004) |
 
-**Not verified:** Windows and `lab.cmd`, an online Maven run, and everything under "Outstanding commitments".
+**Not verified:** Windows and `lab.cmd`, an online Maven run, a Surefire version other than 3.7.0, and everything under "Outstanding commitments".
 
 > **Historical reports.** Everything below this line records what was verified at the time it was written. Counts (47, 62, 21 and similar) and statements such as "nothing is pushed" were true then and are **superseded** by the current state above. They are kept as an audit trail and are not edited, except for explicit "superseded" notes.
 

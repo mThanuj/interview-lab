@@ -59,6 +59,9 @@ An ID never changes once published, even if the unit moves. See ADR-0007.
 | `BAD_LAYOUT` | the unit is not five directories deep |
 | `DIR_NAME_MISMATCH` | a directory name differs from the metadata |
 | `DIR_ORDER_MISMATCH` | a directory prefix differs from the order |
+| `AMBIGUOUS_ORDER` | two sibling directories (domain, level, topic, or subtopic) share a numeric prefix, so their order is undefined |
+| `LEVEL_ORDER_MISMATCH` | within a domain the levels are not in the order foundation, intermediate, advanced, capstone |
+| `OVERLAPPING_UNIT_PACKAGE` | two units of one module have equal or nested starter packages, so learner tests could not be assigned to one unit |
 | `MISSING_DOC` | the README or assessment file is missing |
 | `MISSING_HINTS` | a hint file is missing |
 | `MISSING_PATH` | a declared starter path does not exist |

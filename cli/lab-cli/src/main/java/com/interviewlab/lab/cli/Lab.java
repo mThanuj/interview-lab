@@ -4,6 +4,7 @@ import com.interviewlab.lab.curriculum.load.UnitLoader.LoadedUnit;
 import com.interviewlab.lab.curriculum.model.UnitMetadata;
 import com.interviewlab.lab.curriculum.model.Violation;
 import com.interviewlab.lab.curriculum.validate.CurriculumValidator;
+import com.interviewlab.lab.curriculum.validate.LearnerTestOwnership;
 import com.interviewlab.lab.progress.Attempt;
 import com.interviewlab.lab.progress.EvidenceMismatchException;
 import com.interviewlab.lab.progress.MasteryRules;
@@ -239,6 +240,10 @@ public final class Lab implements Callable<Integer> {
       out.println((violations.isEmpty() ? "ok   " : "FAIL ") + "curriculum: " + violations.size() + " violation(s)");
       violations.stream().limit(10).forEach(v -> out.println("       " + v.code() + " " + v.file() + ": " + v.message()));
       ok &= violations.isEmpty();
+      for (LearnerTestOwnership.Unowned stray :
+          LearnerTestOwnership.unowned(lab.catalog().units().stream().map(u -> u.metadata()).toList(), lab.env.repoRoot())) {
+        out.println("warn " + stray.message());
+      }
       try {
         ProgressFile p = lab.store().load();
         out.println("ok   progress file readable (" + p.units().size() + " unit(s) with progress)");
@@ -363,12 +368,11 @@ public final class Lab implements Callable<Integer> {
     VerificationService.Result result = new VerificationService(lab.env, catalog, lab.store()).verify(u, profile);
     VerdictReport r = result.report();
     out.println(r.verdict() + " passed=" + r.passed() + " incomplete=" + r.incomplete() + " incorrect=" + r.incorrect() + " skipped=" + r.skipped());
-    r.problems().forEach(p -> out.println("problem: " + p));
     r.caveats().forEach(c -> out.println("note: " + c));
-    out.println(result.recorded() ? "recorded in " + lab.env.repoRoot().relativize(lab.env.progressFile()) : "not recorded: this run could not be trusted, so your progress is unchanged");
-    if (!result.recorded()) {
-      out.println("maven log: " + lab.env.repoRoot().relativize(result.log()));
+    if (result.recorded()) {
+      out.println("recorded in " + lab.env.repoRoot().relativize(lab.env.progressFile()));
     }
+    Diagnostics.print(out, lab.env.repoRoot(), id, r, result.log(), result.reportsDir(), result.recorded());
     if (profile == Profile.QUICK && r.verdict() == com.interviewlab.lab.verify.Verdict.COMPLETE) {
       out.println("the quick check passed, but it does not complete the unit; run `lab verify " + id + "` for that");
     }

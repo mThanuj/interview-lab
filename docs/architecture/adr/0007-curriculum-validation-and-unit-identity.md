@@ -26,3 +26,7 @@ Learning units are authored by hand, in folders, and referenced by ID from prere
 - Adding a unit requires no code change, only a folder with metadata, docs, and hints.
 - A valid curriculum with no units passes, so the default build stays green in early phases.
 - Identity rules are enforced by tests, not by convention alone.
+
+## Update (2026-12-29, Review 004)
+
+Ordering is one system: the numeric directory prefixes, with the unit `order` required to equal its own prefix. New checks `AMBIGUOUS_ORDER` and `LEVEL_ORDER_MISMATCH` make an undefined or contradictory order an error, and `OVERLAPPING_UNIT_PACKAGE` rejects units of one module whose starter packages are equal or nested. Identifiers play no part in ordering and stay stable. See ADR-0011.
