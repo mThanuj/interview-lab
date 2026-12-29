@@ -1,0 +1,65 @@
+# Mutants of BlueprintCheck.java. Columns, separated by tabs: name, the exact text to replace (it must occur exactly once), the replacement, and the fixtures that must fail because of it (or REAL when the real blueprint must fail).
+no-dup-id-check	group(run, "DUP_ID", "the unit id", run.units, Unit::id);		dup-id
+no-dup-directory-check	group(run, "DUP_DIR", "the unit directory", run.units, Unit::path);		dup-dir
+no-dup-package-check	group(run, "DUP_PACKAGE", "the package", run.units, Unit::pkg);		dup-package
+late-prerequisite-comparison-flipped	target.batchNumber() > u.batchNumber()	target.batchNumber() < u.batchNumber()	prereq-in-later-batch
+cross-stream-comparison-flipped	!target.stream().equals(u.stream())	target.stream().equals(u.stream())	prereq-same-batch-other-stream
+cycle-detection-disabled	if (c == 1) {	if (c == 7) {	prereq-cycle
+unknown-competency-accepted	if (!run.loader.competencies().contains(c)) {	if (false) {	competency-unknown
+level-prefix-not-checked	Integer.parseInt(level.group(1)) != (index + 1) * 10	false	level-prefix-out-of-sequence
+level-name-not-checked	if (index < 0) {	if (false) {	level-not-canonical
+plan-core-count-changed	PLAN_CORE_UNITS = 50	PLAN_CORE_UNITS = 51	REAL
+plan-batch-quota-changed	List.of(18, 18, 14)	List.of(18, 18, 15)	REAL
+core-total-comparison-weakened	if (core != run.options.expectCore()) {	if (core > run.options.expectCore()) {	core-total-differs-from-plan
+batch-quota-comparison-weakened	if (have != want) {	if (have > want) {	core-total-differs-from-plan
+domain-core-requirement-dropped	u.domain().equals(d.dir()) && u.tier().equals("core")	u.domain().equals(d.dir())	domain-without-core-units
+too-many-objectives-allowed	u.objectives().size() > MAX_OBJECTIVES	u.objectives().size() > MAX_OBJECTIVES + 1	objectives-four
+short-objective-allowed	MIN_OBJECTIVE_CHARS = 15	MIN_OBJECTIVE_CHARS = 3	objective-too-short
+archetype-not-checked	if (!ARCHETYPES.contains(u.archetype())) {	if (false) {	archetype-unknown
+directory-step-ignored	return n > 0 && n % 10 == 0;	return n > 0;	dir-step-not-ten
+directory-width-ignored	digits.length() != 3	digits.length() > 3	dir-prefix-two-digits
+java-keyword-allowed-in-package	|| JAVA_KEYWORDS.contains(segment)		package-segment-is-keyword
+row-order-not-checked	if (compareKeys(previous, u) > 0) {	if (compareKeys(previous, u) > 5) {	rows-out-of-curriculum-order
+duplicate-prerequisite-allowed	if (!seen.add(p)) {	if (false) {	prereq-listed-twice
+self-prerequisite-allowed	if (p.equals(u.id())) {	if (false) {	prereq-self
+capstone-stream-constant-changed	CAPSTONE_STREAM = "WS6"	CAPSTONE_STREAM = "WS7"	loader-id-pattern-lacks-the-capstone-prefix
+coverage-claim-not-checked	} else if (!status.startsWith("Planned")	} else if (false && !status.startsWith("Planned")	coverage-status-claims-a-unit-that-does-not-exist
+strict-loader-ignored	if (run.options.strictLoader()) {	if (false) {	loader-id-pattern-lacks-the-capstone-prefix-strict
+core-batch-upper-bound-dropped	batchNumber() <= LAST_CORE_BATCH	true	batch-of-core-unit-out-of-range
+harness-need-not-required	u.archetype().equals("C") && !u.needs().contains(HARNESS_NEED)	u.archetype().equals("X") && !u.needs().contains(HARNESS_NEED)	concurrent-archetype-without-harness-need
+pattern-requirement-dropped	&& u.patterns().isEmpty()	&& u.patterns().size() > 99	problem-solving-unit-without-pattern
+nested-package-not-detected	b.pkg().startsWith(a.pkg() + ".")	b.pkg().startsWith(a.pkg() + "#")	overlapping-package
+existing-unit-on-disk-not-checked	if (u.tier().equals("existing") && !Files.isRegularFile	if (false && !Files.isRegularFile	existing-unit-missing-on-disk
+loader-competencies-not-required	if (competencies.isEmpty()) {	if (false) {	loader-source-unreadable
+loader-levels-not-required	if (levels.isEmpty()) {	if (false) {	loader-source-unreadable
+loader-id-pattern-not-required	if (id == null) {	if (false) {	loader-source-unreadable
+loader-effort-pattern-not-required	if (effort == null) {	if (false) {	loader-source-unreadable
+unknown-prerequisite-accepted	run.error("UNKNOWN_PREREQ", where + "no such unit in the blueprint");		prereq-unknown
+spec-section-of-domain-not-checked	} else if (domain != null && !domain.specs().contains(u.spec())) {	} else if (false) {	spec-section-not-the-domains
+topic-prefix-split-ignored	if (prefixes.size() > 1) {	if (prefixes.size() > 9) {	topic-prefix-differs-between-levels
+existing-units-not-compared	if (!existing.equals(	if (false && !existing.equals(	existing-units-differ-from-plan
+ambiguous-prefix-ignored	if (names.size() > 1) {	if (names.size() > 9) {	ambiguous-order-same-prefix-two-topics
+unknown-pattern-accepted	if (!run.patternVocabulary.contains(pattern)) {	if (false) {	pattern-not-in-vocabulary
+unknown-need-accepted	if (!run.needVocabulary.contains(need)) {	if (false) {	need-not-in-vocabulary
+exercise-id-not-checked	if (!u.exercise().equals(u.id() + "-E1")) {	if (false) {	exercise-id-wrong
+unit-module-not-checked	else if (!u.module().equals(domain.module())) {	else if (false) {	module-differs-from-domain
+core-depends-on-stretch-allowed	target.tier().equals("stretch") || target.tier().equals("capstone")	target.tier().equals("capstone")	core-depends-on-stretch
+package-derivation-not-checked	!u.pkg().equals(derived) && !u.pkg().equals(withUnit)	false	package-differs-from-directories
+effort-format-not-checked	if (!run.loader.effort().matcher(u.effort()).matches()) {	if (false) {	effort-malformed
+competency-required-dropped	if (u.competencies().isEmpty()) {	if (false) {	competency-none
+coverage-status-vocabulary-ignored	COVERAGE_STATUS_PREFIXES.stream().noneMatch(status::startsWith)	false	coverage-status-outside-the-vocabulary
+coverage-duplicate-ignored	if (rows.putIfAbsent(id, status) != null) {	if (rows.putIfAbsent(id, status) != null && false) {	coverage-unit-listed-twice
+domain-name-not-checked	if (!dir.group(2).equals(d.name())) {	if (false) {	domain-name-differs-from-directory
+domain-directory-step-not-checked	if (!prefixOk(dir.group(1))) {	if (false) {	domain-directory-prefix-not-ten
+domain-artifact-not-checked	if (!d.artifact().equals(d.name())) {	if (false) {	domain-artifact-differs-from-name
+domain-id-prefix-shape-not-checked	if (!ID_PREFIX.matcher(d.idPrefix()).matches()) {	if (false) {	domain-id-prefix-malformed
+domain-base-package-not-checked	if (!packageLegal(d.basePackage()) || !d.basePackage().startsWith("com.interviewlab.")) {	if (!packageLegal(d.basePackage())) {	domain-base-package-outside-interviewlab
+domain-id-prefix-reuse-ignored	reportDuplicates(run, "id prefix", byPrefix);		domain-id-prefix-reused
+title-not-checked	if (u.title().isBlank()) {	if (false) {	title-empty
+vocabulary-kind-not-checked	default -> {	case "zzz" -> {	vocabulary-kind-unknown
+document-listing-not-checked	run.error("DOC_UNLISTED", u.id() + " is in units.tsv but not listed in BLUEPRINT.md");		blueprint-document-omits-a-unit
+id-shape-not-checked	if (!idOk) {	if (false) {	id-malformed
+batch-of-stretch-not-checked	if (!u.batchKnown()) {	if (false) {	batch-of-stretch-unit-before-day-five
+stream-not-checked	if (!streamOk) {	if (false) {	stream-unknown
+tier-not-checked	if (!TIERS.contains(u.tier())) {	if (false) {	tier-unknown
+no-unit-checks-at-all	if (unitsRead && domainsRead && vocabularyRead) {	if (false) {	dup-id,prereq-cycle,competency-unknown,core-total-differs-from-plan
