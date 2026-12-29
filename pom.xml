@@ -24,6 +24,7 @@
     <module>tooling/lab-curriculum</module>
     <module>tooling/lab-progress</module>
     <module>tooling/lab-verify</module>
+    <module>tooling/lab-docs</module>
     <module>cli/lab-cli</module>
     <module>modules/020-data-structures</module>
   </modules>
