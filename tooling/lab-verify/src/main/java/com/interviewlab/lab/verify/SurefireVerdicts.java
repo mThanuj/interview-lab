@@ -149,18 +149,28 @@ public final class SurefireVerdicts {
     } else {
       verdict = Verdict.COMPLETE;
     }
-    return new VerdictReport(verdict, passed, incomplete, incorrect, skipped, ignored, problems, caveats);
+    return new VerdictReport(
+        verdict, passed, incomplete, incorrect, skipped, ignored, problems, caveats, request.runId(), request.scope());
   }
 
-  /** A test case name split into the method and, for an invocation, its 1-based index. */
+  /**
+   * A test case name split into the method and, for an invocation, its index. {@code index} is
+   * {@link #NONE} for a case with no {@code [n]} suffix and {@link #INVALID} for a suffix that is
+   * not a number a test run could produce (more than nine digits would not fit an int safely).
+   */
   private record CaseName(String method, int index) {
-    private static final Pattern INVOCATION = Pattern.compile("^(.*)\\[(\\d{1,9})\\]$", Pattern.DOTALL);
+    private static final Pattern INVOCATION = Pattern.compile("^(.*)\\[(\\d+)\\]$", Pattern.DOTALL);
     static final int NONE = -1;
+    static final int INVALID = -2;
+    private static final int MAX_DIGITS = 9;
 
     static CaseName parse(String name) {
       Matcher m = INVOCATION.matcher(name);
       String body = m.matches() ? m.group(1) : name;
-      int index = m.matches() ? Integer.parseInt(m.group(2)) : NONE;
+      int index = NONE;
+      if (m.matches()) {
+        index = m.group(2).length() > MAX_DIGITS ? INVALID : Integer.parseInt(m.group(2));
+      }
       int paren = body.indexOf('(');
       return new CaseName(paren >= 0 ? body.substring(0, paren) : body, index);
     }
@@ -208,36 +218,53 @@ public final class SurefireVerdicts {
     }
   }
 
-  /** Invocations must be {@code 1..n} each exactly once; with {@code n < 0}, {@code 1..k} for some k >= 1. */
+  /** How many individual missing or offending indices a problem message names. */
+  private static final int LISTED = 10;
+
+  /**
+   * Invocations must be {@code 1..n} each exactly once; with {@code n < 0}, {@code 1..k} for some
+   * k >= 1. The work done is proportional to the number of cases in the report, never to the size
+   * of an index: missing indices are counted arithmetically and only the first few are listed.
+   */
   private static void checkSequence(ExpectedTest test, List<CaseName> found, int n, List<String> problems) {
     if (found.isEmpty()) {
       problems.add("required test " + test.id() + " did not run in this run");
       return;
     }
-    Map<Integer, Integer> perIndex = new HashMap<>();
+    java.util.TreeMap<Integer, Integer> perIndex = new java.util.TreeMap<>();
     for (CaseName c : found) {
       if (!c.isInvocation()) {
         problems.add("required test " + test.id() + " was expected to have numbered invocations but a case has none");
         return;
       }
+      if (c.index() == CaseName.INVALID) {
+        problems.add("required test " + test.id() + " has an invocation that is not a valid invocation index");
+        return;
+      }
       perIndex.merge(c.index(), 1, Integer::sum);
     }
-    perIndex.forEach(
-        (index, count) -> {
-          if (count > 1) {
-            problems.add("required test " + test.id() + " invocation [" + index + "] appears " + count + " times");
-          }
-        });
-    int highest = perIndex.keySet().stream().max(Integer::compare).orElse(0);
-    int upTo = n >= 0 ? n : highest;
-    List<Integer> missing = new ArrayList<>();
-    for (int i = 1; i <= upTo; i++) {
-      if (!perIndex.containsKey(i)) {
-        missing.add(i);
+    if (perIndex.containsKey(0)) {
+      problems.add("required test " + test.id() + " has invocation [0]; numbering starts at 1");
+    }
+    for (var entry : perIndex.entrySet()) {
+      if (entry.getValue() > 1) {
+        problems.add("required test " + test.id() + " invocation [" + entry.getKey() + "] appears " + entry.getValue() + " times");
       }
     }
-    if (!missing.isEmpty()) {
-      problems.add("required test " + test.id() + " is missing invocation(s) " + missing);
+    int highest = perIndex.lastKey();
+    long upTo = n >= 0 ? n : highest;
+    long present = perIndex.keySet().stream().filter(i -> i >= 1 && i <= upTo).count();
+    long missing = upTo - present;
+    if (missing > 0) {
+      List<Integer> first = new ArrayList<>();
+      for (int i = 1; i <= upTo && first.size() < LISTED; i++) {
+        if (!perIndex.containsKey(i)) {
+          first.add(i);
+        }
+      }
+      problems.add(
+          "required test " + test.id() + " is missing invocation(s) " + first
+              + (missing > first.size() ? " and " + (missing - first.size()) + " more (" + missing + " in all)" : ""));
     }
     if (n >= 0 && highest > n) {
       problems.add("required test " + test.id() + " has invocation [" + highest + "] beyond the expected " + n);

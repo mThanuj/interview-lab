@@ -9,6 +9,7 @@ import com.sun.source.tree.ExpressionTree;
 import com.sun.source.tree.LiteralTree;
 import com.sun.source.tree.MethodTree;
 import com.sun.source.tree.ModifiersTree;
+import com.sun.source.tree.NewArrayTree;
 import com.sun.source.tree.PrimitiveTypeTree;
 import com.sun.source.tree.Tree;
 import com.sun.source.util.JavacTask;
@@ -237,9 +238,19 @@ final class TestSourceInspector {
             kind = ExpectedTest.Kind.DYNAMIC;
           }
         }
-        case "ParameterizedTest", "TestFactory", "TestTemplate" -> {
+        case "TestFactory", "TestTemplate" -> {
           isTest = true;
           kind = ExpectedTest.Kind.DYNAMIC;
+        }
+        case "ParameterizedTest" -> {
+          isTest = true;
+          OptionalInt literal = literalInvocations(modifiers.getAnnotations());
+          if (literal.isPresent()) {
+            kind = ExpectedTest.Kind.REPEATED;
+            repetitions = literal.getAsInt();
+          } else {
+            kind = ExpectedTest.Kind.DYNAMIC;
+          }
         }
         default -> {}
       }
@@ -251,6 +262,77 @@ final class TestSourceInspector {
       return null;
     }
     return new PlannedMethod(method.getName().toString(), kind, repetitions, Set.copyOf(tags), disabled);
+  }
+
+  /**
+   * The invocation count of a {@code @ParameterizedTest} whose arguments are fully written out in
+   * its source (Independent Review 003, F-016): exactly one argument-source annotation, and it is a
+   * {@code @ValueSource} or {@code @CsvSource} holding a literal array. JUnit then runs one
+   * invocation per element or row, named {@code method(types)[i]} like a repetition, so the test is
+   * planned exactly. Anything else (a method source, an enum source, a null or empty source, several
+   * sources, a text block, a constant instead of a literal, an empty array, a blank row) generates
+   * its invocations at run time, so it stays {@link ExpectedTest.Kind#DYNAMIC}, whose coverage
+   * cannot be established.
+   */
+  private static OptionalInt literalInvocations(List<? extends AnnotationTree> annotations) {
+    AnnotationTree only = null;
+    for (AnnotationTree annotation : annotations) {
+      String name = simpleName(annotation);
+      if (name.endsWith("Source") || name.endsWith("Sources") || name.equals("EmptySource") || name.equals("NullAndEmptySource")) {
+        if (only != null) {
+          return OptionalInt.empty();
+        }
+        only = annotation;
+      }
+    }
+    if (only == null) {
+      return OptionalInt.empty();
+    }
+    return switch (simpleName(only)) {
+      case "ValueSource" -> valueSourceCount(only);
+      case "CsvSource" -> csvSourceCount(only);
+      default -> OptionalInt.empty();
+    };
+  }
+
+  /** {@code @ValueSource(ints = {1, 2})}: one attribute whose value is a literal or a literal array. */
+  private static OptionalInt valueSourceCount(AnnotationTree annotation) {
+    if (annotation.getArguments().size() != 1 || !(annotation.getArguments().get(0) instanceof AssignmentTree assignment)) {
+      return OptionalInt.empty();
+    }
+    ExpressionTree value = assignment.getExpression();
+    if (value instanceof LiteralTree) {
+      return OptionalInt.of(1);
+    }
+    if (value instanceof NewArrayTree array && array.getInitializers() != null && !array.getInitializers().isEmpty()) {
+      boolean allLiterals = array.getInitializers().stream().allMatch(e -> e instanceof LiteralTree);
+      return allLiterals ? OptionalInt.of(array.getInitializers().size()) : OptionalInt.empty();
+    }
+    return OptionalInt.empty();
+  }
+
+  /** {@code @CsvSource({"a,1", "b,2"})}: a literal array of non-blank rows, and no text block. */
+  private static OptionalInt csvSourceCount(AnnotationTree annotation) {
+    ExpressionTree rows = null;
+    for (ExpressionTree argument : annotation.getArguments()) {
+      if (argument instanceof AssignmentTree assignment) {
+        if (assignment.getVariable().toString().equals("value")) {
+          rows = assignment.getExpression();
+        }
+      } else {
+        rows = argument;
+      }
+    }
+    if (rows instanceof LiteralTree) {
+      rows = null;
+    }
+    if (!(rows instanceof NewArrayTree array) || array.getInitializers() == null || array.getInitializers().isEmpty()) {
+      return OptionalInt.empty();
+    }
+    boolean allRows =
+        array.getInitializers().stream()
+            .allMatch(e -> e instanceof LiteralTree l && l.getValue() instanceof String text && !text.isBlank());
+    return allRows ? OptionalInt.of(array.getInitializers().size()) : OptionalInt.empty();
   }
 
   /** The literal repetition count of {@code @RepeatedTest(n)} or {@code @RepeatedTest(value = n)}. */

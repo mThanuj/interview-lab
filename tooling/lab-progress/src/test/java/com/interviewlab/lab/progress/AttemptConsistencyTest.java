@@ -68,6 +68,18 @@ class AttemptConsistencyTest {
   // ---- INCOMPLETE
 
   @Test
+  void countsAtTheTopOfTheIntRangeDoNotOverflowTheIncompleteCheck() {
+    // incomplete + skipped overflows int and goes negative; the rule must not read that as "no evidence".
+    int max = Integer.MAX_VALUE;
+    assertThat(make(Outcome.INCOMPLETE, 0, max, 0, max).outcome()).isEqualTo(Outcome.INCOMPLETE);
+    assertThat(make(Outcome.INCOMPLETE, max, max, 0, 1).outcome()).isEqualTo(Outcome.INCOMPLETE);
+    assertThat(make(Outcome.INCOMPLETE, 0, 1, 0, max).outcome()).isEqualTo(Outcome.INCOMPLETE);
+    assertThat(make(Outcome.COMPLETE, max, 0, 0, 0).outcome()).isEqualTo(Outcome.COMPLETE);
+    assertThat(make(Outcome.INCORRECT, 0, max, max, max).outcome()).isEqualTo(Outcome.INCORRECT);
+    assertThatThrownBy(() -> make(Outcome.COMPLETE, max, max, 0, max)).isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
   void incompleteNeedsIncompleteOrSkippedEvidenceAndNoIncorrectTest() {
     assertThat(make(Outcome.INCOMPLETE, 0, 45, 0, 0).outcome()).isEqualTo(Outcome.INCOMPLETE);
     assertThat(make(Outcome.INCOMPLETE, 10, 0, 0, 2).outcome()).isEqualTo(Outcome.INCOMPLETE);
@@ -106,7 +118,7 @@ class AttemptConsistencyTest {
                   switch (outcome) {
                     case COMPLETE -> passed >= 1 && incomplete == 0 && incorrect == 0 && skipped == 0;
                     case INCORRECT -> incorrect >= 1;
-                    case INCOMPLETE -> incorrect == 0 && incomplete + skipped >= 1;
+                    case INCOMPLETE -> incorrect == 0 && (incomplete >= 1 || skipped >= 1);
                   };
               boolean accepted;
               try {

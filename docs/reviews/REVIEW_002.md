@@ -2,7 +2,7 @@
 
 Baseline reviewed: commit `c6d6fc3`. This report is a historical record of what the review found and what was done. Current repository status is in `docs/planning/PROGRESS.md`.
 
-All results come from runs on 2026-12-28 and 2026-12-29 on macOS with Temurin 25 and Maven wrapper 3.9.16, run offline (`-o`) because the Maven cache already held the plugins. They have not been run on Windows, and the changes in this review have not yet run on GitHub Actions (this file is updated after the push if they do). The work followed the test-first workflow: regression tests were written for each finding and, where the old code could be run, shown to fail against it first.
+All results come from runs on 2026-12-28 and 2026-12-29 on macOS with Temurin 25 and Maven wrapper 3.9.16, run offline (`-o`) because the Maven cache already held the plugins. They have not been run on Windows. The resulting commit `7e58f81` passed both GitHub Actions workflows (`CI` run 52419079027 and `Verification` run 52419079021, all jobs), recorded on 2026-12-29. The work followed the test-first workflow: regression tests were written for each finding and, where the old code could be run, shown to fail against it first.
 
 ## Confirmed versus rejected
 

@@ -41,3 +41,8 @@ Review 001 made a verdict depend on the run that produced it, but a verdict stil
 - A learner who runs one test method with `-Dtest` gets `UNVERIFIED`, not progress. The CLI will use the same plan for the Maven run and for `VerificationRequest`.
 - Progress files written before this change (schema 1) are migrated on first write, keeping a backup; a schema 1 attempt that already contradicts its outcome is refused as corrupt, not repaired.
 - `lab-progress` now depends on `lab-verify`, and `lab-curriculum` on `lab-verify`. `lab-verify` still depends on nothing.
+
+## Update (2026-12-29)
+
+Independent Review 003 extended this design: invocation-index validation is bounded, a verdict carries its scope, and progress is recorded only against an expected scope (ADR-0010). `ProgressFile.withVerification(id, report, profile, at)` described above no longer exists; its replacement is `withVerification(report, expectedScope, expectedRunId, at)`.
+

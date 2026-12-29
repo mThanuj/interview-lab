@@ -65,7 +65,7 @@ public record Attempt(
           throw new IllegalArgumentException(
               "an INCOMPLETE attempt cannot have incorrect tests; that is INCORRECT (" + counts + ")");
         }
-        if (incomplete + skipped < 1) {
+        if (incomplete == 0 && skipped == 0) {
           throw new IllegalArgumentException(
               "an INCOMPLETE attempt needs incomplete or skipped tests as evidence (" + counts + ")");
         }

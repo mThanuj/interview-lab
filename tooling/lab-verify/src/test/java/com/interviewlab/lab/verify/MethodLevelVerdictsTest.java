@@ -52,7 +52,7 @@ class MethodLevelVerdictsTest {
 
   private VerdictReport classify(List<ExpectedTest> required, int mavenExit) throws IOException {
     return SurefireVerdicts.classify(
-        new VerificationRequest(reports, MODE, RUN, SRC, required, List.of(), OptionalInt.of(mavenExit)));
+        new VerificationRequest(reports, MODE, RUN, SRC, "DS-ARRAY-001", required, List.of(), OptionalInt.of(mavenExit)));
   }
 
   private static List<ExpectedTest> singles(String cls, String... methods) {
@@ -169,7 +169,7 @@ class MethodLevelVerdictsTest {
     write("pkg.MyOwnTest", pass("pkg.MyOwnTest", "mine"));
     VerdictReport r =
         SurefireVerdicts.classify(
-            new VerificationRequest(reports, MODE, RUN, SRC, List.of(), List.of("pkg.MyOwnTest"), OptionalInt.of(0)));
+            new VerificationRequest(reports, MODE, RUN, SRC, "DS-ARRAY-001", List.of(), List.of("pkg.MyOwnTest"), OptionalInt.of(0)));
     assertThat(r.verdict()).isEqualTo(Verdict.UNVERIFIED);
     assertThat(r.problems()).anyMatch(p -> p.contains("no required tests"));
     assertThat(r.passed()).isEqualTo(1);

@@ -30,8 +30,9 @@ class ReportCheckTest {
     if (args.length == 6 && args[5].equals("p.A")) {
       Path plan = reports.resolveSibling("plan-" + reports.getFileName() + ".txt");
       Files.writeString(plan, "p.A\tt\tSINGLE\t0\n");
-      args = args.clone();
+      args = java.util.Arrays.copyOf(args, 7);
       args[5] = plan.toString();
+      args[6] = "DS-ARRAY-001";
     }
     return ReportCheck.run(args, new PrintStream(out, true, StandardCharsets.UTF_8), new PrintStream(new ByteArrayOutputStream()));
   }
@@ -90,7 +91,7 @@ class ReportCheckTest {
   void aMalformedPlanFileIsAUsageError() throws IOException {
     Path plan = reports.resolveSibling("bad-" + reports.getFileName() + ".txt");
     Files.writeString(plan, "p.A\tt\tSOMETIMES\t0\n");
-    assertThat(run(new ByteArrayOutputStream(), reports.toString(), "reference-verify", "r1", "/src", "0", plan.toString())).isEqualTo(1);
+    assertThat(run(new ByteArrayOutputStream(), reports.toString(), "reference-verify", "r1", "/src", "0", plan.toString(), "DS-ARRAY-001")).isEqualTo(1);
   }
 
   @Test
@@ -99,7 +100,7 @@ class ReportCheckTest {
     Path plan = reports.resolveSibling("two-" + reports.getFileName() + ".txt");
     Files.writeString(plan, "p.A\tt\tSINGLE\t0\np.A\tmissing\tSINGLE\t0\n");
     ByteArrayOutputStream out = new ByteArrayOutputStream();
-    assertThat(run(out, reports.toString(), "reference-verify", "r1", "/src", "0", plan.toString())).isEqualTo(4);
+    assertThat(run(out, reports.toString(), "reference-verify", "r1", "/src", "0", plan.toString(), "DS-ARRAY-001")).isEqualTo(4);
     assertThat(out.toString(StandardCharsets.UTF_8)).contains("p.A#missing");
   }
 
@@ -115,7 +116,7 @@ class ReportCheckTest {
     Path plan = reports.resolveSibling("dyn-" + reports.getFileName() + ".txt");
     Files.writeString(plan, "p.A\tparam\tDYNAMIC\t0\n");
     ByteArrayOutputStream out = new ByteArrayOutputStream();
-    assertThat(run(out, reports.toString(), "reference-verify", "r1", "/src", "0", plan.toString())).isZero();
+    assertThat(run(out, reports.toString(), "reference-verify", "r1", "/src", "0", plan.toString(), "DS-ARRAY-001")).isZero();
     assertThat(out.toString(StandardCharsets.UTF_8)).startsWith("COMPLETE").contains("caveat:");
   }
 }

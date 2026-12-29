@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# The Interview Lab command line (macOS and Linux). It builds the CLI on first use, and again when a
+# source file has changed since the last build, then runs it. Needs JDK 25 (set JAVA_HOME or have
+# `java` on the PATH). Extra Maven arguments, such as -o for offline, go in LAB_MAVEN_ARGS.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+JAR="$ROOT/cli/lab-cli/target/lab-cli-0.1.0-SNAPSHOT.jar"
+CLASSPATH_FILE="$ROOT/cli/lab-cli/target/classpath.txt"
+JAVA="${JAVA_HOME:+$JAVA_HOME/bin/}java"
+
+stale() {
+  [ ! -f "$JAR" ] || [ ! -f "$CLASSPATH_FILE" ] \
+    || [ -n "$(find "$ROOT/cli" "$ROOT/tooling" "$ROOT/pom.xml" \( -name '*.java' -o -name pom.xml \) -not -path '*/target/*' -newer "$JAR" -print -quit)" ]
+}
+
+if stale; then
+  echo "building the lab command line (first use, or sources changed)..." >&2
+  # shellcheck disable=SC2086
+  "$ROOT/mvnw" -q -B -f "$ROOT/pom.xml" -pl cli/lab-cli -am package -DskipTests ${LAB_MAVEN_ARGS:-} >&2
+fi
+
+exec "$JAVA" -Dlab.repo="$ROOT" -cp "$JAR:$(cat "$CLASSPATH_FILE")" com.interviewlab.lab.cli.Lab "$@"

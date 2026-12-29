@@ -11,7 +11,7 @@ import java.util.OptionalInt;
  * this library (such as {@code tooling/scripts/negative-controls.sh}).
  *
  * <pre>
- * ReportCheck &lt;reportsDir&gt; &lt;mode&gt; &lt;runId&gt; &lt;mainSourceDirectory&gt; &lt;mavenExit&gt; &lt;planFile&gt;
+ * ReportCheck &lt;reportsDir&gt; &lt;mode&gt; &lt;runId&gt; &lt;mainSourceDirectory&gt; &lt;mavenExit&gt; &lt;planFile&gt; &lt;subject&gt;
  * </pre>
  *
  * The plan file lists every test method the run must execute (see {@link TestPlanFile}); scripts
@@ -29,8 +29,8 @@ public final class ReportCheck {
   }
 
   static int run(String[] args, PrintStream out, PrintStream err) {
-    if (args.length != 6) {
-      err.println("usage: ReportCheck <reportsDir> <mode> <runId> <mainSourceDirectory> <mavenExit> <planFile>");
+    if (args.length != 7) {
+      err.println("usage: ReportCheck <reportsDir> <mode> <runId> <mainSourceDirectory> <mavenExit> <planFile> <subject>");
       return 1;
     }
     int mavenExit;
@@ -40,6 +40,7 @@ public final class ReportCheck {
       err.println("mavenExit must be an integer, got: " + args[4]);
       return 1;
     }
+    String subject = args[6];
     List<ExpectedTest> required;
     try {
       required = TestPlanFile.read(Path.of(args[5]));
@@ -52,7 +53,7 @@ public final class ReportCheck {
       report =
           SurefireVerdicts.classify(
               new VerificationRequest(
-                  Path.of(args[0]), args[1], args[2], args[3], required, List.of(), OptionalInt.of(mavenExit)));
+                  Path.of(args[0]), args[1], args[2], args[3], subject, required, List.of(), OptionalInt.of(mavenExit)));
     } catch (IOException | IllegalArgumentException e) {
       err.println("cannot classify: " + e.getMessage());
       return 4;

@@ -4,39 +4,37 @@
 
 - **Phases 0 to 3:** approved by the owner and pushed to `origin`.
 - **Independent Review 001:** addressed and pushed (`6407695`, `c6d6fc3`). Report: `docs/reviews/REVIEW_001.md`.
-- **Independent Review 002:** all six findings addressed in the working tree; report `docs/reviews/REVIEW_002.md`, design in ADR-0009. Not pushed until the commit hash is recorded here.
-- **Phase 4:** plan approved. Tasks 1 and 2 (progress store, mastery rules) are pushed (`d1ac3c7`) and were reworked by Review 002 (schema version 2). Tasks 3 to 6 (CLI skeleton, read-only commands, action commands, docs and gates) are **paused** until the Review 002 push is reviewed; they must use `UnitTestPlan`, `VerificationRequest`, and `VerdictMapping`.
+- **Independent Review 002:** addressed and pushed (`7e58f81`); `CI` and `Verification` both passed on GitHub. Report: `docs/reviews/REVIEW_002.md`, design in ADR-0009.
+- **Independent Review 003:** F-013 to F-016 addressed in the working tree; report `docs/reviews/REVIEW_003.md`, design in ADR-0010. Not pushed until the commit hash is recorded here.
+- **Phase 4:** plan approved. Tasks 1 and 2 (progress store, mastery rules) are pushed (`d1ac3c7`, reworked by Reviews 002 and 003). Tasks 3 to 6 (CLI skeleton, read-only commands, action commands, docs and gates) are built in the Review 003 change: `cli/lab-cli`, `./lab`, `lab.cmd`, `tooling/scripts/cli-check.sh`, README and ADR-0005 update. Phase 4 awaits the owner's review.
 - **Phase 5:** not started. It needs the owner's approval.
-- **CI:** `ci.yml` passed on `3408b9d`, `d1ac3c7`, `6407695`. `verification.yml` passed all three jobs on `6407695`. Nothing from Review 002 has run on GitHub yet.
 
 ### Outstanding commitments (not built)
 
 | Item | Where tracked |
 |---|---|
-| jqwik property tests, with a classifier fixture for its report format | OD-005 |
+| jqwik property tests, with a classifier fixture for its report format | OD-005, ADR-0010 |
 | PIT mutation testing, and a CI job that enforces a score | OD-005 |
 | `assessment` Maven profile and assessment execution | OD-005 |
 | `UNCOVERED_FAILURE` validator check | OD-005 |
-| Windows verification | `KNOWN_LIMITATIONS.md` |
-| `UNSELECTED_TEST_CLASS` check (suggested by Review 002) | `KNOWN_LIMITATIONS.md` |
+| Windows verification, including `lab.cmd` | `KNOWN_LIMITATIONS.md` |
 | Licence (OD-001); docs portal tool (OD-002) | `DECISION_LOG.md` |
 
-### Current evidence (Review 002 working tree, JDK 25 Temurin, Maven wrapper 3.9.16, offline `-o`)
+### Current evidence (Review 003 working tree, JDK 25 Temurin, Maven wrapper 3.9.16, offline `-o`)
 
 All rows are **verified here** unless marked otherwise.
 
 | Command | Result |
 |---|---|
-| `./mvnw -o -B verify` (default) | BUILD SUCCESS. lab-support 1, lab-verify 73, lab-curriculum 122, lab-progress 142 tests, 0 failures. Exercise tests excluded |
+| `./mvnw -o -B verify` (default) | BUILD SUCCESS. lab-support 1, lab-verify 94, lab-curriculum 143, lab-progress 160, lab-cli 23 tests, 0 failures. Exercise tests excluded |
 | `tooling/scripts/reference-verify.sh 020-data-structures` | `COMPLETE passed=63`, exit 0 |
-| `tooling/scripts/verdict-trust-check.sh` | a run of 6 of 63 required tests is `UNVERIFIED` (exit 4); the baseline classifier called the same run `COMPLETE` |
-| `tooling/scripts/learner-tests-check.sh` | 4 stages pass |
-| `tooling/scripts/negative-controls.sh 020-data-structures` | pre-flight `COMPLETE` (63); 31 controls, 0 survived |
-| `tooling/scripts/negative-controls.sh 020-data-structures learner-verify` | pre-flight `COMPLETE` (58); 31 controls, 0 survived, including `NC-DS-ARRAY-002-09` |
-| Fault injection | 30 of 30 mutants killed (verifier 8, progress 15, planner 7) |
-| `-P learner-quick` / `learner-verify` / `learner-stress` | last run in Review 001: fail as intended with 46 / 58 / 5 tests, every failure `NotImplementedYet`; the planner now computes the same counts |
+| `tooling/scripts/verdict-trust-check.sh` | a run of 6 of 63 required tests is `UNVERIFIED` (exit 4) |
+| `tooling/scripts/learner-tests-check.sh` | all stages pass |
+| `tooling/scripts/cli-check.sh` | real Maven through `./lab`: starter `INCOMPLETE` (exit 2); reference quick `COMPLETE` (26), full `COMPLETE` (31, unit complete), stress `COMPLETE` (3, status unchanged) |
+| `tooling/scripts/negative-controls.sh 020-data-structures` (both `reference-verify` and `learner-verify`) | 31 controls, 0 not killed |
+| Fault injection on the Review 003 logic | 31 mutants: 29 killed, 1 dead branch deleted, 1 equivalent at CLI level (see REVIEW_003) |
 
-**Not verified:** Review 002 changes on GitHub Actions, Windows, an online Maven run, and everything under "Outstanding commitments".
+**Not verified:** Review 003 changes on GitHub Actions, Windows and `lab.cmd`, an online Maven run, and everything under "Outstanding commitments".
 
 > **Historical reports.** Everything below this line records what was verified at the time it was written. Counts (47, 62, 21 and similar) and statements such as "nothing is pushed" were true then and are **superseded** by the current state above. They are kept as an audit trail and are not edited, except for explicit "superseded" notes.
 

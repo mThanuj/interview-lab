@@ -39,7 +39,7 @@ mvn_exit=0
     -Dlab.build.directory="$BUILD" -Dlab.run.id="$RUN_ID" ${MAVEN_ARGS:-} verify >"$WORK/run.log" 2>&1 || mvn_exit=$?
 
 "$JAVA" -cp "$ROOT/tooling/lab-verify/target/classes" com.interviewlab.lab.verify.ReportCheck \
-    "$BUILD/surefire-reports" reference-verify "$RUN_ID" "$OVERLAY" "$mvn_exit" "$PLAN"
+    "$BUILD/surefire-reports" reference-verify "$RUN_ID" "$OVERLAY" "$mvn_exit" "$PLAN" "$MODULE"
 code=$?
 [ "$code" -eq 0 ] || { echo "--- last lines of the Maven log" >&2; tail -n 40 "$WORK/run.log" >&2; }
 exit "$code"

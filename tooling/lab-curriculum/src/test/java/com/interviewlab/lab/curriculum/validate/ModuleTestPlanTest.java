@@ -89,9 +89,53 @@ class ModuleTestPlanTest {
             ExpectedTest.repeated("p.KindsTest", "four", 4),
             ExpectedTest.repeated("p.KindsTest", "three", 3),
             ExpectedTest.dynamic("p.KindsTest", "computed"),
-            ExpectedTest.dynamic("p.KindsTest", "param"),
+            ExpectedTest.repeated("p.KindsTest", "param", 2),
             ExpectedTest.dynamic("p.KindsTest", "factory"),
             ExpectedTest.dynamic("p.KindsTest", "template"));
+  }
+
+  // ---- Independent Review 003, F-016: statically countable parameterized tests are exact
+
+  private List<ExpectedTest> plan(String body) throws IOException {
+    write(
+        "p/ParamsTest.java",
+        "package p;\nimport org.junit.jupiter.api.*;\nimport org.junit.jupiter.params.*;\nimport org.junit.jupiter.params.provider.*;\n"
+            + "@Tag(\"exercise\")\nclass ParamsTest {\n  static final int[] VALUES = {1, 2};\n" + body + "\n}\n");
+    return ModuleTestPlan.discover(root, VerificationMode.REFERENCE_VERIFY);
+  }
+
+  @Test
+  void aLiteralValueSourceHasExactlyOneInvocationPerElement() throws IOException {
+    assertThat(plan("@ParameterizedTest @ValueSource(strings = {\"a\", \"b\", \"c\"}) void s(String x) {}"))
+        .containsExactly(ExpectedTest.repeated("p.ParamsTest", "s", 3));
+    assertThat(plan("@ParameterizedTest @ValueSource(ints = 7) void one(int x) {}"))
+        .containsExactly(ExpectedTest.repeated("p.ParamsTest", "one", 1));
+  }
+
+  @Test
+  void aLiteralCsvSourceHasExactlyOneInvocationPerRow() throws IOException {
+    assertThat(plan("@ParameterizedTest @CsvSource({\"a,1\", \"b,2\"}) void c(String s, int n) {}"))
+        .containsExactly(ExpectedTest.repeated("p.ParamsTest", "c", 2));
+    assertThat(plan("@ParameterizedTest @CsvSource(value = {\"a,1\"}, delimiter = ',') void c(String s, int n) {}"))
+        .containsExactly(ExpectedTest.repeated("p.ParamsTest", "c", 1));
+  }
+
+  @Test
+  void parameterizedTestsWhoseInvocationCountCannotBeReadFromTheSourceStayDynamic() throws IOException {
+    for (String body :
+        List.of(
+            "@ParameterizedTest @MethodSource(\"src\") void m(int x) {} static java.util.stream.IntStream src() { return java.util.stream.IntStream.of(1); }",
+            "@ParameterizedTest @ValueSource(ints = VALUES) void nonLiteral(int x) {}",
+            "@ParameterizedTest @ValueSource(ints = {}) void empty(int x) {}",
+            "@ParameterizedTest @ValueSource(ints = {1, 2}) @NullSource void extraSource(Integer x) {}",
+            "@ParameterizedTest @ValueSource(ints = {1, 2}) @CsvSource({\"a\"}) void twoSources(int x) {}",
+            "@ParameterizedTest @CsvSource(textBlock = \"a,1\\nb,2\") void block(String s, int n) {}",
+            "@ParameterizedTest @CsvSource({\"\"}) void blankRow(String s) {}",
+            "@ParameterizedTest @EnumSource(java.time.DayOfWeek.class) void enums(java.time.DayOfWeek d) {}",
+            "@ParameterizedTest void noSource() {}")) {
+      assertThat(plan(body)).as(body).hasSize(1).allSatisfy(t -> assertThat(t.kind()).isEqualTo(Kind.DYNAMIC));
+      write("p/ParamsTest.java", "package p;\nclass ParamsTest {}\n");
+    }
   }
 
   @Test

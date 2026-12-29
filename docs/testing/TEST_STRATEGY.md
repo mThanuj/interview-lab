@@ -106,10 +106,12 @@ A verdict is only as strong as the list of tests it demands. That list, the **pl
 |---|---|---|
 | `@Test` | `method` or `method(Types)` | exactly one case |
 | `@RepeatedTest(n)`, literal `n` | `method()[1]` .. `method()[n]` | exactly those, each once |
-| `@ParameterizedTest`, `@TestFactory`, `@TestTemplate`, `@RepeatedTest` with a non-literal count | `method(Types)[i]` | at least one, numbered 1..k, no gap, no duplicate |
+| `@ParameterizedTest` with one literal `@ValueSource` or `@CsvSource` array (Review 003, F-016) | `method(Types)[1]` .. `[n]` | exactly those, each once (planned as `REPEATED` with the literal count) |
+| any other `@ParameterizedTest`, `@TestFactory`, `@TestTemplate`, `@RepeatedTest` with a non-literal count | `method(Types)[i]` | at least one, numbered 1..k, no gap, no duplicate (`DYNAMIC`) |
 | `@Disabled` method or class | `<skipped/>` case | still required; skipped prevents completion |
 
-- **Limitation:** for the third kind the count is only known at run time, so a run cut short after the first k invocations cannot be told from a complete run. The verdict carries a caveat saying so. Completion-critical checks should be plain `@Test` or `@RepeatedTest` with a literal count. Surefire's declared test count is never used for completeness, because a filtered run declares exactly what it ran.
+- **Limitation:** for a `DYNAMIC` test the count is only known at run time, so a run cut short after the first k invocations cannot be told from a complete run. The verdict carries a caveat saying so, and since Review 003 (F-016, ADR-0010) such a test **cannot count towards mastery**: the validator reports `UNVERIFIABLE_COMPLETION_TEST` for one in a unit's full plan, and progress rejects a full-tier result whose plan is not exact. Completion-critical checks must be plain `@Test`, `@RepeatedTest` with a literal count, or a parameterized test with literal arguments.
+- **Invocation indices are validated without work proportional to their size** (F-014): more than nine digits is invalid, `[0]` is reported, missing numbers are counted, and only the first ten are listed. Surefire's declared test count is never used for completeness, because a filtered run declares exactly what it ran.
 - Display names do not change Surefire case names, so `@DisplayName` is safe. Overloaded test method names, inherited tests (`extends`/`implements` on a test class), and `@Tags` are rejected by the planner because the parser cannot resolve them.
 
 `tooling/scripts/verdict-trust-check.sh` proves it with a real Maven run: a method filter that keeps one test per class is reported `UNVERIFIED`.
@@ -133,8 +135,18 @@ The request names the reports directory, the mode, a run id, the main source roo
 
 `VerdictMapping` (`lab-progress`) is the only place a verdict becomes an attempt: COMPLETE, INCOMPLETE, and INCORRECT map to the same-named outcome with their counts (skipped included); UNVERIFIED maps to nothing, so it cannot complete a unit or change mastery. `Attempt` rejects counts that contradict an outcome. See `docs/curriculum/MASTERY_RULES.md` and ADR-0009.
 
+The recording call is `ProgressFile.withVerification(report, expectedScope, expectedRunId, at)` (ADR-0010, F-013). The report carries the `VerificationScope` it was classified against (unit, mode, plan digest, exactness), and progress accepts it only when that equals the scope the caller derived from the curriculum and the tier it asked for, from the run it started. A quick, stress, reference, or foreign-unit result is rejected with `EvidenceMismatchException` and nothing is written; `reference-verify` is not a learner tier at all.
+
+## Test ownership
+
+Every test class under a module's `src/test/java` that declares test methods must be selected by exactly one unit (in its starter package) or declared in `modules/<module>/shared-tests.yaml` with a reason (F-015). `TestOwnershipChecker` (run by `CurriculumValidator`, so by the default build and `lab doctor`) reports `UNSELECTED_TEST_CLASS`, `TEST_SELECTED_BY_MULTIPLE_UNITS`, `TEST_OUTSIDE_UNIT_PACKAGE`, `INVALID_TEST_OWNERSHIP`, and `SELECTED_TEST_NOT_EXERCISE` (a selected test the reference verification would not run, so learner and reference verification cannot silently diverge). Shared tests are verified by the reference run only and never count for any unit.
+
+## Learner CLI check
+
+`tooling/scripts/cli-check.sh` drives `./lab` with real Maven on a throwaway copy: the starter code is INCOMPLETE (exit 2), the reference solution passes quick (does not complete the unit), full (completes it), and stress. The `LabCliTest` suite covers the same commands with a fake Maven, including the F-013 integration scenarios (a quick run never completes a unit, a reference run or another unit's reports never record progress, an UNVERIFIED run never changes mastery).
+
 One gap remains: jqwik reports failures in its own format, so a fixture is needed before property tests are relied on for verdicts (OD-005).
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs `./mvnw -B verify`. `.github/workflows/verification.yml` adds `reference` (reference verdict must be `COMPLETE`) and `learner` (`learner-tests-check.sh`: learner-authored tests execute in `learner-verify` and are excluded from the default build and `reference-verify`) on every push and pull request, and `controls` (all negative controls must be killed) on pushes to `main`, weekly, and on demand (it is skipped on pull requests). Its first GitHub run (commit `6407695`) passed all three jobs; see `PROGRESS.md`. There is no mutation job because PIT is not integrated.
+`.github/workflows/ci.yml` runs `./mvnw -B verify`. `.github/workflows/verification.yml` adds `reference` (reference verdict must be `COMPLETE`), `cli` (`cli-check.sh`: the learner CLI with real Maven; new in Review 003 and not yet seen on GitHub), and `learner` (`learner-tests-check.sh`: learner-authored tests execute in `learner-verify` and are excluded from the default build and `reference-verify`) on every push and pull request, and `controls` (all negative controls must be killed) on pushes to `main`, weekly, and on demand (it is skipped on pull requests). Its first GitHub run (commit `6407695`) passed all three jobs; see `PROGRESS.md`. There is no mutation job because PIT is not integrated.

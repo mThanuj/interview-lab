@@ -8,6 +8,8 @@ name: Verification
 #                 required test methods is reported UNVERIFIED         every push and pull request
 #   learner       learner-authored tests run in learner-verify and are excluded elsewhere
 #                                                                       every push and pull request
+#   cli           the learner CLI drives real Maven: starter INCOMPLETE, reference quick/full/stress
+#                                                                       every push and pull request
 #   controls      every negative control is killed by a fresh failing test
 #                                                                       pushes to main, weekly, manual
 #
@@ -48,6 +50,19 @@ jobs:
             tooling/scripts/verdict-trust-check.sh "$module"
             echo "::endgroup::"
           done
+
+  cli:
+    name: Learner CLI end to end
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      - name: Drive ./lab with real Maven
+        run: tooling/scripts/cli-check.sh
 
   learner:
     name: Learner-authored tests are executed

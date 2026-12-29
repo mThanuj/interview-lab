@@ -69,7 +69,7 @@ run_one() {
       -Dsurefire.failIfNoSpecifiedTests=false \
       ${MAVEN_ARGS:-} test >"$WORK/$1.log" 2>&1 || mvn_exit=$?
   "$JAVA" -cp "$REPORT_CHECK_CP" com.interviewlab.lab.verify.ReportCheck \
-      "$build/surefire-reports" "$MODE" "$run_id" "$tree" "$mvn_exit" "$PLAN"
+      "$build/surefire-reports" "$MODE" "$run_id" "$tree" "$mvn_exit" "$PLAN" "$MODULE"
 }
 
 # Pre-flight: the untouched reference must be COMPLETE. Otherwise "every control fails" proves nothing.

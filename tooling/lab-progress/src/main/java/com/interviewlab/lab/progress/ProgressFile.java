@@ -1,6 +1,7 @@
 package com.interviewlab.lab.progress;
 
 import com.interviewlab.lab.verify.VerdictReport;
+import com.interviewlab.lab.verify.VerificationScope;
 import java.time.Instant;
 import java.util.Map;
 import java.util.TreeMap;
@@ -52,21 +53,25 @@ public record ProgressFile(int schemaVersion, Map<String, UnitProgress> units) {
     return with(id, unit(id).withSolutionViewed());
   }
 
-  /**
-   * Records an attempt. Its assistance flag must match the unit's current hint and solution
-   * history; prefer {@link #withVerification}, which takes it from there.
-   */
-  public ProgressFile withAttempt(String id, Attempt attempt) {
+  /** Records an attempt. Package-private: callers outside this package go through {@link #withVerification}. */
+  ProgressFile withAttempt(String id, Attempt attempt) {
     return with(id, unit(id).withAttempt(attempt));
   }
 
   /**
-   * Records a verification result through {@link VerdictMapping}, taking the assistance flag from
+   * Records a verification result (Independent Review 003, F-013). The unit is {@code
+   * expected.subject()}, the tier is derived from {@code expected.mode()}, and the report must carry
+   * exactly that scope and the run id that was started, so a result cannot be recorded against a
+   * different unit, tier, or plan than the one it was produced for. The assistance flag comes from
    * the unit's hint and solution history. An UNVERIFIED result changes nothing: this very same
    * object is returned, so it cannot start a unit, complete it, or disturb its mastery.
+   *
+   * @throws EvidenceMismatchException if the report is not evidence for {@code expected}
    */
-  public ProgressFile withVerification(String id, VerdictReport report, Profile profile, Instant at) {
-    return VerdictMapping.attempt(report, profile, at, unit(id).assisted())
+  public ProgressFile withVerification(
+      VerdictReport report, VerificationScope expected, String expectedRunId, Instant at) {
+    String id = expected.subject();
+    return VerdictMapping.attempt(report, expected, expectedRunId, at, unit(id).assisted())
         .map(attempt -> withAttempt(id, attempt))
         .orElse(this);
   }

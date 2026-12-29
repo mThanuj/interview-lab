@@ -35,6 +35,10 @@ An attempt stores its counts as the evidence for its outcome, and a record that 
 
 The mapping is `VerdictMapping` in `lab-progress`. The `assisted` flag of a new attempt is taken from the unit's hint and solution history, not from the caller.
 
+**Evidence must belong to what it is recorded for** (Review 003, F-013, ADR-0010). A result is recorded with `ProgressFile.withVerification(report, expectedScope, expectedRunId, at)`. The unit is `expectedScope.subject()` and the tier comes from `expectedScope.mode()` (`learner-quick` is `QUICK`, `learner-verify` is `FULL`, `learner-stress` is `STRESS`); they are not separate arguments. The report must carry that same scope (unit, mode, digest of the exact plan of required tests) and the run id that was started. So a quick or stress result cannot be recorded as `FULL`, a `reference-verify` result is never progress, one unit's reports cannot complete another, and a result against a smaller plan than the unit requires is refused. A mismatch throws `EvidenceMismatchException` and writes nothing.
+
+**Only established coverage counts as completion.** A `FULL` result is recorded only when its plan is exact, that is, every required test has a known invocation count. A plan with a run-time-generated test (`DYNAMIC`) is refused for the full tier; the curriculum validator rejects such a test in a unit's full plan, so a published unit cannot depend on one.
+
 ## Unit status
 
 - `NOT_STARTED`: no start time and no attempts.

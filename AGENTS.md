@@ -45,8 +45,12 @@ JDK 25 is required; set `JAVA_HOME` to it. Use the Maven Wrapper from the reposi
 | Learner-authored tests are executed | `tooling/scripts/learner-tests-check.sh <module>` |
 | A partial run is never complete | `tooling/scripts/verdict-trust-check.sh <module>` |
 | Controls killed by the completion check | `tooling/scripts/negative-controls.sh <module> learner-verify` |
+| The learner CLI with real Maven | `tooling/scripts/cli-check.sh` |
+| Run the learner CLI | `./lab <command>` (`./lab --help`) |
 
 A verdict also requires every test method the sources declare for that mode (`TestPlanTool`), so a run filtered with `-Dtest` is `UNVERIFIED`. Helpers and oracles belong in classes with no test methods. Give test methods distinct names and declare tests in the class itself; prefer plain `@Test` for completion-critical checks.
+
+Progress records only evidence that belongs to the unit, tier, run, and plan it is recorded for (ADR-0010): use `ProgressFile.withVerification(report, expectedScope, expectedRunId, at)`, never build attempts by hand. Every test class under a module's `src/test/java` must be selected by exactly one unit or declared in `modules/<module>/shared-tests.yaml` with a reason; a parameterized or dynamic test in a unit's full plan fails validation unless its arguments are written out literally.
 
 Verification profiles each build in `target/<profile>` and stamp reports with `lab.run.id`. A verdict is trusted only when the reports carry the run id, mode, and source root the caller asked for (ADR-0008); anything else is `UNVERIFIED`, never progress. A new domain module must copy the POM's stamping properties and per-profile build directories.
 

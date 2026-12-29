@@ -32,6 +32,10 @@ An independent review of baseline `3408b9d` found false COMPLETE verdicts, oracl
 
 A second review of baseline `c6d6fc3` found that completeness was checked per test class, not per test method (F-007), plus progress-model and store integrity gaps (F-008 to F-010), a script test-discovery flaw (F-011), and an ordering and documentation inconsistency (F-012). The resolution is in `docs/reviews/REVIEW_002.md` and ADR-0009. The verification-trust and progress-integrity defects are resolved before Phase 4 continues; the CLI tasks (3 to 6) must use `UnitTestPlan` and `VerdictMapping`.
 
+## Independent Review 003 (during Phase 4 tasks 3 to 6)
+
+A third review of baseline `7e58f81` found that verification evidence was not bound to its unit, tier, run, and plan (F-013), that invocation-index validation was unbounded (F-014), that published test classes no unit selects went unnoticed (F-015), and that run-time-generated tests could become mastery evidence (F-016). The resolution is in `docs/reviews/REVIEW_003.md` and ADR-0010. Phase 4 tasks 3 to 6 (CLI skeleton, read-only commands, action commands, docs and gates) were built in the same change, with the F-013 integration tests in `cli/lab-cli`.
+
 ## Phase 1 — Repository and build foundation
 
 **Goal:** a healthy default build with integrity checks, and nothing learner-facing yet.

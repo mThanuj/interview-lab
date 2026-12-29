@@ -2,7 +2,7 @@
 
 A repository-first Java learning environment for software engineering and interview preparation. Everything you need is in this repository: lessons, starter code, provided tests, hints, and reference solutions.
 
-**Status:** Phases 0 to 3 are approved: build foundation, curriculum infrastructure, and one verified vertical slice (arrays: `DS-ARRAY-001`, `DS-ARRAY-002`). Phase 4 (learning CLI and progress store) is in progress. See `docs/planning/PROGRESS.md` for current evidence and `docs/planning/KNOWN_LIMITATIONS.md` for what is not yet verified.
+**Status:** Phases 0 to 3 are approved: build foundation, curriculum infrastructure, and one verified vertical slice (arrays: `DS-ARRAY-001`, `DS-ARRAY-002`). Phase 4 (learning CLI and progress store) is built and awaiting review. See `docs/planning/PROGRESS.md` for current evidence and `docs/planning/KNOWN_LIMITATIONS.md` for what is not yet verified.
 
 ## Requirements
 
@@ -35,6 +35,25 @@ To check an exercise, use a verification profile. `learner-verify` is the comple
 
 On the unmodified starters it fails by design, and every failure is `NotImplementedYet`. See `docs/testing/TEST_STRATEGY.md` for all profiles and scripts.
 
+## The `lab` command
+
+`./lab` (macOS and Linux) and `lab.cmd` (Windows, not yet verified) wrap the learner CLI. The first run builds it. From the repository root:
+
+```bash
+./lab list                      # units and your status in each
+./lab start DS-ARRAY-001        # where to read and what to implement
+./lab hint DS-ARRAY-001         # next hint (1 to 5); later attempts are marked assisted
+./lab test DS-ARRAY-001         # quick check; passing it does NOT complete the unit
+./lab verify DS-ARRAY-001       # the full check that decides completion
+./lab verify --stress DS-ARRAY-001   # large inputs; never changes completion
+./lab solution DS-ARRAY-001     # asks first; marks the unit assisted
+./lab status DS-ARRAY-001       # your attempts and revision date
+./lab due                       # completed units due for revision
+./lab doctor                    # JDK, Maven Wrapper, curriculum, progress file
+```
+
+Exit codes: 0 success, 1 usage, 2 incomplete, 3 incorrect, 4 environment or an untrusted run (nothing recorded), 5 internal. Progress is the local file `.lab/progress.json`, which is git-ignored; it is never sent anywhere. Add Maven arguments with `LAB_MAVEN_ARGS` (for example `-o` to work offline).
+
 ## Repository layout
 
 ```text
@@ -46,7 +65,7 @@ docs/                planning, testing, curriculum, review reports, architecture
 .github/             CI workflows (public GitHub Actions only)
 ```
 
-The CLI and documentation portal are added in later phases. See `docs/planning/IMPLEMENTATION_PLAN.md`.
+The documentation portal is added in a later phase. See `docs/planning/IMPLEMENTATION_PLAN.md`.
 
 ## Public dependencies only
 

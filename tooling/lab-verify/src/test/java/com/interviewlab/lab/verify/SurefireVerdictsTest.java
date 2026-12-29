@@ -102,7 +102,7 @@ class SurefireVerdictsTest {
       throws IOException {
     return SurefireVerdicts.classify(
         new VerificationRequest(
-            reports, MODE, RUN, SOURCES, plan(required.toArray(String[]::new)), additional, exit));
+            reports, MODE, RUN, SOURCES, "DS-ARRAY-001", plan(required.toArray(String[]::new)), additional, exit));
   }
 
   // ---- the happy paths
@@ -157,7 +157,7 @@ class SurefireVerdictsTest {
     VerdictReport r =
         SurefireVerdicts.classify(
             new VerificationRequest(
-                reports.resolve("nope"), MODE, RUN, SOURCES, plan(A), List.of(), OptionalInt.of(0)));
+                reports.resolve("nope"), MODE, RUN, SOURCES, "DS-ARRAY-001", plan(A), List.of(), OptionalInt.of(0)));
     assertThat(r.verdict()).isEqualTo(Verdict.UNVERIFIED);
   }
 
