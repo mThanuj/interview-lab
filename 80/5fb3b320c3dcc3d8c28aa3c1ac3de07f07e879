@@ -1,0 +1,29 @@
+tooling/scripts/unit-dod-check.sh
+  s_74bfc66aaff808::t_706b5b82481473 268-274,348
+tooling/scripts/unit-dod-fixtures/selftest.sh
+  s_76e4e2e62300c0::t_7ccda1c0c96992 13,67,176-185
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "805fb3b320c3dcc3d8c28aa3c1ac3de07f07e879",
+  "prompts": {},
+  "sessions": {
+    "s_74bfc66aaff808": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a8338262fb31fcbde",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    },
+    "s_76e4e2e62300c0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-ab599fdd2b2c20e3d",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
