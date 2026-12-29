@@ -1,0 +1,29 @@
+tooling/lab-curriculum/src/main/java/com/interviewlab/lab/curriculum/integrity/NonPublicHostScanner.java
+  s_214096f92b8a31::t_1ad7763fb2226f 33-40,47,51-59,63,68,79-83
+tooling/lab-curriculum/src/test/java/com/interviewlab/lab/curriculum/integrity/NonPublicHostScannerTest.java
+  s_74bfc66aaff808::t_78ff7f98256b5b 105-130
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "667e4b6fe4bcdce940d5ca8df37aaf6b2e8e1f36",
+  "prompts": {},
+  "sessions": {
+    "s_214096f92b8a31": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d30b7993-21c1-473a-afff-3e6d289129c0",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    },
+    "s_74bfc66aaff808": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a8338262fb31fcbde",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
