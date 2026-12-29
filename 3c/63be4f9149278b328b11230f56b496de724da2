@@ -1,0 +1,447 @@
+tooling/scripts/BlueprintCheck.java
+  s_74bfc66aaff808::t_17d151d6550194 1-1309
+tooling/scripts/blueprint-check.sh
+  s_74bfc66aaff808::t_9004e24a50eabf 1-49
+tooling/scripts/blueprint-fixtures/BlueprintMutants.java
+  s_74bfc66aaff808::t_c747906f7d1796 1-167
+tooling/scripts/blueprint-fixtures/cases/ambiguous-order-same-prefix-two-topics/blueprint/units.tsv
+  s_76e4e2e62300c0::t_3196fc6b774d8f 1-10
+tooling/scripts/blueprint-fixtures/cases/ambiguous-order-same-prefix-two-topics/expect
+  s_76e4e2e62300c0::t_b147696c5f94bb 1
+tooling/scripts/blueprint-fixtures/cases/archetype-unknown/blueprint/units.tsv
+  s_71f0274702b61a::t_cf791dbf5ce8a4 1-10
+tooling/scripts/blueprint-fixtures/cases/archetype-unknown/expect
+  s_71f0274702b61a::t_209c03306011cb 1
+tooling/scripts/blueprint-fixtures/cases/batch-of-core-unit-out-of-range/args
+  s_214096f92b8a31::t_596496cae52bf9 1
+tooling/scripts/blueprint-fixtures/cases/batch-of-core-unit-out-of-range/blueprint/units.tsv
+  s_214096f92b8a31::t_c97899171d7966 1-10
+tooling/scripts/blueprint-fixtures/cases/batch-of-core-unit-out-of-range/expect
+  s_214096f92b8a31::t_8102d2037c6ec0 1
+tooling/scripts/blueprint-fixtures/cases/batch-of-stretch-unit-before-day-five/blueprint/units.tsv
+  s_214096f92b8a31::t_86dab688aab59c 1-10
+tooling/scripts/blueprint-fixtures/cases/batch-of-stretch-unit-before-day-five/expect
+  s_214096f92b8a31::t_0b07505e569137 1
+tooling/scripts/blueprint-fixtures/cases/blueprint-document-omits-a-unit/blueprint/BLUEPRINT.md
+  s_71f0274702b61a::t_a63233e7e046dc 1-6
+tooling/scripts/blueprint-fixtures/cases/blueprint-document-omits-a-unit/expect
+  s_71f0274702b61a::t_ce47951d923c99 1
+tooling/scripts/blueprint-fixtures/cases/capstone-with-wrong-batch-and-stream/blueprint/BLUEPRINT.md
+  s_71f0274702b61a::t_0dcc3975627d38 1-7
+tooling/scripts/blueprint-fixtures/cases/capstone-with-wrong-batch-and-stream/blueprint/units.tsv
+  s_71f0274702b61a::t_8f142bdac4b9e0 1-11
+tooling/scripts/blueprint-fixtures/cases/capstone-with-wrong-batch-and-stream/coverage/070-concurrency.md
+  s_71f0274702b61a::t_cf362a43245aee 1-7
+tooling/scripts/blueprint-fixtures/cases/capstone-with-wrong-batch-and-stream/expect
+  s_71f0274702b61a::t_952c68211dd956 1-3
+tooling/scripts/blueprint-fixtures/cases/competency-none/blueprint/units.tsv
+  s_71f0274702b61a::t_c51b48bcacb5a2 1-10
+tooling/scripts/blueprint-fixtures/cases/competency-none/expect
+  s_71f0274702b61a::t_f38b7169725ebe 1
+tooling/scripts/blueprint-fixtures/cases/competency-unknown/blueprint/units.tsv
+  s_71f0274702b61a::t_56f7308d12612f 1-10
+tooling/scripts/blueprint-fixtures/cases/competency-unknown/expect
+  s_71f0274702b61a::t_9182dc900b0483 1
+tooling/scripts/blueprint-fixtures/cases/concurrent-archetype-without-harness-need/blueprint/units.tsv
+  s_71f0274702b61a::t_05294fb31f973f 1-10
+tooling/scripts/blueprint-fixtures/cases/concurrent-archetype-without-harness-need/expect
+  s_71f0274702b61a::t_9596b42793087d 1
+tooling/scripts/blueprint-fixtures/cases/core-batch-quota-differs-from-plan/args
+  s_214096f92b8a31::t_c6eef72f149408 1
+tooling/scripts/blueprint-fixtures/cases/core-batch-quota-differs-from-plan/expect
+  s_214096f92b8a31::t_00d1df33986026 1
+tooling/scripts/blueprint-fixtures/cases/core-depends-on-stretch/blueprint/units.tsv
+  s_214096f92b8a31::t_ab3bcc79f034d6 1-10
+tooling/scripts/blueprint-fixtures/cases/core-depends-on-stretch/expect
+  s_214096f92b8a31::t_651305a46e4cc3 1-2
+tooling/scripts/blueprint-fixtures/cases/core-total-differs-from-plan/args
+  s_214096f92b8a31::t_382aa2c0bed5e2 1
+tooling/scripts/blueprint-fixtures/cases/core-total-differs-from-plan/expect
+  s_214096f92b8a31::t_a5acacec9331ff 1-2
+tooling/scripts/blueprint-fixtures/cases/coverage-file-missing/delete
+  s_71f0274702b61a::t_e04efa3570805d 1
+tooling/scripts/blueprint-fixtures/cases/coverage-file-missing/expect
+  s_71f0274702b61a::t_fdbcd017a27557 1
+tooling/scripts/blueprint-fixtures/cases/coverage-row-for-unknown-unit/coverage/020-data-structures.md
+  s_71f0274702b61a::t_b236b7a34ef4b6 1-9
+tooling/scripts/blueprint-fixtures/cases/coverage-row-for-unknown-unit/expect
+  s_71f0274702b61a::t_2a2b715e0a338a 1
+tooling/scripts/blueprint-fixtures/cases/coverage-row-in-the-wrong-domain-file/coverage/020-data-structures.md
+  s_71f0274702b61a::t_7282f8ead6901c 1-7
+tooling/scripts/blueprint-fixtures/cases/coverage-row-in-the-wrong-domain-file/coverage/040-problem-solving.md
+  s_71f0274702b61a::t_50c7f9849de438 1-7
+tooling/scripts/blueprint-fixtures/cases/coverage-row-in-the-wrong-domain-file/expect
+  s_71f0274702b61a::t_0b75c412c48099 1-2
+tooling/scripts/blueprint-fixtures/cases/coverage-row-missing/coverage/020-data-structures.md
+  s_71f0274702b61a::t_aebd88a06e9fe0 1-7
+tooling/scripts/blueprint-fixtures/cases/coverage-row-missing/expect
+  s_71f0274702b61a::t_f9cd91c362f5c5 1
+tooling/scripts/blueprint-fixtures/cases/coverage-status-claims-a-unit-that-does-not-exist/coverage/020-data-structures.md
+  s_71f0274702b61a::t_b9e64c4485467d 1-8
+tooling/scripts/blueprint-fixtures/cases/coverage-status-claims-a-unit-that-does-not-exist/expect
+  s_71f0274702b61a::t_76cc4d22cfefc0 1
+tooling/scripts/blueprint-fixtures/cases/coverage-status-outside-the-vocabulary/coverage/020-data-structures.md
+  s_71f0274702b61a::t_7987d0d0f3e476 1-8
+tooling/scripts/blueprint-fixtures/cases/coverage-status-outside-the-vocabulary/expect
+  s_71f0274702b61a::t_5bc41c07706a92 1
+tooling/scripts/blueprint-fixtures/cases/coverage-unit-listed-twice/coverage/020-data-structures.md
+  s_71f0274702b61a::t_36d33f6564efe4 1-9
+tooling/scripts/blueprint-fixtures/cases/coverage-unit-listed-twice/expect
+  s_71f0274702b61a::t_a6de91bef7d90a 1
+tooling/scripts/blueprint-fixtures/cases/dir-name-illegal/blueprint/units.tsv
+  s_76e4e2e62300c0::t_686abb166a9924 1-10
+tooling/scripts/blueprint-fixtures/cases/dir-name-illegal/expect
+  s_76e4e2e62300c0::t_0a0db853dc04c5 1
+tooling/scripts/blueprint-fixtures/cases/dir-prefix-two-digits/blueprint/units.tsv
+  s_76e4e2e62300c0::t_213941705db8c4 1-10
+tooling/scripts/blueprint-fixtures/cases/dir-prefix-two-digits/expect
+  s_76e4e2e62300c0::t_8dfb359b2074f8 1
+tooling/scripts/blueprint-fixtures/cases/dir-step-not-ten/blueprint/units.tsv
+  s_76e4e2e62300c0::t_02d6f291867786 1-10
+tooling/scripts/blueprint-fixtures/cases/dir-step-not-ten/expect
+  s_76e4e2e62300c0::t_abb4adea49889d 1
+tooling/scripts/blueprint-fixtures/cases/domain-artifact-differs-from-name/blueprint/domains.tsv
+  s_214096f92b8a31::t_9714106301aec5 1-5
+tooling/scripts/blueprint-fixtures/cases/domain-artifact-differs-from-name/expect
+  s_214096f92b8a31::t_bdb1c050b39f2c 1
+tooling/scripts/blueprint-fixtures/cases/domain-base-package-outside-interviewlab/blueprint/domains.tsv
+  s_71f0274702b61a::t_5b5200f6423703 1-5
+tooling/scripts/blueprint-fixtures/cases/domain-base-package-outside-interviewlab/blueprint/units.tsv
+  s_71f0274702b61a::t_0482dc05d1d6f0 1-10
+tooling/scripts/blueprint-fixtures/cases/domain-base-package-outside-interviewlab/expect
+  s_71f0274702b61a::t_ffb820707ac52c 1
+tooling/scripts/blueprint-fixtures/cases/domain-directory-prefix-not-ten/blueprint/domains.tsv
+  s_71f0274702b61a::t_714c0408a8068f 1-5
+tooling/scripts/blueprint-fixtures/cases/domain-directory-prefix-not-ten/blueprint/units.tsv
+  s_71f0274702b61a::t_65353dc9d7a58e 1-10
+tooling/scripts/blueprint-fixtures/cases/domain-directory-prefix-not-ten/coverage/075-concurrency.md
+  s_71f0274702b61a::t_1357602c043f5b 1-6
+tooling/scripts/blueprint-fixtures/cases/domain-directory-prefix-not-ten/delete
+  s_214096f92b8a31::t_c8f63c654c2fec 1
+tooling/scripts/blueprint-fixtures/cases/domain-directory-prefix-not-ten/expect
+  s_214096f92b8a31::t_e03be0498374cf 1
+tooling/scripts/blueprint-fixtures/cases/domain-id-prefix-malformed/blueprint/domains.tsv
+  s_214096f92b8a31::t_539edf545fd308 1-5
+tooling/scripts/blueprint-fixtures/cases/domain-id-prefix-malformed/expect
+  s_214096f92b8a31::t_d86b4d1ef0d44e 1-2
+tooling/scripts/blueprint-fixtures/cases/domain-id-prefix-reused/blueprint/BLUEPRINT.md
+  s_214096f92b8a31::t_54d731bcf03cec 1-6
+tooling/scripts/blueprint-fixtures/cases/domain-id-prefix-reused/blueprint/domains.tsv
+  s_214096f92b8a31::t_f2fcbff48cb753 1-5
+tooling/scripts/blueprint-fixtures/cases/domain-id-prefix-reused/blueprint/units.tsv
+  s_214096f92b8a31::t_58d93d9f1b52da 1-10
+tooling/scripts/blueprint-fixtures/cases/domain-id-prefix-reused/coverage/070-concurrency.md
+  s_214096f92b8a31::t_52eb21a68b130e 1-6
+tooling/scripts/blueprint-fixtures/cases/domain-id-prefix-reused/expect
+  s_214096f92b8a31::t_6d4ae20bf631d9 1
+tooling/scripts/blueprint-fixtures/cases/domain-listed-twice/blueprint/domains.tsv
+  s_214096f92b8a31::t_e8bde27dfe4951 1-6
+tooling/scripts/blueprint-fixtures/cases/domain-listed-twice/expect
+  s_214096f92b8a31::t_8b7fd6440e8b9b 1
+tooling/scripts/blueprint-fixtures/cases/domain-module-differs-from-directory/blueprint/domains.tsv
+  s_214096f92b8a31::t_a977745c997167 1-5
+tooling/scripts/blueprint-fixtures/cases/domain-module-differs-from-directory/expect
+  s_214096f92b8a31::t_9ea517d2a74326 1-2
+tooling/scripts/blueprint-fixtures/cases/domain-name-differs-from-directory/blueprint/domains.tsv
+  s_71f0274702b61a::t_9b1abdf77266a7 1-5
+tooling/scripts/blueprint-fixtures/cases/domain-name-differs-from-directory/expect
+  s_71f0274702b61a::t_5abc3679ca8698 1
+tooling/scripts/blueprint-fixtures/cases/domain-rows-not-in-domain-order/blueprint/units.tsv
+  s_76e4e2e62300c0::t_878cb910a44115 1-10
+tooling/scripts/blueprint-fixtures/cases/domain-rows-not-in-domain-order/expect
+  s_76e4e2e62300c0::t_26189392439390 1
+tooling/scripts/blueprint-fixtures/cases/domain-specs-malformed/blueprint/domains.tsv
+  s_71f0274702b61a::t_2302bc63f149ca 1-5
+tooling/scripts/blueprint-fixtures/cases/domain-specs-malformed/expect
+  s_71f0274702b61a::t_838de3a0cccf80 1-2
+tooling/scripts/blueprint-fixtures/cases/domain-unknown-to-the-blueprint/blueprint/units.tsv
+  s_214096f92b8a31::t_cb7a7bab3694da 1-10
+tooling/scripts/blueprint-fixtures/cases/domain-unknown-to-the-blueprint/expect
+  s_214096f92b8a31::t_2013708d4b1374 1-2
+tooling/scripts/blueprint-fixtures/cases/domain-without-any-unit/blueprint/domains.tsv
+  s_71f0274702b61a::t_8a6739c4043f7a 1-6
+tooling/scripts/blueprint-fixtures/cases/domain-without-any-unit/expect
+  s_71f0274702b61a::t_b986bcbb1dde5a 1-2
+tooling/scripts/blueprint-fixtures/cases/domain-without-core-units/args
+  s_71f0274702b61a::t_642ae58f2a8769 1
+tooling/scripts/blueprint-fixtures/cases/domain-without-core-units/blueprint/units.tsv
+  s_71f0274702b61a::t_f9e4b921551850 1-10
+tooling/scripts/blueprint-fixtures/cases/domain-without-core-units/expect
+  s_71f0274702b61a::t_52623cbcb349b2 1
+tooling/scripts/blueprint-fixtures/cases/dup-dir/blueprint/BLUEPRINT.md
+  s_45422040ae70ee::t_744cdf124a3337 1-7
+tooling/scripts/blueprint-fixtures/cases/dup-dir/blueprint/units.tsv
+  s_45422040ae70ee::t_03fc78909f2a2c 1-11
+tooling/scripts/blueprint-fixtures/cases/dup-dir/coverage/020-data-structures.md
+  s_45422040ae70ee::t_8fff7d219efb53 1-9
+tooling/scripts/blueprint-fixtures/cases/dup-dir/expect
+  s_45422040ae70ee::t_896e2d96b0fed7 1-2
+tooling/scripts/blueprint-fixtures/cases/dup-id/blueprint/units.tsv
+  s_45422040ae70ee::t_ff09420de6ebe6 1-11
+tooling/scripts/blueprint-fixtures/cases/dup-id/expect
+  s_45422040ae70ee::t_76a1f518af9c2d 1
+tooling/scripts/blueprint-fixtures/cases/dup-package/blueprint/BLUEPRINT.md
+  s_45422040ae70ee::t_cb210f39d43e6b 1-7
+tooling/scripts/blueprint-fixtures/cases/dup-package/blueprint/units.tsv
+  s_45422040ae70ee::t_56511a420ff101 1-11
+tooling/scripts/blueprint-fixtures/cases/dup-package/coverage/020-data-structures.md
+  s_45422040ae70ee::t_7094d23c4c3f5f 1-9
+tooling/scripts/blueprint-fixtures/cases/dup-package/expect
+  s_45422040ae70ee::t_626de5d0b7e46b 1
+tooling/scripts/blueprint-fixtures/cases/effort-malformed/blueprint/units.tsv
+  s_71f0274702b61a::t_82f89422aea65f 1-10
+tooling/scripts/blueprint-fixtures/cases/effort-malformed/expect
+  s_71f0274702b61a::t_0dab845bb428e2 1
+tooling/scripts/blueprint-fixtures/cases/exercise-id-wrong/blueprint/units.tsv
+  s_76e4e2e62300c0::t_e34ffb2988ed14 1-10
+tooling/scripts/blueprint-fixtures/cases/exercise-id-wrong/expect
+  s_76e4e2e62300c0::t_bcb4aaaf98b761 1
+tooling/scripts/blueprint-fixtures/cases/existing-unit-missing-on-disk/delete
+  s_214096f92b8a31::t_534d8f1853a973 1
+tooling/scripts/blueprint-fixtures/cases/existing-unit-missing-on-disk/expect
+  s_214096f92b8a31::t_cd9c24335fed92 1-2
+tooling/scripts/blueprint-fixtures/cases/existing-units-differ-from-plan/args
+  s_214096f92b8a31::t_e32562f5ae19fb 1
+tooling/scripts/blueprint-fixtures/cases/existing-units-differ-from-plan/expect
+  s_214096f92b8a31::t_a4294c4b399529 1
+tooling/scripts/blueprint-fixtures/cases/id-malformed/blueprint/BLUEPRINT.md
+  s_76e4e2e62300c0::t_100b46fce59d70 1-6
+tooling/scripts/blueprint-fixtures/cases/id-malformed/blueprint/units.tsv
+  s_76e4e2e62300c0::t_754aa3c410c407 1-10
+tooling/scripts/blueprint-fixtures/cases/id-malformed/coverage/020-data-structures.md
+  s_76e4e2e62300c0::t_0a3be9df1edac2 1-8
+tooling/scripts/blueprint-fixtures/cases/id-malformed/expect
+  s_76e4e2e62300c0::t_cd9083d950068d 1-2
+tooling/scripts/blueprint-fixtures/cases/id-wrong-prefix-for-domain/blueprint/BLUEPRINT.md
+  s_76e4e2e62300c0::t_bc1037b051f7e9 1-6
+tooling/scripts/blueprint-fixtures/cases/id-wrong-prefix-for-domain/blueprint/units.tsv
+  s_76e4e2e62300c0::t_846f9a763a338c 1-10
+tooling/scripts/blueprint-fixtures/cases/id-wrong-prefix-for-domain/coverage/020-data-structures.md
+  s_76e4e2e62300c0::t_79b1334923c7e9 1-8
+tooling/scripts/blueprint-fixtures/cases/id-wrong-prefix-for-domain/expect
+  s_76e4e2e62300c0::t_4255f09439d9b2 1
+tooling/scripts/blueprint-fixtures/cases/level-not-canonical/blueprint/units.tsv
+  s_76e4e2e62300c0::t_b8bd9004987b3b 1-10
+tooling/scripts/blueprint-fixtures/cases/level-not-canonical/expect
+  s_214096f92b8a31::t_2f76861eb8ce1a 1
+tooling/scripts/blueprint-fixtures/cases/level-prefix-out-of-sequence/blueprint/units.tsv
+  s_214096f92b8a31::t_3ffcd4beec2e57 1-10
+tooling/scripts/blueprint-fixtures/cases/level-prefix-out-of-sequence/expect
+  s_214096f92b8a31::t_ba059e5738adbe 1
+tooling/scripts/blueprint-fixtures/cases/loader-id-pattern-lacks-the-capstone-prefix-strict/args
+  s_71f0274702b61a::t_b1aedf7a978a7f 1
+tooling/scripts/blueprint-fixtures/cases/loader-id-pattern-lacks-the-capstone-prefix-strict/blueprint/BLUEPRINT.md
+  s_71f0274702b61a::t_19baf36c1d001c 1-7
+tooling/scripts/blueprint-fixtures/cases/loader-id-pattern-lacks-the-capstone-prefix-strict/blueprint/units.tsv
+  s_71f0274702b61a::t_42c43c964ddb36 1-11
+tooling/scripts/blueprint-fixtures/cases/loader-id-pattern-lacks-the-capstone-prefix-strict/coverage/070-concurrency.md
+  s_71f0274702b61a::t_ba0799e9239289 1-7
+tooling/scripts/blueprint-fixtures/cases/loader-id-pattern-lacks-the-capstone-prefix-strict/expect
+  s_71f0274702b61a::t_c7e0f2da612786 1
+tooling/scripts/blueprint-fixtures/cases/loader-id-pattern-lacks-the-capstone-prefix/blueprint/BLUEPRINT.md
+  s_71f0274702b61a::t_a2883f02d36e66 1-7
+tooling/scripts/blueprint-fixtures/cases/loader-id-pattern-lacks-the-capstone-prefix/blueprint/units.tsv
+  s_71f0274702b61a::t_8ed4b58f05354d 1-11
+tooling/scripts/blueprint-fixtures/cases/loader-id-pattern-lacks-the-capstone-prefix/coverage/070-concurrency.md
+  s_71f0274702b61a::t_d733c3392f1f6b 1-7
+tooling/scripts/blueprint-fixtures/cases/loader-id-pattern-lacks-the-capstone-prefix/expect
+  s_71f0274702b61a::t_6aee7ace691d84 1
+tooling/scripts/blueprint-fixtures/cases/loader-source-unreadable/args
+  s_71f0274702b61a::t_50c0cd9a7a759d 1
+tooling/scripts/blueprint-fixtures/cases/loader-source-unreadable/expect
+  s_71f0274702b61a::t_510e728c7dc485 1
+tooling/scripts/blueprint-fixtures/cases/module-differs-from-domain/blueprint/units.tsv
+  s_214096f92b8a31::t_64f0d8030ae32c 1-10
+tooling/scripts/blueprint-fixtures/cases/module-differs-from-domain/expect
+  s_214096f92b8a31::t_a74512936062a9 1
+tooling/scripts/blueprint-fixtures/cases/need-not-in-vocabulary/blueprint/units.tsv
+  s_76e4e2e62300c0::t_7c081a98b1f38a 1-10
+tooling/scripts/blueprint-fixtures/cases/need-not-in-vocabulary/expect
+  s_76e4e2e62300c0::t_1cb97ccaf5716e 1-2
+tooling/scripts/blueprint-fixtures/cases/objective-too-short/blueprint/units.tsv
+  s_71f0274702b61a::t_495d921859a568 1-10
+tooling/scripts/blueprint-fixtures/cases/objective-too-short/expect
+  s_71f0274702b61a::t_14cb2259ae6b76 1
+tooling/scripts/blueprint-fixtures/cases/objectives-four/blueprint/units.tsv
+  s_71f0274702b61a::t_e39077013b6786 1-10
+tooling/scripts/blueprint-fixtures/cases/objectives-four/expect
+  s_71f0274702b61a::t_93af8a40356746 1
+tooling/scripts/blueprint-fixtures/cases/objectives-none/blueprint/units.tsv
+  s_71f0274702b61a::t_45cd178e48abfa 1-10
+tooling/scripts/blueprint-fixtures/cases/objectives-none/expect
+  s_71f0274702b61a::t_871e194021ea8c 1
+tooling/scripts/blueprint-fixtures/cases/overlapping-package/blueprint/BLUEPRINT.md
+  s_45422040ae70ee::t_1b0881c4a5c291 1-7
+tooling/scripts/blueprint-fixtures/cases/overlapping-package/blueprint/units.tsv
+  s_76e4e2e62300c0::t_7163864c631b5c 1-11
+tooling/scripts/blueprint-fixtures/cases/overlapping-package/coverage/020-data-structures.md
+  s_76e4e2e62300c0::t_1765f8e58853f6 1-9
+tooling/scripts/blueprint-fixtures/cases/overlapping-package/expect
+  s_76e4e2e62300c0::t_26eac33c1bcdc9 1
+tooling/scripts/blueprint-fixtures/cases/package-differs-from-directories/blueprint/units.tsv
+  s_214096f92b8a31::t_ecd90ef5a93ca8 1-10
+tooling/scripts/blueprint-fixtures/cases/package-differs-from-directories/expect
+  s_214096f92b8a31::t_99699eddea7ed7 1
+tooling/scripts/blueprint-fixtures/cases/package-has-hyphen/blueprint/units.tsv
+  s_214096f92b8a31::t_3410d0def2f664 1-10
+tooling/scripts/blueprint-fixtures/cases/package-has-hyphen/expect
+  s_214096f92b8a31::t_cde05fcc47caa8 1
+tooling/scripts/blueprint-fixtures/cases/package-prefix-digits-differ-from-directory/blueprint/units.tsv
+  s_214096f92b8a31::t_0cc2279c7393dc 1-10
+tooling/scripts/blueprint-fixtures/cases/package-prefix-digits-differ-from-directory/expect
+  s_214096f92b8a31::t_421dd8cc208e24 1
+tooling/scripts/blueprint-fixtures/cases/package-segment-is-keyword/blueprint/domains.tsv
+  s_214096f92b8a31::t_83b0dd8ea7bcd3 1-5
+tooling/scripts/blueprint-fixtures/cases/package-segment-is-keyword/blueprint/units.tsv
+  s_214096f92b8a31::t_15497184176382 1-10
+tooling/scripts/blueprint-fixtures/cases/package-segment-is-keyword/expect
+  s_214096f92b8a31::t_4dafe2a3c94afd 1
+tooling/scripts/blueprint-fixtures/cases/package-segment-starts-with-digit/blueprint/units.tsv
+  s_214096f92b8a31::t_95c6f714c71a77 1-10
+tooling/scripts/blueprint-fixtures/cases/package-segment-starts-with-digit/expect
+  s_214096f92b8a31::t_6274f756fcaf3e 1
+tooling/scripts/blueprint-fixtures/cases/pattern-not-in-vocabulary/blueprint/units.tsv
+  s_214096f92b8a31::t_6df9e7f6e686e7 1-10
+tooling/scripts/blueprint-fixtures/cases/pattern-not-in-vocabulary/expect
+  s_76e4e2e62300c0::t_b53cd825365e45 1
+tooling/scripts/blueprint-fixtures/cases/prereq-cycle/blueprint/units.tsv
+  s_214096f92b8a31::t_214f4138354d59 1-10
+tooling/scripts/blueprint-fixtures/cases/prereq-cycle/expect
+  s_214096f92b8a31::t_5cce1ad15207e7 1
+tooling/scripts/blueprint-fixtures/cases/prereq-in-later-batch/blueprint/units.tsv
+  s_214096f92b8a31::t_53a9cdb3101f59 1-10
+tooling/scripts/blueprint-fixtures/cases/prereq-in-later-batch/expect
+  s_214096f92b8a31::t_63f80ace986163 1
+tooling/scripts/blueprint-fixtures/cases/prereq-listed-twice/blueprint/units.tsv
+  s_71f0274702b61a::t_9e7a701237fd83 1-10
+tooling/scripts/blueprint-fixtures/cases/prereq-listed-twice/expect
+  s_71f0274702b61a::t_e1ad1b36aeae44 1
+tooling/scripts/blueprint-fixtures/cases/prereq-same-batch-other-stream/blueprint/units.tsv
+  s_214096f92b8a31::t_0064973fb48c4e 1-10
+tooling/scripts/blueprint-fixtures/cases/prereq-same-batch-other-stream/expect
+  s_214096f92b8a31::t_ffdf08096ecf99 1
+tooling/scripts/blueprint-fixtures/cases/prereq-self/blueprint/units.tsv
+  s_214096f92b8a31::t_12b26be7f9c4f3 1-10
+tooling/scripts/blueprint-fixtures/cases/prereq-self/expect
+  s_214096f92b8a31::t_7a04e89a41ad5c 1
+tooling/scripts/blueprint-fixtures/cases/prereq-unknown/blueprint/units.tsv
+  s_214096f92b8a31::t_8f0d70e7f8aebb 1-10
+tooling/scripts/blueprint-fixtures/cases/prereq-unknown/expect
+  s_214096f92b8a31::t_b4552464e31263 1
+tooling/scripts/blueprint-fixtures/cases/problem-solving-unit-without-pattern/blueprint/units.tsv
+  s_76e4e2e62300c0::t_0b88109586d8ce 1-10
+tooling/scripts/blueprint-fixtures/cases/problem-solving-unit-without-pattern/expect
+  s_76e4e2e62300c0::t_fbf8d8dbaf2ab3 1
+tooling/scripts/blueprint-fixtures/cases/rows-out-of-curriculum-order/blueprint/units.tsv
+  s_76e4e2e62300c0::t_539435b98e801f 1-10
+tooling/scripts/blueprint-fixtures/cases/rows-out-of-curriculum-order/expect
+  s_76e4e2e62300c0::t_01f8f799691f8c 1
+tooling/scripts/blueprint-fixtures/cases/spec-section-malformed/blueprint/units.tsv
+  s_71f0274702b61a::t_dae226c120a1f7 1-10
+tooling/scripts/blueprint-fixtures/cases/spec-section-malformed/expect
+  s_71f0274702b61a::t_1437d7e00cd401 1
+tooling/scripts/blueprint-fixtures/cases/spec-section-not-the-domains/blueprint/units.tsv
+  s_71f0274702b61a::t_14606305130faa 1-10
+tooling/scripts/blueprint-fixtures/cases/spec-section-not-the-domains/expect
+  s_71f0274702b61a::t_95cfe145d17b80 1
+tooling/scripts/blueprint-fixtures/cases/stream-unknown/blueprint/units.tsv
+  s_214096f92b8a31::t_c5fcc119115d66 1-10
+tooling/scripts/blueprint-fixtures/cases/stream-unknown/expect
+  s_214096f92b8a31::t_eda1f365364f93 1
+tooling/scripts/blueprint-fixtures/cases/tier-unknown/blueprint/units.tsv
+  s_71f0274702b61a::t_fbcc6602b736c8 1-10
+tooling/scripts/blueprint-fixtures/cases/tier-unknown/expect
+  s_71f0274702b61a::t_bccf02b1403b77 1
+tooling/scripts/blueprint-fixtures/cases/title-empty/blueprint/units.tsv
+  s_214096f92b8a31::t_8b3a97f805b218 1-10
+tooling/scripts/blueprint-fixtures/cases/title-empty/expect
+  s_214096f92b8a31::t_efcb35434eabc3 1
+tooling/scripts/blueprint-fixtures/cases/topic-prefix-differs-between-levels/blueprint/units.tsv
+  s_76e4e2e62300c0::t_5d375106590128 1-10
+tooling/scripts/blueprint-fixtures/cases/topic-prefix-differs-between-levels/expect
+  s_76e4e2e62300c0::t_67952a0fe44389 1
+tooling/scripts/blueprint-fixtures/cases/units-file-missing/delete
+  s_71f0274702b61a::t_3636df936a3e00 1
+tooling/scripts/blueprint-fixtures/cases/units-file-missing/expect
+  s_71f0274702b61a::t_2a1125f6968b2c 1
+tooling/scripts/blueprint-fixtures/cases/units-header-renamed/blueprint/units.tsv
+  s_214096f92b8a31::t_d98630dd2d3994 1-10
+tooling/scripts/blueprint-fixtures/cases/units-header-renamed/expect
+  s_214096f92b8a31::t_6d9beb594a9d18 1
+tooling/scripts/blueprint-fixtures/cases/units-row-with-too-few-columns/blueprint/units.tsv
+  s_214096f92b8a31::t_1d2e41776440a0 1-9
+tooling/scripts/blueprint-fixtures/cases/units-row-with-too-few-columns/expect
+  s_214096f92b8a31::t_9c79eab5db815c 1
+tooling/scripts/blueprint-fixtures/cases/vocabulary-kind-unknown/blueprint/vocabulary.tsv
+  s_214096f92b8a31::t_1abcfe1c672567 1-5
+tooling/scripts/blueprint-fixtures/cases/vocabulary-kind-unknown/expect
+  s_214096f92b8a31::t_a23e02c68bca8d 1
+tooling/scripts/blueprint-fixtures/generate-cases.sh
+  s_45422040ae70ee::t_84c7f4b14d803f 1-464
+tooling/scripts/blueprint-fixtures/mutants.tsv
+  s_71f0274702b61a::t_51177bef250c5d 1-65
+tooling/scripts/blueprint-fixtures/valid/blueprint/BLUEPRINT.md
+  s_45422040ae70ee::t_f9123bb04d2243 1-6
+tooling/scripts/blueprint-fixtures/valid/blueprint/domains.tsv
+  s_74bfc66aaff808::t_480d8ce0930db3 1-5
+tooling/scripts/blueprint-fixtures/valid/blueprint/units.tsv
+  s_45422040ae70ee::t_5b6ed874386f49 1-10
+tooling/scripts/blueprint-fixtures/valid/blueprint/vocabulary.tsv
+  s_74bfc66aaff808::t_16a3834ec56d15 1-5
+tooling/scripts/blueprint-fixtures/valid/coverage/020-data-structures.md
+  s_45422040ae70ee::t_3058d1ce488f4c 1-8
+tooling/scripts/blueprint-fixtures/valid/coverage/040-problem-solving.md
+  s_45422040ae70ee::t_1a722dd1b98c62 1-6
+tooling/scripts/blueprint-fixtures/valid/coverage/070-concurrency.md
+  s_45422040ae70ee::t_acc3df4acf4bf4 1-6
+tooling/scripts/blueprint-fixtures/valid/curriculum/020-data-structures/010-foundation/010-arrays/010-fundamentals/010-array-basics/unit.yaml
+  s_45422040ae70ee::t_a2925a25c4253d 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "3c63be4f9149278b328b11230f56b496de724da2",
+  "prompts": {},
+  "sessions": {
+    "s_214096f92b8a31": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d30b7993-21c1-473a-afff-3e6d289129c0",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    },
+    "s_45422040ae70ee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a4430ee364b475136",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    },
+    "s_71f0274702b61a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a5bbe12116d8b6b50",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    },
+    "s_74bfc66aaff808": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a8338262fb31fcbde",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    },
+    "s_76e4e2e62300c0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-ab599fdd2b2c20e3d",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
