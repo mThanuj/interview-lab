@@ -1,0 +1,19 @@
+docs/curriculum/blueprint/BLUEPRINT.md
+  s_71f0274702b61a::t_6e710e569ac008 293
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "a162fc0dbf8ff10141493de73ddcb13470201782",
+  "prompts": {},
+  "sessions": {
+    "s_71f0274702b61a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a5bbe12116d8b6b50",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
