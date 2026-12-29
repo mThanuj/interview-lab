@@ -10,6 +10,7 @@
 #        selftest.sh --with-maven   also run the cases that need real Maven (minutes), with MAVEN_ARGS
 #                                   passed through (for example MAVEN_ARGS=-o)
 #        selftest.sh --only-maven   run only those cases
+#        SELFTEST_ONLY=<text> selftest.sh   run only the cases whose name contains the text
 set -u
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -63,6 +64,7 @@ failing_steps() {
 run_case() {
   local name="$1" tree="$2" id="$3" steps="$4" exit_code="$5" phrase="$6"
   shift 6
+  if [ -n "${SELFTEST_ONLY:-}" ] && [[ "$name" != *"$SELFTEST_ONLY"* ]]; then return 0; fi
   local out="$WORK/$(printf '%s' "$name" | tr -c 'A-Za-z0-9' '_').out" code
   "$CHECK" "$id" --root "$tree" "$@" >"$out" 2>&1
   code=$?
@@ -170,6 +172,16 @@ run_case "the README is missing" "$T" $U2 "3" 1 "README.md" --fast
 T="$(make_tree blueprint-package-differs)"; patch_f021 "$T" $U2 $P2
 perl -pi -e 's/\bt010_arrays\.s020_traversal\b/t010_arrays.s020_traversal_x/ if /^DS-ARRAY-002\t/' "$T/docs/curriculum/blueprint/units.tsv"
 run_case "unit.yaml and the blueprint disagree on the package" "$T" $U2 "3 4" 1 "the package" --fast
+
+# ---- archetype N: only the documents are required, and the reference analysis must exist
+
+T="$(make_tree archetype-n)"; patch_f021 "$T" $U2 $P2
+awk -F'\t' -v OFS='\t' '$1 == "DS-ARRAY-002" { $17 = "N" } { print }' "$T/docs/curriculum/blueprint/units.tsv" > "$T/units.new"
+mv "$T/units.new" "$T/docs/curriculum/blueprint/units.tsv"
+run_case "an archetype N unit without its reference analysis" "$T" $U2 "8" 1 "reference analysis" --fast
+mkdir -p "$T/reference-solutions/020-data-structures/assessments"
+printf '# Reference analysis\n\nThe assumptions, the analysis, the alternatives, and the rubric.\n' > "$T/reference-solutions/020-data-structures/assessments/$U2.md"
+run_case "an archetype N unit with its reference analysis" "$T" $U2 "" 0 "RESULT: PASS" --fast
 
 # ---- the conditional lab docs check: a stub command stands in for the portal's
 

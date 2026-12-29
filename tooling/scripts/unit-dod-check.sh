@@ -265,7 +265,13 @@ else
     else
       BASE="$TOOLS" # a partial tree (a test fixture): the full build tree from this repository, with the unit's files laid over it
     fi
-    (cd "$BASE" && tar -cf - --exclude=.git --exclude=.claude --exclude=target --exclude=.lab --exclude=node_modules .) | (cd "$COPY" && tar -xf -)
+    # the build tree: what Maven and the scripts need, not version control, learner progress, or build output
+    entries=""
+    for e in pom.xml mvnw mvnw.cmd .mvn lab lab.cmd cli tooling modules reference-solutions curriculum docs; do
+      [ -e "$BASE/$e" ] && entries="$entries $e"
+    done
+    # shellcheck disable=SC2086
+    (cd "$BASE" && tar -cf - --exclude=target $entries) | (cd "$COPY" && tar -xf -)
     if [ "$BASE" != "$REPO" ]; then
       for d in docs/curriculum curriculum "modules/$BP_MODULE/src" "reference-solutions/$BP_MODULE"; do
         rm -rf "$COPY/$d"
@@ -339,7 +345,7 @@ for d in $DOCS; do
   rel="${d#"$UNIT_DIR"/}"
   while IFS= read -r hit; do
     fail "$rel:$hit has a developer-specific absolute path; use a placeholder or a repository-relative path"
-  done < <(grep -nE '(/Users/[A-Za-z0-9._-]+|/home/[A-Za-z0-9._-]+|[A-Za-z]:\\Users\\|/private/var/)' "$d" 2>/dev/null | cut -d: -f1)
+  done < <(grep -nE '(/U[s]ers/[A-Za-z0-9._-]+|/ho[m]e/[A-Za-z0-9._-]+|[A-Za-z]:\\Users\\|/private/var/)' "$d" 2>/dev/null | cut -d: -f1)
   while IFS= read -r hit; do
     fail "$rel:$hit uses the module-wide learner command (-P learner-... with -pl modules/...); the learner command is ./lab verify $ID (F-021)"
   done < <(grep -nE -- '-P[ =]?learner-[a-z]*.*-pl[ =]?modules/|-pl[ =]?modules/.*-P[ =]?learner-' "$d" 2>/dev/null | cut -d: -f1)
