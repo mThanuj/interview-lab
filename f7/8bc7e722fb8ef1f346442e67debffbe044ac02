@@ -1,0 +1,23 @@
+cli/lab-cli/src/test/java/com/interviewlab/lab/cli/FakeMaven.java
+  s_214096f92b8a31::t_55283b91ff1623 112-115,117,119,134-143,148
+cli/lab-cli/src/test/java/com/interviewlab/lab/cli/LabCliTest.java
+  s_214096f92b8a31::t_2f0a45f4917d7e 160
+tooling/lab-curriculum/src/test/java/com/interviewlab/lab/curriculum/validate/UnitTestPlanTest.java
+  s_214096f92b8a31::t_6d0afb30ce7ed9 80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "f78bc7e722fb8ef1f346442e67debffbe044ac02",
+  "prompts": {},
+  "sessions": {
+    "s_214096f92b8a31": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d30b7993-21c1-473a-afff-3e6d289129c0",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
