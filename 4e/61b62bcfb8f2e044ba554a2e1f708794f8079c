@@ -1,0 +1,19 @@
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/DocChecksRealRepositoryTest.java
+  s_214096f92b8a31::t_3e7215aafaab61 35,40-65
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "4e61b62bcfb8f2e044ba554a2e1f708794f8079c",
+  "prompts": {},
+  "sessions": {
+    "s_214096f92b8a31": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d30b7993-21c1-473a-afff-3e6d289129c0",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
