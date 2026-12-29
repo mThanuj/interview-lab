@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * Collects, from the repository, what {@link SpoilerAudit} needs (Phase 5, Task 6, F-023 item 8):
@@ -21,6 +22,9 @@ import java.util.Set;
  *       hint, under any declared name and any directory called {@code hints}; template hints are
  *       placeholders and are not secrets), and every line of a reference overlay file whose normalised text
  *       is not a line of the starter at the same path;
+ *   <li>the assessment answer keys (D-064): every non-blank line of every tracked file under {@code
+ *       reference-solutions/<module>/assessments/}, at any depth ({@link #ANSWER_KEYS}, the extension point
+ *       for answer keys: another place that holds answers is one more pattern there);
  *   <li>the published sources: the pages the policy publishes, and the {@code unit.yaml} of each tracked
  *       unit, because the unit panel is built from it;
  *   <li>the paths the site may show: every tracked file.
@@ -33,6 +37,14 @@ final class SpoilerAuditSecrets {
 
   /** What the audit needs from the repository. */
   record Collected(List<SpoilerAudit.Secret> secrets, List<String> publishedSourceTexts, List<String> visiblePaths) {}
+
+  /**
+   * Where answer keys live: a tracked file whose path matches one of these is entirely secret. The
+   * assessment's reference explanation moves out of {@code assessment.md} into {@code
+   * reference-solutions/<module>/assessments/<unit-id>.md} (D-064); no such file exists yet, and the day
+   * one does it is covered. Matched without regard to case, like the policy's exclusion names.
+   */
+  static final List<Pattern> ANSWER_KEYS = List.of(Pattern.compile("(?i)reference-solutions/[^/]+/assessments/.+"));
 
   private SpoilerAuditSecrets() {}
 
@@ -52,6 +64,12 @@ final class SpoilerAuditSecrets {
           published.add(text);
         }
       } else if (decision.kind() == PublicationPolicy.Kind.EXCLUDED && decision.reason().equals("hint")) {
+        addLines(secrets, path, read(repoRoot, path), null);
+      }
+    }
+
+    for (String path : tracked.files()) {
+      if (ANSWER_KEYS.stream().anyMatch(key -> key.matcher(path).matches())) {
         addLines(secrets, path, read(repoRoot, path), null);
       }
     }
