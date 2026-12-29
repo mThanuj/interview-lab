@@ -123,4 +123,119 @@ class LinkResolverTest {
     assertThat(result.violations()).isEmpty();
     assertThat(page(result, "docs/a.md").html()).contains("A <code>modules/m/A.java</code>").doesNotContain("<a href=\"../modules");
   }
+
+  // ---- Gap 1: respelled publication roots. Each test says which branch ran on this file system.
+
+  private static boolean sameFile(RepoFixture repo, String respelled) {
+    return Files.exists(repo.root().resolve(respelled));
+  }
+
+  @Test
+  void aLinkWithARespelledRootLinksToThePageUnderItsCanonicalSpelling() throws Exception {
+    RepoFixture repo = repo().write("docs/b.md", "# B\n\n## Sec\n").write("docs/a.md", "# T\n\n[x](../DOCS/B.md#sec) and [y](../Docs/b.md)\n");
+    SiteRenderer.Result result = render(repo);
+    String html = page(result, "docs/a.md").html();
+    if (sameFile(repo, "DOCS/B.md")) {
+      // Case-insensitive file system: the real file is the page docs/b.md, so the link goes to it, anchor checked against it.
+      assertThat(result.violations()).isEmpty();
+      assertThat(html).contains("href=\"b.html#sec\"").contains("href=\"b.html\"");
+    } else {
+      // Case-sensitive file system: neither spelling names a file.
+      assertThat(codes(result)).containsExactly("BROKEN_LINK", "BROKEN_LINK");
+    }
+  }
+
+  @Test
+  void aRespelledAnchorIsStillCheckedAgainstTheRealPage() throws Exception {
+    RepoFixture repo = repo().write("docs/b.md", "# B\n").write("docs/a.md", "# T\n\n[x](../DOCS/B.md#nope)\n");
+    SiteRenderer.Result result = render(repo);
+    if (sameFile(repo, "DOCS/B.md")) {
+      assertThat(codes(result)).containsExactly("BROKEN_ANCHOR");
+    } else {
+      assertThat(codes(result)).containsExactly("BROKEN_LINK");
+    }
+  }
+
+  @Test
+  void aRespelledDirectoryLinkGoesToTheCanonicalReadmePage() throws Exception {
+    RepoFixture repo = repo().write("curriculum/c/README.md", "# C\n").write("docs/a.md", "# T\n\n[d](../CURRICULUM/c/)\n");
+    SiteRenderer.Result result = render(repo);
+    if (sameFile(repo, "CURRICULUM/c/README.md")) {
+      assertThat(result.violations()).isEmpty();
+      assertThat(page(result, "docs/a.md").html()).contains("href=\"../curriculum/c/index.html\"");
+    } else {
+      assertThat(codes(result)).containsExactly("BROKEN_LINK");
+    }
+  }
+
+  @Test
+  void aRespelledLinkToAHintIsShownByItsCanonicalPathAndNeverRead() throws Exception {
+    RepoFixture repo = repo().write("curriculum/x/hints/1.md", "SENTINEL-HINT-TEXT").write("docs/a.md", "# T\n\n[h](../CURRICULUM/X/HINTS/1.md)\n");
+    SiteRenderer.Result result = render(repo);
+    SiteRenderer.RenderedPage p = page(result, "docs/a.md");
+    if (sameFile(repo, "CURRICULUM/X/HINTS/1.md")) {
+      assertThat(result.violations()).isEmpty();
+      assertThat(p.html()).contains("<code>curriculum/x/hints/1.md</code>").doesNotContain("<a ");
+    } else {
+      assertThat(codes(result)).containsExactly("BROKEN_LINK");
+    }
+    assertThat(p.html()).doesNotContain("SENTINEL");
+    assertThat(p.text()).doesNotContain("SENTINEL");
+  }
+
+  @Test
+  void aRespelledLinkToAFileOutsideTheRootsIsShownByItsCanonicalPath() throws Exception {
+    RepoFixture repo = repo().write("modules/m/A.java", "class A {}").write("docs/a.md", "# T\n\n[A](../MODULES/m/A.JAVA)\n");
+    SiteRenderer.Result result = render(repo);
+    if (sameFile(repo, "MODULES/m/A.JAVA")) {
+      assertThat(result.violations()).isEmpty();
+      assertThat(page(result, "docs/a.md").html()).contains("A <code>modules/m/A.java</code>");
+    } else {
+      assertThat(codes(result)).containsExactly("BROKEN_LINK");
+    }
+  }
+
+  @Test
+  void aRespelledImageIsCopiedUnderItsCanonicalPath() throws Exception {
+    RepoFixture repo = repo().write("docs/img/a.png", "png").write("docs/a.md", "# T\n\n![d](../DOCS/IMG/A.PNG)\n");
+    SiteRenderer.Result result = render(repo);
+    SiteRenderer.RenderedPage p = page(result, "docs/a.md");
+    if (sameFile(repo, "DOCS/IMG/A.PNG")) {
+      // The copy is keyed by the tracked spelling, so the site has one file, not two.
+      assertThat(result.violations()).isEmpty();
+      assertThat(p.images()).containsExactly("docs/img/a.png");
+      assertThat(p.html()).contains("src=\"img/a.png\"");
+    } else {
+      assertThat(codes(result)).containsExactly("IMAGE_MISSING");
+      assertThat(p.images()).isEmpty();
+    }
+  }
+
+  @Test
+  void aRespelledImageInAnExcludedOrForeignPlaceIsNotCopied() throws Exception {
+    RepoFixture repo = repo().write("curriculum/x/hints/d.png", "png").write("modules/m/d.png", "png")
+        .write("docs/a.md", "# T\n\n![h](../CURRICULUM/x/HINTS/d.png)\n\n![m](../MODULES/m/d.png)\n");
+    SiteRenderer.Result result = render(repo);
+    assertThat(page(result, "docs/a.md").images()).isEmpty();
+    if (sameFile(repo, "CURRICULUM/x/HINTS/d.png")) {
+      assertThat(codes(result)).containsExactly("ASSET_EXCLUDED", "ASSET_OUTSIDE_PUBLICATION_ROOT");
+    } else {
+      assertThat(codes(result)).containsExactly("IMAGE_MISSING", "IMAGE_MISSING");
+    }
+  }
+
+  @Test
+  void aRespelledLinkThroughASymlinkIsStillRejected() throws Exception {
+    posixOnly();
+    RepoFixture repo = repo().write("hints/1.md", "SENTINEL-HINT-TEXT").write("docs/a.md", "# T\n\n[x](ALIAS/1.md)\n");
+    Files.createSymbolicLink(repo.root().resolve("docs/alias"), repo.root().resolve("hints"));
+    SiteRenderer.Result result = render(repo);
+    assertThat(page(result, "docs/a.md").html()).doesNotContain("SENTINEL").doesNotContain("<a ");
+    assertThat(codes(result)).hasSize(1);
+    if (sameFile(repo, "docs/ALIAS/1.md")) {
+      assertThat(codes(result)).containsExactly("SYMLINK_NOT_PUBLISHED");
+    } else {
+      assertThat(codes(result)).containsExactly("BROKEN_LINK");
+    }
+  }
 }

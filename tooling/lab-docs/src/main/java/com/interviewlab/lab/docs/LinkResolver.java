@@ -130,13 +130,18 @@ final class LinkResolver {
       return;
     }
     if (path.endsWith("/")) {
-      String index = target.isEmpty() ? "README.md" : target + "/README.md";
-      if (!pages.contains(index)) {
+      String index = pageNamed(target.isEmpty() ? "README.md" : target + "/README.md");
+      if (index == null) {
         report(out, "BROKEN_LINK", page, "the link '" + destination + "' names a directory with no README page");
         unwrap(link);
         return;
       }
       target = index;
+    } else {
+      String named = pageNamed(target);
+      if (named != null) {
+        target = named;
+      }
     }
 
     if (pages.contains(target)) {
@@ -254,6 +259,19 @@ final class LinkResolver {
         unwrap(image);
       }
     }
+  }
+
+  /**
+   * The published page that {@code target} names, under the spelling it is published by, or {@code null}.
+   * On a case-insensitive file system {@code ../DOCS/A.md} reaches the page {@code docs/a.md}; the link
+   * must then go to that page, and an anchor is checked against its headings.
+   */
+  private String pageNamed(String target) {
+    if (pages.contains(target)) {
+      return target;
+    }
+    String canonical = policy.canonicalPath(target);
+    return canonical != null && pages.contains(canonical) ? canonical : null;
   }
 
   /**
