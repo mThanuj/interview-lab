@@ -1,0 +1,16 @@
+# Curriculum domains. One row per domain; the module of a domain is modules/<dir> with the artifact below. Columns are separated by tabs.
+dir	name	module	artifact	basePackage	idPrefix	specs
+010-java-fundamentals	java-fundamentals	010-java-fundamentals	java-fundamentals	com.interviewlab.javafundamentals	JF	5.4
+020-data-structures	data-structures	020-data-structures	data-structures	com.interviewlab.datastructures	DS	5.1
+030-algorithms	algorithms	030-algorithms	algorithms	com.interviewlab.algorithms	AL	5.2
+040-problem-solving	problem-solving	040-problem-solving	problem-solving	com.interviewlab.problemsolving	PS	5.3
+050-java-internals	java-internals	050-java-internals	java-internals	com.interviewlab.javainternals	JI	5.4
+060-testing	testing	060-testing	testing	com.interviewlab.testing	TS	5.6
+070-concurrency	concurrency	070-concurrency	concurrency	com.interviewlab.concurrency	CC	5.5
+080-low-level-design	low-level-design	080-low-level-design	low-level-design	com.interviewlab.lowleveldesign	LLD	5.7
+090-databases	databases	090-databases	databases	com.interviewlab.databases	DB	5.9
+100-networking	networking	100-networking	networking	com.interviewlab.networking	NET	5.10
+110-high-level-design	high-level-design	110-high-level-design	high-level-design	com.interviewlab.highleveldesign	HLD	5.8
+120-distributed-systems	distributed-systems	120-distributed-systems	distributed-systems	com.interviewlab.distributedsystems	DIST	5.11
+130-backend-engineering	backend-engineering	130-backend-engineering	backend-engineering	com.interviewlab.backendengineering	BE	5.12
+140-devops	devops	140-devops	devops	com.interviewlab.devops	DEV	5.13
