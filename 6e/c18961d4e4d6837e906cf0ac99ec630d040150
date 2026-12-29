@@ -1,0 +1,27 @@
+.github/workflows/verification.yml
+  s_214096f92b8a31::t_a6b19454325643 13-15,74-101
+AGENTS.md
+  s_214096f92b8a31::t_e28b56518655b4 49-54,57
+docs/planning/DECISION_LOG.md
+  s_214096f92b8a31::t_f22dce665720c2 81-83,92-93
+docs/planning/PROGRESS.md
+  s_214096f92b8a31::t_a0bbb437303859 14
+tooling/scripts/cli-check.sh
+  s_214096f92b8a31::t_0d032120832567 347
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "6ec18961d4e4d6837e906cf0ac99ec630d040150",
+  "prompts": {},
+  "sessions": {
+    "s_214096f92b8a31": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d30b7993-21c1-473a-afff-3e6d289129c0",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
