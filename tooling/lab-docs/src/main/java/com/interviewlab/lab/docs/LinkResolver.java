@@ -1,7 +1,12 @@
 package com.interviewlab.lab.docs;
 
 import com.interviewlab.lab.curriculum.model.Violation;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
@@ -110,8 +115,24 @@ final class LinkResolver {
     }
 
     int hash = destination.indexOf('#');
-    String path = hash < 0 ? destination : destination.substring(0, hash);
-    String fragment = hash < 0 || hash == destination.length() - 1 ? null : destination.substring(hash + 1);
+    String rawPath = hash < 0 ? destination : destination.substring(0, hash);
+    String rawFragment = hash < 0 || hash == destination.length() - 1 ? null : destination.substring(hash + 1);
+
+    // The path and the fragment are each decoded once, after the address is split at the first '#',
+    // and what follows is exactly what an unencoded address would get.
+    Decoded decodedPath = decode(rawPath);
+    Decoded decodedFragment = rawFragment == null ? null : decode(rawFragment);
+    String problem = decodedPath.problem() != null ? decodedPath.problem() : decodedFragment == null ? null : decodedFragment.problem();
+    if (problem == null && !decodedPath.value().equals(rawPath) && (isWebExternal(decodedPath.value()) || hasScheme(decodedPath.value()))) {
+      problem = "it decodes to an address with a scheme or a host";
+    }
+    if (problem != null) {
+      report(out, "UNSAFE_URL", page, "the link '" + destination + "' is not allowed (" + problem + "), so only its text is kept");
+      unwrap(link);
+      return;
+    }
+    String path = decodedPath.value();
+    String fragment = decodedFragment == null ? null : decodedFragment.value();
 
     if (path.isEmpty()) {
       if (fragment != null && anchors.get(page).contains(fragment)) {
@@ -130,13 +151,18 @@ final class LinkResolver {
       return;
     }
     if (path.endsWith("/")) {
-      String index = target.isEmpty() ? "README.md" : target + "/README.md";
-      if (!pages.contains(index)) {
+      String index = pageNamed(target.isEmpty() ? "README.md" : target + "/README.md");
+      if (index == null) {
         report(out, "BROKEN_LINK", page, "the link '" + destination + "' names a directory with no README page");
         unwrap(link);
         return;
       }
       target = index;
+    } else {
+      String named = pageNamed(target);
+      if (named != null) {
+        target = named;
+      }
     }
 
     if (pages.contains(target)) {
@@ -197,7 +223,26 @@ final class LinkResolver {
     }
 
     int hash = destination.indexOf('#');
-    String path = hash < 0 ? destination : destination.substring(0, hash);
+    String rawPath = hash < 0 ? destination : destination.substring(0, hash);
+    Decoded decodedPath = decode(rawPath);
+    if (decodedPath.problem() != null) {
+      report(out, "UNSAFE_URL", page, "the image '" + destination + "' is not allowed (" + decodedPath.problem() + ")");
+      unwrap(image);
+      return;
+    }
+    String path = decodedPath.value();
+    if (!path.equals(rawPath)) {
+      if (isWebExternal(path)) {
+        report(out, "REMOTE_RESOURCE", page, "the image '" + destination + "' decodes to an address that is loaded from elsewhere, which the site never does");
+        unwrap(image);
+        return;
+      }
+      if (hasScheme(path)) {
+        report(out, "UNSAFE_URL", page, "the image '" + destination + "' decodes to an address with a scheme, which is not allowed");
+        unwrap(image);
+        return;
+      }
+    }
     String target = resolveRepoPath(page, path);
     if (target == null) {
       report(out, "LINK_ESCAPES_REPOSITORY", page, "the image '" + destination + "' leaves the repository, so it is not copied");
@@ -246,7 +291,7 @@ final class LinkResolver {
           unwrap(image);
         } else {
           images.add(shown);
-          image.setDestination(PageUrls.relative(PageUrls.of(page), shown));
+          image.setDestination(urlPath(PageUrls.relative(PageUrls.of(page), shown)));
         }
       }
       case PAGE, UNTRACKED -> {
@@ -254,6 +299,19 @@ final class LinkResolver {
         unwrap(image);
       }
     }
+  }
+
+  /**
+   * The published page that {@code target} names, under the spelling it is published by, or {@code null}.
+   * On a case-insensitive file system {@code ../DOCS/A.md} reaches the page {@code docs/a.md}; the link
+   * must then go to that page, and an anchor is checked against its headings.
+   */
+  private String pageNamed(String target) {
+    if (pages.contains(target)) {
+      return target;
+    }
+    String canonical = policy.canonicalPath(target);
+    return canonical != null && pages.contains(canonical) ? canonical : null;
   }
 
   /**
@@ -306,6 +364,93 @@ final class LinkResolver {
       }
     }
     return String.join("/", segments);
+  }
+
+  private static boolean hasScheme(String address) {
+    return SCHEME.matcher(address).find() || address.toLowerCase(Locale.ROOT).startsWith("mailto:");
+  }
+
+  /** A path or fragment after percent-decoding, or what is wrong with its encoding. */
+  record Decoded(String value, String problem) {}
+
+  /**
+   * Decodes {@code %xx} once, as UTF-8. Text without a {@code %} is returned unchanged. A {@code %}
+   * that is not followed by two hex digits, bytes that are not UTF-8, a control character (NUL and
+   * the line breaks included), and a backslash are refused, because none of them can be part of a
+   * file name this site links to. A literal {@code %} is written {@code %25}; {@code +} stays a plus.
+   * The decoded text is never decoded again, so {@code %252e} is the name {@code %2e}.
+   */
+  static Decoded decode(String text) {
+    if (text.indexOf('%') < 0) {
+      return new Decoded(text, null);
+    }
+    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+    for (int i = 0; i < text.length(); ) {
+      char c = text.charAt(i);
+      if (c == '%') {
+        boolean complete = i + 2 < text.length();
+        int high = complete ? hex(text.charAt(i + 1)) : -1;
+        int low = complete ? hex(text.charAt(i + 2)) : -1;
+        if (high < 0 || low < 0) {
+          return new Decoded(text, "a percent sign is not followed by two hex digits; write a literal percent sign as %25");
+        }
+        bytes.write(high * 16 + low);
+        i += 3;
+      } else {
+        int codePoint = text.codePointAt(i);
+        bytes.writeBytes(new String(Character.toChars(codePoint)).getBytes(StandardCharsets.UTF_8));
+        i += Character.charCount(codePoint);
+      }
+    }
+    String decoded;
+    try {
+      decoded = StandardCharsets.UTF_8
+          .newDecoder()
+          .onMalformedInput(CodingErrorAction.REPORT)
+          .onUnmappableCharacter(CodingErrorAction.REPORT)
+          .decode(ByteBuffer.wrap(bytes.toByteArray()))
+          .toString();
+    } catch (CharacterCodingException e) {
+      return new Decoded(text, "the percent-encoded bytes are not valid UTF-8");
+    }
+    for (int i = 0; i < decoded.length(); i++) {
+      char c = decoded.charAt(i);
+      if (Character.isISOControl(c)) {
+        return new Decoded(text, "it decodes to a control character");
+      }
+      if (c == '\\') {
+        return new Decoded(text, "it decodes to a backslash");
+      }
+    }
+    return new Decoded(decoded, null);
+  }
+
+  /** A repository path as the path of a URL: every byte outside letters, digits and {@code . _ ~ - /} is written as {@code %XX}. */
+  private static String urlPath(String path) {
+    StringBuilder b = new StringBuilder();
+    for (byte value : path.getBytes(StandardCharsets.UTF_8)) {
+      char c = (char) (value & 0xff);
+      if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '.' || c == '_' || c == '~' || c == '-' || c == '/') {
+        b.append(c);
+      } else {
+        b.append('%').append("0123456789ABCDEF".charAt(c >> 4)).append("0123456789ABCDEF".charAt(c & 15));
+      }
+    }
+    return b.toString();
+  }
+
+  /** The value of an ASCII hex digit, or -1 (Character.digit would also accept digits of other scripts). */
+  private static int hex(char c) {
+    if (c >= '0' && c <= '9') {
+      return c - '0';
+    }
+    if (c >= 'a' && c <= 'f') {
+      return c - 'a' + 10;
+    }
+    if (c >= 'A' && c <= 'F') {
+      return c - 'A' + 10;
+    }
+    return -1;
   }
 
   private void report(List<Violation> out, String code, String page, String message) {
