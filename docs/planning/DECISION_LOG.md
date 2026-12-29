@@ -58,6 +58,7 @@ Accepted decisions, newest last. Each decision that changes the architecture als
 | D-053 | 2026-12-29 | Nested classes of an owned learner test class (`Owned$Inner`, exact owner followed by `$`) are counted for the unit. Found by the real-Maven check: a failing `@Nested` learner test was UNVERIFIED. | Accepted | ADR-0011 |
 | D-054 | 2026-12-29 | One ordering system: `CurriculumOrder` (numeric directory prefixes domain, level, topic, subtopic, unit; then path; then id). `UnitLoader` returns this order and `Catalog` no longer sorts. `AMBIGUOUS_ORDER` and `LEVEL_ORDER_MISMATCH` are validator errors. | Accepted | ADR-0011, F-018 |
 | D-055 | 2026-12-29 | A verdict carries bounded `TestFinding`s (kind, class, method, exception, message cut to 8 lines and 600 characters, expected and actual, test and code locations; at most 50 in the report). The CLI lists at most ten, names the Maven log and Surefire reports for every non-COMPLETE verdict, and quotes the build errors for UNVERIFIED. It never shows reference code. | Accepted | ADR-0011, F-019 |
+| D-056 | 2026-12-29 | Review 004 (`4252f4c`) passed `CI` (run 52455208489) and `Verification` (run 52455208448) on GitHub Actions. | Recorded | PROGRESS |
 
 ## Open decisions
 

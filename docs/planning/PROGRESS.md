@@ -6,7 +6,7 @@
 - **Independent Review 001:** addressed and pushed (`6407695`, `c6d6fc3`). Report: `docs/reviews/REVIEW_001.md`.
 - **Independent Review 002:** addressed and pushed (`7e58f81`); `CI` and `Verification` both passed on GitHub. Report: `docs/reviews/REVIEW_002.md`, design in ADR-0009.
 - **Independent Review 003:** F-013 to F-016 addressed and pushed (`eb8eb58`); `CI` and `Verification` (all four jobs, including the new `cli` job) passed on GitHub. Report `docs/reviews/REVIEW_003.md`, design in ADR-0010.
-- **Independent Review 004:** F-017 to F-019 addressed (exercise-scoped verification, curriculum ordering, failure diagnostics). Report `docs/reviews/REVIEW_004.md`, design in ADR-0011. Needs the owner's review.
+- **Independent Review 004:** F-017 to F-019 addressed (exercise-scoped verification, curriculum ordering, failure diagnostics). Pushed as `4252f4c`; `CI` and `Verification` passed on GitHub. Report `docs/reviews/REVIEW_004.md`, design in ADR-0011. Needs the owner's review.
 - **Phase 4:** plan approved. Tasks 1 and 2 (progress store, mastery rules) are pushed (`d1ac3c7`, reworked by Reviews 002 and 003). Tasks 3 to 6 (CLI, `./lab`, `lab.cmd`, `cli-check.sh`, docs) were built in the Review 003 change and reworked by Review 004. Phase 4 awaits the owner's review.
 - **Phase 5:** not started. It needs the owner's approval.
 

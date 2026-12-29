@@ -2,7 +2,7 @@
 
 Baseline reviewed: commit `0569e36`. This report is a historical record of what the review found and what was done. Current repository status is in `docs/planning/PROGRESS.md`.
 
-All results come from runs on 2026-12-29 on macOS with Temurin 25 and Maven wrapper 3.9.16, run offline (`-o`). They have not been run on Windows. The guarantees from Reviews 001 to 003 (run identity, method-level scope, evidence binding, test ownership, the dynamic-test policy) are unchanged and their regression tests still pass.
+All results come from runs on 2026-12-29 on macOS with Temurin 25 and Maven wrapper 3.9.16, run offline (`-o`). They have not been run on Windows. The resulting commit `4252f4c` passed both GitHub workflows on 2026-12-29 (`CI` run 52455208489; `Verification` run 52455208448). The guarantees from Reviews 001 to 003 (run identity, method-level scope, evidence binding, test ownership, the dynamic-test policy) are unchanged and their regression tests still pass.
 
 ## Confirmed versus rejected
 
