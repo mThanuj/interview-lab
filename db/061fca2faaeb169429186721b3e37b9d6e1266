@@ -1,0 +1,29 @@
+modules/020-data-structures/src/test/learner/java/com/interviewlab/datastructures/l010_foundation/t010_arrays/s020_traversal/ArrayTraversalLearnerTest.java
+  s_fa85c65812023f::t_98f74845402dbb 1-14
+reference-solutions/020-data-structures/graded-defects/DS-ARRAY-002/GD-DS-ARRAY-002-01/com/interviewlab/datastructures/l010_foundation/t010_arrays/s020_traversal/ArrayTraversal.java
+  s_fa85c65812023f::t_ab91aae3227731 1-58
+reference-solutions/020-data-structures/graded-defects/DS-ARRAY-002/GD-DS-ARRAY-002-02/com/interviewlab/datastructures/l010_foundation/t010_arrays/s020_traversal/ArrayTraversal.java
+  s_fa85c65812023f::t_a2b86328ec3246 1-58
+reference-solutions/020-data-structures/graded-defects/DS-ARRAY-002/GD-DS-ARRAY-002-03/com/interviewlab/datastructures/l010_foundation/t010_arrays/s020_traversal/ArrayTraversal.java
+  s_fa85c65812023f::t_b504c5c9be0ace 1-58
+reference-solutions/020-data-structures/graded-defects/DS-ARRAY-002/GD-DS-ARRAY-002-04/com/interviewlab/datastructures/l010_foundation/t010_arrays/s020_traversal/ArrayTraversal.java
+  s_fa85c65812023f::t_443f549800ca92 1-61
+reference-solutions/020-data-structures/graded-defects/DS-ARRAY-002/defects.yaml
+  s_fa85c65812023f::t_12e01e67019a66 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "db061fca2faaeb169429186721b3e37b9d6e1266",
+  "prompts": {},
+  "sessions": {
+    "s_fa85c65812023f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a097bf87b93db2bf7",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
