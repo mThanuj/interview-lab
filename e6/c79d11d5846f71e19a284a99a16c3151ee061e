@@ -1,0 +1,19 @@
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/SearchDocument.java
+  s_45422040ae70ee::t_5f8990848f5319 1-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "e6c79d11d5846f71e19a284a99a16c3151ee061e",
+  "prompts": {},
+  "sessions": {
+    "s_45422040ae70ee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a4430ee364b475136",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
