@@ -28,6 +28,10 @@ Every phase that publishes exercises or assessments must meet [`docs/testing/VER
 
 An independent review of baseline `3408b9d` found false COMPLETE verdicts, oracle input-mutation and aliasing gaps, learner-authored tests not executed, a weak `verification.yaml` checker, reference/control checks not in CI, and stale documents. Six findings (F-001 to F-006) are resolved in `docs/reviews/REVIEW_001.md`; the verdict-trust design is ADR-0008. Phase 4 tasks 3 to 6 build on the new `VerificationRequest` API, so they resume only after this work is pushed.
 
+## Independent Review 002 (inserted before Phase 4 task 3)
+
+A second review of baseline `c6d6fc3` found that completeness was checked per test class, not per test method (F-007), plus progress-model and store integrity gaps (F-008 to F-010), a script test-discovery flaw (F-011), and an ordering and documentation inconsistency (F-012). The resolution is in `docs/reviews/REVIEW_002.md` and ADR-0009. The verification-trust and progress-integrity defects are resolved before Phase 4 continues; the CLI tasks (3 to 6) must use `UnitTestPlan` and `VerdictMapping`.
+
 ## Phase 1 — Repository and build foundation
 
 **Goal:** a healthy default build with integrity checks, and nothing learner-facing yet.

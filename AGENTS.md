@@ -43,6 +43,10 @@ JDK 25 is required; set `JAVA_HOME` to it. Use the Maven Wrapper from the reposi
 | Reference solutions with a verdict | `tooling/scripts/reference-verify.sh <module>` |
 | Negative controls | `tooling/scripts/negative-controls.sh <module>` |
 | Learner-authored tests are executed | `tooling/scripts/learner-tests-check.sh <module>` |
+| A partial run is never complete | `tooling/scripts/verdict-trust-check.sh <module>` |
+| Controls killed by the completion check | `tooling/scripts/negative-controls.sh <module> learner-verify` |
+
+A verdict also requires every test method the sources declare for that mode (`TestPlanTool`), so a run filtered with `-Dtest` is `UNVERIFIED`. Helpers and oracles belong in classes with no test methods. Give test methods distinct names and declare tests in the class itself; prefer plain `@Test` for completion-critical checks.
 
 Verification profiles each build in `target/<profile>` and stamp reports with `lab.run.id`. A verdict is trusted only when the reports carry the run id, mode, and source root the caller asked for (ADR-0008); anything else is `UNVERIFIED`, never progress. A new domain module must copy the POM's stamping properties and per-profile build directories.
 

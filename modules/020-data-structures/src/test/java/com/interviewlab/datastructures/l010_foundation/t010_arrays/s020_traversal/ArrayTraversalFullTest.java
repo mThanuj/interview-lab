@@ -1,5 +1,6 @@
 package com.interviewlab.datastructures.l010_foundation.t010_arrays.s020_traversal;
 
+import static com.interviewlab.datastructures.support.Matrices.deepCopy;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.fail;
 
@@ -56,10 +57,6 @@ class ArrayTraversalFullTest {
         return;
       }
     }
-  }
-
-  private static int[][] deepCopy(int[][] matrix) {
-    return Arrays.stream(matrix).map(int[]::clone).toArray(int[][]::new);
   }
 
   /**

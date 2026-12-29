@@ -87,6 +87,13 @@ class SurefireVerdictsTest {
     report(cls, RUN, MODE, SOURCES, cases);
   }
 
+  /** The plan the existing fixtures were written against: one test each in A and B. */
+  private static List<ExpectedTest> plan(String... classes) {
+    return java.util.Arrays.stream(classes)
+        .map(c -> ExpectedTest.single(c, c.equals(A) ? "a1" : c.equals(B) ? "b1" : "t"))
+        .toList();
+  }
+
   private VerdictReport classify(int mavenExit) throws IOException {
     return classify(List.of(A, B), List.of(), OptionalInt.of(mavenExit));
   }
@@ -94,7 +101,8 @@ class SurefireVerdictsTest {
   private VerdictReport classify(List<String> required, List<String> additional, OptionalInt exit)
       throws IOException {
     return SurefireVerdicts.classify(
-        new VerificationRequest(reports, MODE, RUN, SOURCES, required, additional, exit));
+        new VerificationRequest(
+            reports, MODE, RUN, SOURCES, plan(required.toArray(String[]::new)), additional, exit));
   }
 
   // ---- the happy paths
@@ -149,7 +157,7 @@ class SurefireVerdictsTest {
     VerdictReport r =
         SurefireVerdicts.classify(
             new VerificationRequest(
-                reports.resolve("nope"), MODE, RUN, SOURCES, List.of(A), List.of(), OptionalInt.of(0)));
+                reports.resolve("nope"), MODE, RUN, SOURCES, plan(A), List.of(), OptionalInt.of(0)));
     assertThat(r.verdict()).isEqualTo(Verdict.UNVERIFIED);
   }
 

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Trimmed from real Surefire 3.7.0 output (JUnit 6.1.3): properties, times and stack traces removed. The tests stamp the lab.* properties. -->
+<testsuite name="exp.NamedTest" tests="5" errors="0" skipped="0" failures="0">
+  <properties/>
+  <testcase name="withDisplay" classname="exp.NamedTest"/>
+  <testcase name="withInfo(TestInfo)" classname="exp.NamedTest"/>
+  <testcase name="pdisplay(int)[1]" classname="exp.NamedTest"/>
+  <testcase name="pdisplay(int)[2]" classname="exp.NamedTest"/>
+  <testcase name="under_scored" classname="exp.NamedTest"/>
+</testsuite>

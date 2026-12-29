@@ -6,10 +6,11 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -26,9 +27,16 @@ import org.xml.sax.SAXException;
  * <p>Trust checks come first. A report counts only if its {@code lab.run.id} property equals the
  * request's run id; reports from other runs are ignored. A counted report must also carry the
  * expected {@code lab.verification.mode} and {@code lab.main.source.directory}, and its test case
- * count must match the suite's declared count. Every required class must have at least one counted
- * test case. Maven's exit code must agree with the test results. Any failed trust check makes the
- * verdict {@link Verdict#UNVERIFIED}.
+ * count must match the suite's declared count (which only detects a damaged report: a filtered run
+ * declares exactly the subset it ran). Maven's exit code must agree with the test results.
+ *
+ * <p>Then the scope is checked method by method (Independent Review 002, F-007). Every {@link
+ * ExpectedTest} in the request must appear in the reports with the right number of cases: exactly
+ * one for an ordinary test, exactly the repetitions for {@code @RepeatedTest(n)}, and a gap-free
+ * sequence of at least one for tests whose invocation count is only known at run time. A missing
+ * method, a duplicate case that could stand in for a missing one, or a repeated test with
+ * repetitions missing makes the verdict {@link Verdict#UNVERIFIED}. Any failed trust check does the
+ * same.
  *
  * <p>Then the counted test cases of the required and additional classes are classified: a failure
  * mentioning {@code NotImplementedYet} is incomplete, any other failure is incorrect, a skipped test
@@ -45,14 +53,15 @@ public final class SurefireVerdicts {
 
   public static VerdictReport classify(VerificationRequest request) throws IOException {
     List<String> problems = new ArrayList<>();
-    if (request.requiredClasses().isEmpty()) {
-      problems.add("no required test classes were given, so nothing can establish completion");
+    if (request.requiredTests().isEmpty()) {
+      problems.add("no required tests were given, so nothing can establish completion");
     }
     Set<String> counted = new HashSet<>(request.requiredClasses());
     counted.addAll(request.additionalClasses());
 
     int ignored = 0;
-    Map<String, Integer> casesPerClass = new HashMap<>();
+    // class -> method -> the report cases for that method, in the order read
+    Map<String, Map<String, List<CaseName>>> cases = new HashMap<>();
     int passed = 0;
     int incomplete = 0;
     int incorrect = 0;
@@ -95,7 +104,11 @@ public final class SurefireVerdicts {
         if (!counted.contains(className)) {
           continue;
         }
-        casesPerClass.merge(className, 1, Integer::sum);
+        CaseName caseName = CaseName.parse(testcase.getAttribute("name"));
+        cases
+            .computeIfAbsent(className, k -> new HashMap<>())
+            .computeIfAbsent(caseName.method(), k -> new ArrayList<>())
+            .add(caseName);
         Element failure = firstChild(testcase, "failure", "error");
         if (failure != null) {
           if (mentionsNotImplemented(failure)) {
@@ -111,11 +124,8 @@ public final class SurefireVerdicts {
       }
     }
 
-    for (String required : new LinkedHashSet<>(request.requiredClasses())) {
-      if (!casesPerClass.containsKey(required)) {
-        problems.add("required test class " + required + " did not run in this run");
-      }
-    }
+    List<String> caveats = new ArrayList<>();
+    checkScope(request.requiredTests(), cases, problems, caveats);
     int failing = incomplete + incorrect;
     if (request.mavenExitCode().isPresent()) {
       int exit = request.mavenExitCode().getAsInt();
@@ -139,7 +149,99 @@ public final class SurefireVerdicts {
     } else {
       verdict = Verdict.COMPLETE;
     }
-    return new VerdictReport(verdict, passed, incomplete, incorrect, skipped, ignored, problems);
+    return new VerdictReport(verdict, passed, incomplete, incorrect, skipped, ignored, problems, caveats);
+  }
+
+  /** A test case name split into the method and, for an invocation, its 1-based index. */
+  private record CaseName(String method, int index) {
+    private static final Pattern INVOCATION = Pattern.compile("^(.*)\\[(\\d{1,9})\\]$", Pattern.DOTALL);
+    static final int NONE = -1;
+
+    static CaseName parse(String name) {
+      Matcher m = INVOCATION.matcher(name);
+      String body = m.matches() ? m.group(1) : name;
+      int index = m.matches() ? Integer.parseInt(m.group(2)) : NONE;
+      int paren = body.indexOf('(');
+      return new CaseName(paren >= 0 ? body.substring(0, paren) : body, index);
+    }
+
+    boolean isInvocation() {
+      return index != NONE;
+    }
+  }
+
+  private static void checkScope(
+      List<ExpectedTest> expected,
+      Map<String, Map<String, List<CaseName>>> cases,
+      List<String> problems,
+      List<String> caveats) {
+    int dynamic = 0;
+    for (ExpectedTest test : expected) {
+      List<CaseName> found =
+          cases.getOrDefault(test.className(), Map.of()).getOrDefault(test.method(), List.of());
+      switch (test.kind()) {
+        case SINGLE -> {
+          if (found.isEmpty()) {
+            problems.add("required test " + test.id() + " did not run in this run");
+          } else if (found.size() > 1) {
+            problems.add(
+                "required test " + test.id() + " appears " + found.size()
+                    + " times in the reports; a duplicate case could mask a missing test");
+          } else if (found.get(0).isInvocation()) {
+            problems.add(
+                "required test " + test.id() + " was expected as one plain test but the report shows an invocation ["
+                    + found.get(0).index() + "]");
+          }
+        }
+        case REPEATED -> checkSequence(test, found, test.invocations(), problems);
+        case DYNAMIC -> {
+          dynamic++;
+          checkSequence(test, found, -1, problems);
+        }
+      }
+    }
+    if (dynamic > 0) {
+      caveats.add(
+          dynamic + " required test(s) generate their invocations at run time (parameterized, factory, template, or"
+              + " repeated with a non-literal count): at least one invocation, numbered without gaps, is required,"
+              + " but a run that stopped early cannot be told apart from a complete one");
+    }
+  }
+
+  /** Invocations must be {@code 1..n} each exactly once; with {@code n < 0}, {@code 1..k} for some k >= 1. */
+  private static void checkSequence(ExpectedTest test, List<CaseName> found, int n, List<String> problems) {
+    if (found.isEmpty()) {
+      problems.add("required test " + test.id() + " did not run in this run");
+      return;
+    }
+    Map<Integer, Integer> perIndex = new HashMap<>();
+    for (CaseName c : found) {
+      if (!c.isInvocation()) {
+        problems.add("required test " + test.id() + " was expected to have numbered invocations but a case has none");
+        return;
+      }
+      perIndex.merge(c.index(), 1, Integer::sum);
+    }
+    perIndex.forEach(
+        (index, count) -> {
+          if (count > 1) {
+            problems.add("required test " + test.id() + " invocation [" + index + "] appears " + count + " times");
+          }
+        });
+    int highest = perIndex.keySet().stream().max(Integer::compare).orElse(0);
+    int upTo = n >= 0 ? n : highest;
+    List<Integer> missing = new ArrayList<>();
+    for (int i = 1; i <= upTo; i++) {
+      if (!perIndex.containsKey(i)) {
+        missing.add(i);
+      }
+    }
+    if (!missing.isEmpty()) {
+      problems.add("required test " + test.id() + " is missing invocation(s) " + missing);
+    }
+    if (n >= 0 && highest > n) {
+      problems.add("required test " + test.id() + " has invocation [" + highest + "] beyond the expected " + n);
+    }
   }
 
   /** Equal after normalising {@code //}, {@code .}, {@code ..}, and a trailing slash. */

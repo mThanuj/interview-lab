@@ -53,16 +53,16 @@ class UnitTestPlanTest {
 
     UnitTestPlan plan = UnitTestPlan.of(unit("p.QuickTest", "p.FullTest", "p.StressTest"), repo);
 
-    assertThat(plan.quick()).containsExactly("p.QuickTest");
-    assertThat(plan.full()).containsExactly("p.QuickTest", "p.FullTest");
-    assertThat(plan.stress()).containsExactly("p.StressTest");
+    assertThat(UnitTestPlan.classes(plan.quick())).containsExactly("p.QuickTest");
+    assertThat(UnitTestPlan.classes(plan.full())).containsExactly("p.QuickTest", "p.FullTest");
+    assertThat(UnitTestPlan.classes(plan.stress())).containsExactly("p.StressTest");
   }
 
   @Test
   void stressClassesAreNeverRequiredByTheCompletionCheck() throws IOException {
     write("StressTest", source("StressTest", "exercise", "stress"));
     write("FullTest", source("FullTest", "exercise", "full"));
-    assertThat(UnitTestPlan.of(unit("p.FullTest", "p.StressTest"), repo).full()).doesNotContain("p.StressTest");
+    assertThat(UnitTestPlan.classes(UnitTestPlan.of(unit("p.FullTest", "p.StressTest"), repo).full())).doesNotContain("p.StressTest");
   }
 
   @Test
@@ -83,8 +83,12 @@ class UnitTestPlanTest {
     UnitTestPlan plan = UnitTestPlan.of(basics, root);
 
     String pkg = "com.interviewlab.datastructures.l010_foundation.t010_arrays.s010_fundamentals.";
-    assertThat(plan.quick()).containsExactly(pkg + "ArrayBasicsTest");
-    assertThat(plan.full()).containsExactlyInAnyOrder(pkg + "ArrayBasicsTest", pkg + "ArrayBasicsFullTest");
-    assertThat(plan.stress()).containsExactly(pkg + "ArrayBasicsStressTest");
+    assertThat(UnitTestPlan.classes(plan.quick())).containsExactly(pkg + "ArrayBasicsTest");
+    assertThat(UnitTestPlan.classes(plan.full()))
+        .containsExactlyInAnyOrder(pkg + "ArrayBasicsTest", pkg + "ArrayBasicsFullTest");
+    assertThat(UnitTestPlan.classes(plan.stress())).containsExactly(pkg + "ArrayBasicsStressTest");
+    // Method by method: every plain @Test of the published classes, one case each.
+    assertThat(plan.full()).allMatch(t -> t.kind() == com.interviewlab.lab.verify.ExpectedTest.Kind.SINGLE);
+    assertThat(plan.full().stream().filter(t -> t.className().endsWith("ArrayBasicsTest")).count()).isGreaterThan(5);
   }
 }

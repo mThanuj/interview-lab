@@ -42,7 +42,7 @@ Each verification profile builds in its own directory, `target/<profile>` (prope
 | Exhaustive and seeded random generation | plain JUnit with a fixed `java.util.Random` seed, written into the tests | built. No generator library, so no automatic shrinking of counterexamples |
 | Property-based testing with shrinking | jqwik 1.10.2 | proposed. JUnit 6 compatibility is unconfirmed until a real run |
 | Mutation testing | PIT 1.31.1 + pitest-junit5-plugin 1.2.3 | proposed. JUnit 6 compatibility is unconfirmed until a real run. |
-| Reference verdict, learner-test execution check | `tooling/scripts/reference-verify.sh`, `tooling/scripts/learner-tests-check.sh` | built |
+| Reference verdict, learner-test execution check, partial-run check | `tooling/scripts/reference-verify.sh`, `tooling/scripts/learner-tests-check.sh`, `tooling/scripts/verdict-trust-check.sh` | built |
 | Negative-control runner | `tooling/scripts/negative-controls.sh`, which swaps each control over the reference and runs `reference-verify` | built |
 | Differential oracles | written in the test sources, deliberately simpler than the reference (for example, `long` or `BigInteger` arithmetic, brute force) | proposed per exercise |
 
@@ -94,6 +94,26 @@ Validator checks:
 | `MISSING_NEGATIVE_CONTROL` | a listed control has no overlay directory, or a control directory is not listed. Also checked: id prefix `NC-<unit>-`, no duplicates, non-empty defect text, Java sources present with the `// NEGATIVE CONTROL <id>:` header, each source replaces an overlay class |
 | `UNCOVERED_FAILURE` | **(proposed, not built)** an exception message written in a starter's Javadoc is not named in any `failureScenarios` entry |
 
+## Required scope: a plan of test methods
+
+A verdict is only as strong as the list of tests it demands. That list, the **plan**, is derived from the test sources (`ModuleTestPlan`, `UnitTestPlan` in `lab-curriculum`), never from the reports being judged, and it names test *methods*, not classes (Independent Review 002, F-007).
+
+- Selection mirrors each Maven profile's tag expressions per method, including `@Nested` classes and method-level `@Tag`. `VerificationMode` holds the rules; `VerificationModeTest` compares them with the module POM.
+- A class counts only through the tests it declares. Helpers, generators, fixtures, and oracles of any type (class, record, enum, interface) are compiled but never required (F-011). The data-structures module carries a real one, `support/Matrices.java`, as the regression fixture.
+- Kinds and how a run must show them (observed with Surefire 3.7.0 and JUnit 6.1.3, fixtures `lab-verify/src/test/resources/surefire`):
+
+| Test kind | Surefire case names | Requirement |
+|---|---|---|
+| `@Test` | `method` or `method(Types)` | exactly one case |
+| `@RepeatedTest(n)`, literal `n` | `method()[1]` .. `method()[n]` | exactly those, each once |
+| `@ParameterizedTest`, `@TestFactory`, `@TestTemplate`, `@RepeatedTest` with a non-literal count | `method(Types)[i]` | at least one, numbered 1..k, no gap, no duplicate |
+| `@Disabled` method or class | `<skipped/>` case | still required; skipped prevents completion |
+
+- **Limitation:** for the third kind the count is only known at run time, so a run cut short after the first k invocations cannot be told from a complete run. The verdict carries a caveat saying so. Completion-critical checks should be plain `@Test` or `@RepeatedTest` with a literal count. Surefire's declared test count is never used for completeness, because a filtered run declares exactly what it ran.
+- Display names do not change Surefire case names, so `@DisplayName` is safe. Overloaded test method names, inherited tests (`extends`/`implements` on a test class), and `@Tags` are rejected by the planner because the parser cannot resolve them.
+
+`tooling/scripts/verdict-trust-check.sh` proves it with a real Maven run: a method filter that keeps one test per class is reported `UNVERIFIED`.
+
 ## Verdicts
 
 `tooling/lab-verify` classifies Surefire results through `SurefireVerdicts.classify(VerificationRequest)`. A verdict is one of:
@@ -103,11 +123,15 @@ Validator checks:
 | `COMPLETE` | every required test class ran, with the declared number of tests, and all passed | yes |
 | `INCOMPLETE` | a failure mentions `NotImplementedYet` anywhere in its type, message, or body (AssertJ wraps unexpected exceptions, so the type alone is not enough), and no other failure exists | no |
 | `INCORRECT` | at least one failure that is not `NotImplementedYet` | no |
-| `UNVERIFIED` | the evidence cannot be trusted (see below) | no, and it is never reported as success |
+| `UNVERIFIED` | the evidence cannot be trusted (see below) | no, and it is never recorded as an attempt (`VerdictMapping`) |
 
-The request names the reports directory, the mode, a run id, the main source root, the required test classes (derived from `unit.yaml` selectors and tags by `UnitTestPlan`), and the Maven exit code. Only reports whose stamped `lab.run.id` matches are used. The verdict is `UNVERIFIED` when: no matching report exists; a required class did not run; the stamped mode or normalised source root differs from the request; a report declares more tests than it contains (partial report); or Maven's exit code contradicts the reports (for example, exit 0 although tests failed, or a non-zero exit with no failing test). Reports under another run id are listed as ignored, not merged. See ADR-0008.
+The request names the reports directory, the mode, a run id, the main source root, the required test methods (the plan above), and the Maven exit code. Only reports whose stamped `lab.run.id` matches are used. The verdict is `UNVERIFIED` when: no matching report exists; a required class did not run; the stamped mode or normalised source root differs from the request; a report declares more tests than it contains (partial report); or Maven's exit code contradicts the reports (for example, exit 0 although tests failed, or a non-zero exit with no failing test); or a required test method did not run, appears more than once, or has missing or extra invocations. Reports under another run id are listed as ignored, not merged. See ADR-0008.
 
-`ReportCheck` is the command-line entry point the scripts use. Exit codes: 0 `COMPLETE`, 2 `INCOMPLETE`, 3 `INCORRECT`, 4 `UNVERIFIED`, 1 usage.
+`ReportCheck` is the command-line entry point the scripts use; it takes a plan file produced by `TestPlanTool`. Exit codes: 0 `COMPLETE`, 2 `INCOMPLETE`, 3 `INCORRECT`, 4 `UNVERIFIED`, 1 usage.
+
+## From verdict to progress
+
+`VerdictMapping` (`lab-progress`) is the only place a verdict becomes an attempt: COMPLETE, INCOMPLETE, and INCORRECT map to the same-named outcome with their counts (skipped included); UNVERIFIED maps to nothing, so it cannot complete a unit or change mastery. `Attempt` rejects counts that contradict an outcome. See `docs/curriculum/MASTERY_RULES.md` and ADR-0009.
 
 One gap remains: jqwik reports failures in its own format, so a fixture is needed before property tests are relied on for verdicts (OD-005).
 

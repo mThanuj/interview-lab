@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Trimmed from real Surefire 3.7.0 output (JUnit 6.1.3): properties, times and stack traces removed. The tests stamp the lab.* properties. -->
+<testsuite name="exp.DynTest" tests="18" errors="0" skipped="1" failures="1">
+  <properties/>
+  <testcase name="repeatedNamed()[1]" classname="exp.DynTest"/>
+  <testcase name="repeatedNamed()[2]" classname="exp.DynTest"/>
+  <testcase name="factory()[1]" classname="exp.DynTest"/>
+  <testcase name="factory()[2]" classname="exp.DynTest"/>
+  <testcase name="failing" classname="exp.DynTest"><failure type="org.opentest4j.AssertionFailedError" message="boom"/></testcase>
+  <testcase name="repeated()[1]" classname="exp.DynTest"/>
+  <testcase name="repeated()[2]" classname="exp.DynTest"/>
+  <testcase name="repeated()[3]" classname="exp.DynTest"/>
+  <testcase name="repeated()[4]" classname="exp.DynTest"/>
+  <testcase name="named(String, int)[1]" classname="exp.DynTest"/>
+  <testcase name="named(String, int)[2]" classname="exp.DynTest"/>
+  <testcase name="other" classname="exp.DynTest"/>
+  <testcase name="param(int)[1]" classname="exp.DynTest"/>
+  <testcase name="param(int)[2]" classname="exp.DynTest"/>
+  <testcase name="param(int)[3]" classname="exp.DynTest"/>
+  <testcase name="plain" classname="exp.DynTest"/>
+  <testcase name="disabled" classname="exp.DynTest"><skipped/></testcase>
+  <testcase name="innerTest" classname="exp.DynTest$Inner"/>
+</testsuite>

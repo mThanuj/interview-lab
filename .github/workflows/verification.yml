@@ -4,7 +4,8 @@ name: Verification
 # exercise verification, kept separate so ordinary pull requests stay quick:
 #
 #   reference     the reference overlay passes every published exercise test, in an isolated,
-#                 freshly compiled build (never the starters)         every push and pull request
+#                 freshly compiled build (never the starters), and a run of only some of the
+#                 required test methods is reported UNVERIFIED         every push and pull request
 #   learner       learner-authored tests run in learner-verify and are excluded elsewhere
 #                                                                       every push and pull request
 #   controls      every negative control is killed by a fresh failing test
@@ -42,6 +43,9 @@ jobs:
             module="$(basename "$dir")"
             echo "::group::reference-verify $module"
             tooling/scripts/reference-verify.sh "$module"
+            echo "::endgroup::"
+            echo "::group::partial runs are UNVERIFIED $module"
+            tooling/scripts/verdict-trust-check.sh "$module"
             echo "::endgroup::"
           done
 

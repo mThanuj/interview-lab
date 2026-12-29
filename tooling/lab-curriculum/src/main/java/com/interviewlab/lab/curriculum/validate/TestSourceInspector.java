@@ -1,5 +1,6 @@
 package com.interviewlab.lab.curriculum.validate;
 
+import com.interviewlab.lab.verify.ExpectedTest;
 import com.sun.source.tree.AnnotationTree;
 import com.sun.source.tree.AssignmentTree;
 import com.sun.source.tree.ClassTree;
@@ -18,6 +19,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalInt;
 import java.util.Set;
 import javax.lang.model.element.Modifier;
 import javax.tools.Diagnostic;
@@ -43,6 +45,26 @@ final class TestSourceInspector {
   record TestMethod(String name) {}
 
   /**
+   * One test method as the run plan sees it (Independent Review 002, F-007). A disabled method is
+   * included on purpose: it is part of the required scope, and JUnit reports it as skipped, which
+   * prevents completion.
+   *
+   * @param kind how its invocations appear in a report
+   * @param repetitions the literal repetition count of a {@code @RepeatedTest}, else 0
+   * @param tags the method's own {@code @Tag} values
+   */
+  record PlannedMethod(
+      String name, ExpectedTest.Kind kind, int repetitions, Set<String> tags, boolean disabled) {}
+
+  /**
+   * One class that can hold tests: a top-level class or a {@code @Nested} class.
+   *
+   * @param binaryName the name Surefire reports, such as {@code pkg.Outer$Inner}
+   * @param tags {@code @Tag} values on this class and every enclosing class
+   */
+  record PlannedClass(String binaryName, Set<String> tags, boolean disabled, List<PlannedMethod> methods) {}
+
+  /**
    * What was found in one source file.
    *
    * @param qualifiedName package plus top-level class name
@@ -50,13 +72,28 @@ final class TestSourceInspector {
    * @param disabled whether the class is {@code @Disabled}
    * @param tests executable test methods by name; a method that is {@code @Disabled}, private,
    *     static, or has the wrong return type is not in this map
+   * @param classes every top-level and {@code @Nested} class in the file that has test methods
    */
-  record Inspected(String qualifiedName, Set<String> tags, boolean disabled, Map<String, TestMethod> tests) {}
+  record Inspected(
+      String qualifiedName,
+      Set<String> tags,
+      boolean disabled,
+      Map<String, TestMethod> tests,
+      List<PlannedClass> classes) {}
 
   private TestSourceInspector() {}
 
   /** Returns the top-level class named after the file, or throws if the file does not parse. */
   static Inspected inspect(Path file) throws IOException {
+    return inspect(file, true);
+  }
+
+  /**
+   * Like {@link #inspect(Path)}, but with {@code requireNamedClass} false a file that declares no
+   * class named after itself (a record, enum, or interface helper, say) yields an Inspected with no
+   * tests instead of an error. Test discovery uses this so helpers of any kind are simply not tests.
+   */
+  static Inspected inspect(Path file, boolean requireNamedClass) throws IOException {
     JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
     if (compiler == null) {
       throw new IOException("no JDK compiler is available to parse " + file + "; run on a JDK");
@@ -79,15 +116,27 @@ final class TestSourceInspector {
         }
       }
       String expected = file.getFileName().toString().replaceFirst("\\.java$", "");
+      Inspected main = null;
+      List<PlannedClass> all = new ArrayList<>();
       for (CompilationUnitTree unit : units) {
         String pkg = unit.getPackageName() == null ? "" : unit.getPackageName().toString();
         for (Tree type : unit.getTypeDecls()) {
-          if (type instanceof ClassTree cls && cls.getSimpleName().contentEquals(expected)) {
-            return describe(pkg, cls);
+          if (type instanceof ClassTree cls && cls.getKind() == Tree.Kind.CLASS) {
+            String binary = pkg.isEmpty() ? cls.getSimpleName().toString() : pkg + "." + cls.getSimpleName();
+            collect(file, binary, cls, Set.of(), all);
+            if (cls.getSimpleName().contentEquals(expected)) {
+              main = describe(pkg, cls);
+            }
           }
         }
       }
-      throw new IOException(file.getFileName() + " has no top-level class " + expected);
+      if (main == null) {
+        if (requireNamedClass) {
+          throw new IOException(file.getFileName() + " has no top-level class " + expected);
+        }
+        main = new Inspected(expected, Set.of(), false, Map.of(), List.of());
+      }
+      return new Inspected(main.qualifiedName(), main.tags(), main.disabled(), main.tests(), List.copyOf(all));
     } catch (IllegalStateException | IllegalArgumentException e) {
       throw new IOException("cannot parse " + file.getFileName() + ": " + e.getMessage(), e);
     }
@@ -111,7 +160,114 @@ final class TestSourceInspector {
       }
     }
     String qualified = pkg.isEmpty() ? cls.getSimpleName().toString() : pkg + "." + cls.getSimpleName();
-    return new Inspected(qualified, Set.copyOf(tags), disabled, Map.copyOf(tests));
+    return new Inspected(qualified, Set.copyOf(tags), disabled, Map.copyOf(tests), List.of());
+  }
+
+  /** Adds this class, if it has tests, and every {@code @Nested} class inside it, to {@code out}. */
+  private static void collect(
+      Path file, String binaryName, ClassTree cls, Set<String> outerTags, List<PlannedClass> out)
+      throws IOException {
+    Set<String> tags = new HashSet<>(outerTags);
+    boolean disabled = false;
+    for (AnnotationTree annotation : cls.getModifiers().getAnnotations()) {
+      String name = simpleName(annotation);
+      if (name.equals("Tag")) {
+        stringValue(annotation).ifPresent(tags::add);
+      } else if (name.equals("Tags")) {
+        throw new IOException(file.getFileName() + ": @Tags is not supported; repeat @Tag instead");
+      } else if (name.equals("Disabled")) {
+        disabled = true;
+      }
+    }
+    List<PlannedMethod> methods = new ArrayList<>();
+    Set<String> seen = new HashSet<>();
+    for (Tree member : cls.getMembers()) {
+      if (member instanceof MethodTree method) {
+        PlannedMethod planned = plannedMethod(file, method);
+        if (planned != null) {
+          if (!seen.add(planned.name())) {
+            throw new IOException(
+                file.getFileName() + ": test method name " + planned.name() + " is overloaded in " + binaryName
+                    + "; the run plan matches methods by name, so test methods must have distinct names");
+          }
+          methods.add(planned);
+        }
+      }
+    }
+    boolean looksLikeATest = !methods.isEmpty() || cls.getSimpleName().toString().matches(".*Tests?");
+    if (looksLikeATest && (cls.getExtendsClause() != null || !cls.getImplementsClause().isEmpty())) {
+      throw new IOException(
+          file.getFileName() + ": " + binaryName + " extends or implements another type, so the tests it inherits"
+              + " cannot be listed from the source; declare every test method in the class itself");
+    }
+    if (!methods.isEmpty()) {
+      out.add(new PlannedClass(binaryName, Set.copyOf(tags), disabled, List.copyOf(methods)));
+    }
+    for (Tree member : cls.getMembers()) {
+      if (member instanceof ClassTree nested
+          && nested.getKind() == Tree.Kind.CLASS
+          && nested.getModifiers().getAnnotations().stream().anyMatch(a -> simpleName(a).equals("Nested"))) {
+        collect(file, binaryName + "$" + nested.getSimpleName(), nested, tags, out);
+      }
+    }
+  }
+
+  /** The planned form of a test method, or null if it is not a test JUnit would run. */
+  private static PlannedMethod plannedMethod(Path file, MethodTree method) throws IOException {
+    ModifiersTree modifiers = method.getModifiers();
+    boolean disabled = false;
+    boolean isTest = false;
+    ExpectedTest.Kind kind = ExpectedTest.Kind.SINGLE;
+    int repetitions = 0;
+    Set<String> tags = new HashSet<>();
+    for (AnnotationTree annotation : modifiers.getAnnotations()) {
+      String name = simpleName(annotation);
+      switch (name) {
+        case "Disabled" -> disabled = true;
+        case "Tag" -> stringValue(annotation).ifPresent(tags::add);
+        case "Tags" -> throw new IOException(file.getFileName() + ": @Tags is not supported; repeat @Tag instead");
+        case "Test" -> isTest = true;
+        case "RepeatedTest" -> {
+          isTest = true;
+          OptionalInt literal = literalRepetitions(annotation);
+          if (literal.isPresent() && literal.getAsInt() >= 1) {
+            kind = ExpectedTest.Kind.REPEATED;
+            repetitions = literal.getAsInt();
+          } else {
+            kind = ExpectedTest.Kind.DYNAMIC;
+          }
+        }
+        case "ParameterizedTest", "TestFactory", "TestTemplate" -> {
+          isTest = true;
+          kind = ExpectedTest.Kind.DYNAMIC;
+        }
+        default -> {}
+      }
+    }
+    if (!isTest
+        || modifiers.getFlags().contains(Modifier.PRIVATE)
+        || modifiers.getFlags().contains(Modifier.STATIC)
+        || modifiers.getFlags().contains(Modifier.ABSTRACT)) {
+      return null;
+    }
+    return new PlannedMethod(method.getName().toString(), kind, repetitions, Set.copyOf(tags), disabled);
+  }
+
+  /** The literal repetition count of {@code @RepeatedTest(n)} or {@code @RepeatedTest(value = n)}. */
+  private static OptionalInt literalRepetitions(AnnotationTree annotation) {
+    for (ExpressionTree argument : annotation.getArguments()) {
+      ExpressionTree value = argument;
+      if (argument instanceof AssignmentTree assignment) {
+        if (!assignment.getVariable().toString().equals("value")) {
+          continue;
+        }
+        value = assignment.getExpression();
+      }
+      return value instanceof LiteralTree literal && literal.getValue() instanceof Integer n
+          ? OptionalInt.of(n)
+          : OptionalInt.empty();
+    }
+    return OptionalInt.empty();
   }
 
   private static boolean isExecutableTest(MethodTree method) {

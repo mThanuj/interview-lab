@@ -3,7 +3,6 @@ package com.interviewlab.lab.verify;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalInt;
 
@@ -12,8 +11,11 @@ import java.util.OptionalInt;
  * this library (such as {@code tooling/scripts/negative-controls.sh}).
  *
  * <pre>
- * ReportCheck &lt;reportsDir&gt; &lt;mode&gt; &lt;runId&gt; &lt;mainSourceDirectory&gt; &lt;mavenExit&gt; &lt;requiredClass&gt;...
+ * ReportCheck &lt;reportsDir&gt; &lt;mode&gt; &lt;runId&gt; &lt;mainSourceDirectory&gt; &lt;mavenExit&gt; &lt;planFile&gt;
  * </pre>
+ *
+ * The plan file lists every test method the run must execute (see {@link TestPlanFile}); scripts
+ * produce it from the test sources with the curriculum tooling, never from the reports.
  *
  * Prints the verdict and every problem. Exit codes follow ADR-0005: 0 complete, 2 incomplete, 3
  * incorrect, 4 unverified (the reports are not trustworthy), 1 usage error.
@@ -27,8 +29,8 @@ public final class ReportCheck {
   }
 
   static int run(String[] args, PrintStream out, PrintStream err) {
-    if (args.length < 6) {
-      err.println("usage: ReportCheck <reportsDir> <mode> <runId> <mainSourceDirectory> <mavenExit> <requiredClass>...");
+    if (args.length != 6) {
+      err.println("usage: ReportCheck <reportsDir> <mode> <runId> <mainSourceDirectory> <mavenExit> <planFile>");
       return 1;
     }
     int mavenExit;
@@ -38,7 +40,13 @@ public final class ReportCheck {
       err.println("mavenExit must be an integer, got: " + args[4]);
       return 1;
     }
-    List<String> required = new ArrayList<>(List.of(args).subList(5, args.length));
+    List<ExpectedTest> required;
+    try {
+      required = TestPlanFile.read(Path.of(args[5]));
+    } catch (IOException e) {
+      err.println("cannot read the test plan: " + e.getMessage());
+      return 1;
+    }
     VerdictReport report;
     try {
       report =
@@ -57,6 +65,7 @@ public final class ReportCheck {
             + " skipped=" + report.skipped()
             + " ignoredReports=" + report.ignoredReports());
     report.problems().forEach(p -> out.println("problem: " + p));
+    report.caveats().forEach(c -> out.println("caveat: " + c));
     return switch (report.verdict()) {
       case COMPLETE -> 0;
       case INCOMPLETE -> 2;

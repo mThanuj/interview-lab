@@ -10,7 +10,30 @@ These rules are fixed (D-009). They are implemented as pure functions in `toolin
 | `FULL` | `./lab verify` | **Yes.** |
 | `STRESS` | `./lab verify --stress` | No. Recorded separately. |
 
-Each attempt is classified `COMPLETE` (all tests in scope passed), `INCOMPLETE` (failures, all of them the starter's "not implemented yet" marker), or `INCORRECT` (any other failure).
+Each attempt is classified `COMPLETE` (every required test ran and passed), `INCOMPLETE` (failures that are all the starter's "not implemented yet" marker, or required tests that were skipped), or `INCORRECT` (any other failure).
+
+### What an attempt must say about itself
+
+An attempt stores its counts as the evidence for its outcome, and a record that contradicts itself is rejected when it is built and when a file is read (progress schema version 2):
+
+| Outcome | Required counts |
+|---|---|
+| `COMPLETE` | `passed >= 1`, and `incomplete`, `incorrect`, and `skipped` all 0 |
+| `INCORRECT` | `incorrect >= 1` |
+| `INCOMPLETE` | `incorrect == 0` and `incomplete + skipped >= 1` |
+
+`skipped` is stored explicitly. A skipped required test is evidence of incompleteness, never of success.
+
+### Which verification results become attempts
+
+| Verdict | Recorded as |
+|---|---|
+| `COMPLETE` | an attempt with outcome `COMPLETE` |
+| `INCOMPLETE` | an attempt with outcome `INCOMPLETE` |
+| `INCORRECT` | an attempt with outcome `INCORRECT` |
+| `UNVERIFIED` | **nothing**. The reports could not be trusted (a stale or foreign report, a missing required test, a filtered run, a Maven failure), so the run says nothing about the learner's code. It never completes a unit, never starts one, and never changes the revision schedule |
+
+The mapping is `VerdictMapping` in `lab-progress`. The `assisted` flag of a new attempt is taken from the unit's hint and solution history, not from the caller.
 
 ## Unit status
 
@@ -39,4 +62,8 @@ Process the `FULL` attempts in time order:
 5. A `COMPLETE` before the due time is ignored for scheduling. Practising early earns nothing and costs nothing.
 6. Any non-`COMPLETE` `FULL` attempt after the first completion drops back to stage 0, and that attempt becomes the reference. The next review is due one day later.
 
-Results depend only on the attempts and their timestamps, not on the order in which they were recorded, and never on the current time. "Due" is `now >= due`.
+Results depend only on the attempts and their timestamps, and never on the current time. "Due" is `now >= due`.
+
+### Attempts with the same timestamp
+
+Attempts are ordered by time. **When two attempts of the same profile have the same instant (including the same instant written differently, such as `...:00Z` and `...:00.000Z`), the one recorded later is treated as later.** Recording order is the tie-breaker: the file keeps attempts in the order they were recorded, and the sort is stable. So for a `COMPLETE` and an `INCORRECT` `FULL` attempt at one instant, the unit is `COMPLETE` if the `COMPLETE` was recorded last and `IN_PROGRESS` if it was recorded first. Attempts at different instants never depend on recording order. Tests pin all of this, including after a write and reload.

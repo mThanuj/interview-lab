@@ -19,16 +19,27 @@ class MasteryRulesTest {
     return T0.plus(Duration.ofDays(n));
   }
 
+  /** An attempt whose counts agree with its outcome (Review 002, F-008). */
   private static Attempt a(Instant at, Profile p, Outcome o) {
-    return Attempt.of(at, p, o, 1, 0, 0, false);
+    return a(at, p, o, false);
   }
 
   private static Attempt a(Instant at, Profile p, Outcome o, boolean assisted) {
-    return Attempt.of(at, p, o, 1, 0, 0, assisted);
+    return Attempt.of(
+        at,
+        p,
+        o,
+        o == Outcome.COMPLETE ? 1 : 0,
+        o == Outcome.INCOMPLETE ? 1 : 0,
+        o == Outcome.INCORRECT ? 1 : 0,
+        0,
+        assisted);
   }
 
+  /** A unit with these attempts; an assisted attempt implies a viewed hint. */
   private static UnitProgress unit(String startedAt, Attempt... attempts) {
-    return new UnitProgress(startedAt, 0, false, List.of(attempts));
+    boolean anyAssisted = List.of(attempts).stream().anyMatch(Attempt::assisted);
+    return new UnitProgress(startedAt, anyAssisted ? 1 : 0, false, List.of(attempts));
   }
 
   private static UnitProgress full(Outcome o, long day) {
@@ -326,5 +337,65 @@ class MasteryRulesTest {
         assertThat(MasteryRules.status(of(attempts))).isNotEqualTo(UnitStatus.COMPLETE);
       }
     }
+  }
+
+  // ---- identical timestamps: recording order is the tie-breaker (Independent Review 002, F-012)
+
+  @Test
+  void ofTwoFullAttemptsAtTheSameInstantTheLaterRecordedOneDecidesStatus() {
+    Attempt complete = a(day(3), Profile.FULL, Outcome.COMPLETE);
+    Attempt incorrect = a(day(3), Profile.FULL, Outcome.INCORRECT);
+    assertThat(MasteryRules.status(unit(T0.toString(), incorrect, complete))).isEqualTo(UnitStatus.COMPLETE);
+    assertThat(MasteryRules.status(unit(T0.toString(), complete, incorrect))).isEqualTo(UnitStatus.IN_PROGRESS);
+  }
+
+  @Test
+  void theTieBreakerAlsoDecidesTheStressResult() {
+    Attempt pass = a(day(2), Profile.STRESS, Outcome.COMPLETE);
+    Attempt fail = a(day(2), Profile.STRESS, Outcome.INCORRECT);
+    assertThat(MasteryRules.stressResult(unit(T0.toString(), pass, fail))).contains(Outcome.INCORRECT);
+    assertThat(MasteryRules.stressResult(unit(T0.toString(), fail, pass))).contains(Outcome.COMPLETE);
+  }
+
+  @Test
+  void aFailureAndACompletionAtTheSameInstantGiveTheSameDueDateEitherWayRound() {
+    // Failure last: stage 0 at day 5, due day 6. Completion last: day 5 is before the day-1 interval
+    // that the failure restarted, so it is ignored for scheduling, and the due date is day 6 too.
+    // Only the status differs, as the tests above show.
+    Attempt first = a(day(0), Profile.FULL, Outcome.COMPLETE);
+    Attempt incorrect = a(day(5), Profile.FULL, Outcome.INCORRECT);
+    Attempt complete = a(day(5), Profile.FULL, Outcome.COMPLETE);
+    assertThat(MasteryRules.nextRevisionDue(unit(T0.toString(), first, complete, incorrect))).contains(day(6));
+    assertThat(MasteryRules.nextRevisionDue(unit(T0.toString(), first, incorrect, complete))).contains(day(6));
+  }
+
+  @Test
+  void equalInstantsWrittenDifferentlyAreStillATieAndKeepRecordedOrder() {
+    Attempt complete = new Attempt("2026-01-02T00:00:00Z", Profile.FULL, Outcome.COMPLETE, 1, 0, 0, 0, false);
+    Attempt incorrect = new Attempt("2026-01-02T00:00:00.000Z", Profile.FULL, Outcome.INCORRECT, 0, 0, 1, 0, false);
+    assertThat(complete.instant()).isEqualTo(incorrect.instant());
+    assertThat(MasteryRules.status(unit(T0.toString(), complete, incorrect))).isEqualTo(UnitStatus.IN_PROGRESS);
+    assertThat(MasteryRules.status(unit(T0.toString(), incorrect, complete))).isEqualTo(UnitStatus.COMPLETE);
+  }
+
+  @Test
+  void anEarlierTimeAlwaysWinsOverRecordingOrder() {
+    Attempt early = a(day(1), Profile.FULL, Outcome.COMPLETE);
+    Attempt late = a(day(2), Profile.FULL, Outcome.INCORRECT);
+    assertThat(MasteryRules.status(unit(T0.toString(), late, early))).isEqualTo(UnitStatus.IN_PROGRESS);
+    assertThat(MasteryRules.status(unit(T0.toString(), early, late))).isEqualTo(UnitStatus.IN_PROGRESS);
+  }
+
+  @Test
+  void aTieIsResolvedTheSameWayAfterAWriteAndReload(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) {
+    ProgressStore store =
+        new ProgressStore(dir.resolve("p.json"), java.time.Clock.fixed(T0, java.time.ZoneOffset.UTC));
+    store.update(
+        p ->
+            p.withAttempt("DS-ARRAY-001", a(day(3), Profile.FULL, Outcome.COMPLETE))
+                .withAttempt("DS-ARRAY-001", a(day(3), Profile.FULL, Outcome.INCORRECT)));
+    assertThat(store.load().unit("DS-ARRAY-001").attempts()).extracting(Attempt::outcome)
+        .containsExactly(Outcome.COMPLETE, Outcome.INCORRECT);
+    assertThat(MasteryRules.status(store.load().unit("DS-ARRAY-001"))).isEqualTo(UnitStatus.IN_PROGRESS);
   }
 }

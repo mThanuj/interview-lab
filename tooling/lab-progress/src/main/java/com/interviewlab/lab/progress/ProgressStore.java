@@ -1,16 +1,21 @@
 package com.interviewlab.lab.progress;
 
+import com.fasterxml.jackson.core.StreamReadFeature;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
 import java.nio.channels.FileChannel;
+import java.nio.ByteBuffer;
 import java.nio.channels.FileLock;
+import java.nio.channels.WritableByteChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
@@ -23,7 +28,12 @@ import java.util.stream.Stream;
  * Reads and writes the local progress file (ADR-0004).
  *
  * <ul>
- *   <li>A missing file is an empty progress record.
+ *   <li>A file that is genuinely absent (nothing at the path, not even a dangling link) is an empty
+ *       progress record. Anything else that cannot be read, such as a directory, is an I/O error,
+ *       never "empty".
+ *   <li>The schema is strict: every field is required, there are no silent defaults, duplicate JSON
+ *       keys are rejected, unit identifiers must be valid, and an attempt's outcome must agree with
+ *       its counts. The only default ever supplied is by a documented migration.
  *   <li>A file that cannot be parsed or fails validation is left in place, a copy is kept next to
  *       it as {@code progress.json.corrupt-<time>}, and every call throws {@link
  *       ProgressStoreException.Kind#CORRUPT}. Nothing is written until the owner fixes or removes
@@ -31,7 +41,8 @@ import java.util.stream.Stream;
  *   <li>A file with a newer schema version is never read as older data and never overwritten.
  *   <li>An older file is migrated in memory on load. When it is next written, a backup
  *       {@code progress.json.bak-v<n>} is kept first.
- *   <li>Writes go to a temporary file in the same directory, then replace the original.
+ *   <li>Writes go to a temporary file in the same directory. Every byte is written, then the file
+ *       is forced to disk, and only then does it atomically replace the original.
  * </ul>
  */
 public final class ProgressStore {
@@ -42,9 +53,12 @@ public final class ProgressStore {
   private final Clock clock;
   private final Migrations migrations;
   private final Runnable beforeReplace;
+  private final ChannelOpener opener;
   private final ObjectMapper mapper =
-      new ObjectMapper()
+      new ObjectMapper(JsonFactory.builder().enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION).build())
           .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, true)
+          .configure(DeserializationFeature.FAIL_ON_MISSING_CREATOR_PROPERTIES, true)
+          .configure(DeserializationFeature.ACCEPT_FLOAT_AS_INT, false)
           .configure(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES, true)
           .configure(DeserializationFeature.FAIL_ON_TRAILING_TOKENS, true)
           .configure(MapperFeature.ALLOW_COERCION_OF_SCALARS, false)
@@ -57,10 +71,57 @@ public final class ProgressStore {
 
   /** For tests: a different migration set, and a hook that runs just before the final replace. */
   ProgressStore(Path file, Clock clock, Migrations migrations, Runnable beforeReplace) {
+    this(file, clock, migrations, beforeReplace, ProgressStore::openFile);
+  }
+
+  /** For tests: also a replacement for how the temporary file is opened, to inject partial writes. */
+  ProgressStore(
+      Path file, Clock clock, Migrations migrations, Runnable beforeReplace, ChannelOpener opener) {
     this.file = file;
     this.clock = clock;
     this.migrations = migrations;
     this.beforeReplace = beforeReplace;
+    this.opener = opener;
+  }
+
+  /** A writable channel that can be forced to disk. A seam so tests can reproduce partial writes. */
+  interface TempChannel extends WritableByteChannel {
+    void force() throws IOException;
+  }
+
+  /** Opens the temporary file for writing. */
+  interface ChannelOpener {
+    TempChannel open(Path temp) throws IOException;
+  }
+
+  private static TempChannel openFile(Path temp) throws IOException {
+    FileChannel channel =
+        FileChannel.open(
+            temp,
+            StandardOpenOption.CREATE,
+            StandardOpenOption.WRITE,
+            StandardOpenOption.TRUNCATE_EXISTING);
+    return new TempChannel() {
+      @Override
+      public int write(ByteBuffer src) throws IOException {
+        return channel.write(src);
+      }
+
+      @Override
+      public void force() throws IOException {
+        channel.force(true);
+      }
+
+      @Override
+      public boolean isOpen() {
+        return channel.isOpen();
+      }
+
+      @Override
+      public void close() throws IOException {
+        channel.close();
+      }
+    };
   }
 
   public Path file() {
@@ -101,7 +162,9 @@ public final class ProgressStore {
   // ---- reading
 
   private ProgressFile read() {
-    if (!Files.exists(file)) {
+    // Absent means nothing at all at the path. A dangling symbolic link is not absent: the owner's
+    // file is somewhere we cannot read, and writing would replace the link.
+    if (!Files.exists(file, LinkOption.NOFOLLOW_LINKS)) {
       return ProgressFile.empty();
     }
     byte[] bytes;
@@ -200,14 +263,9 @@ public final class ProgressStore {
     Path temp = dir.resolve(file.getFileName() + ".tmp");
     try {
       byte[] json = (mapper.writeValueAsString(current) + "\n").getBytes(StandardCharsets.UTF_8);
-      try (FileChannel out =
-          FileChannel.open(
-              temp,
-              StandardOpenOption.CREATE,
-              StandardOpenOption.WRITE,
-              StandardOpenOption.TRUNCATE_EXISTING)) {
-        out.write(java.nio.ByteBuffer.wrap(json));
-        out.force(true);
+      try (TempChannel out = opener.open(temp)) {
+        writeFully(out, ByteBuffer.wrap(json));
+        out.force();
       }
       beforeReplace.run();
       Files.move(
@@ -215,6 +273,29 @@ public final class ProgressStore {
     } catch (IOException | RuntimeException e) {
       Files.deleteIfExists(temp);
       throw e;
+    }
+  }
+
+  /** Consecutive zero-byte writes tolerated before the write is declared stalled. */
+  private static final int MAX_STALLED_WRITES = 100;
+
+  /**
+   * Writes every remaining byte. {@link WritableByteChannel#write} may accept fewer bytes than are
+   * offered, so a single call is not enough (Independent Review 002, F-010). A channel that keeps
+   * accepting nothing fails the write instead of looping forever.
+   */
+  static void writeFully(WritableByteChannel channel, ByteBuffer buffer) throws IOException {
+    int stalled = 0;
+    while (buffer.hasRemaining()) {
+      int written = channel.write(buffer);
+      if (written > 0) {
+        stalled = 0;
+      } else if (++stalled >= MAX_STALLED_WRITES) {
+        throw new IOException(
+            "the temporary progress file stopped accepting bytes with " + buffer.remaining() + " left to write");
+      } else {
+        Thread.onSpinWait();
+      }
     }
   }
 

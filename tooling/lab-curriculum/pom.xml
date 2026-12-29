@@ -17,6 +17,11 @@
 
   <dependencies>
     <dependency>
+      <groupId>com.interviewlab</groupId>
+      <artifactId>lab-verify</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
       <groupId>com.fasterxml.jackson.dataformat</groupId>
       <artifactId>jackson-dataformat-yaml</artifactId>
     </dependency>

@@ -1,5 +1,6 @@
 package com.interviewlab.lab.progress;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.Map;
 import java.util.function.UnaryOperator;
@@ -23,9 +24,38 @@ final class Migrations {
     }
   }
 
-  /** The migrations shipped with this build. Version 1 is the first schema, so there are none. */
+  /**
+   * The migrations shipped with this build.
+   *
+   * <p>Version 1 to 2 adds the explicit {@code skipped} count to every attempt. Version 1 never
+   * stored skipped tests (a skipped required test was folded into nothing), so the only value a
+   * migration can honestly give an old attempt is 0. This is the one documented place a missing
+   * field receives a default; every other missing field is an error. A version 1 attempt whose
+   * counts contradict its outcome still fails validation after migration and is treated as corrupt.
+   */
   static Migrations shipped() {
-    return new Migrations(ProgressFile.CURRENT_SCHEMA, Map.of());
+    return new Migrations(ProgressFile.CURRENT_SCHEMA, Map.of(1, Migrations::oneToTwo));
+  }
+
+  private static ObjectNode oneToTwo(ObjectNode document) {
+    JsonNode units = document.path("units");
+    if (units.isObject()) {
+      for (JsonNode unit : units) {
+        JsonNode attempts = unit.path("attempts");
+        if (attempts.isArray()) {
+          for (JsonNode attempt : attempts) {
+            if (attempt instanceof ObjectNode object) {
+              if (object.has("skipped")) {
+                throw new IllegalArgumentException("a version 1 attempt must not have a skipped count");
+              }
+              object.put("skipped", 0);
+            }
+          }
+        }
+      }
+    }
+    document.put("schemaVersion", 2);
+    return document;
   }
 
   int current() {

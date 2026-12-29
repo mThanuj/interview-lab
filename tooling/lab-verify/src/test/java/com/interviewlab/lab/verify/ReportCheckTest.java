@@ -25,7 +25,14 @@ class ReportCheckTest {
             + "</properties>" + testcase + "</testsuite>");
   }
 
-  private int run(ByteArrayOutputStream out, String... args) {
+  /** Tests pass "p.A" as the last argument; it stands for a plan file listing p.A#t. */
+  private int run(ByteArrayOutputStream out, String... args) throws IOException {
+    if (args.length == 6 && args[5].equals("p.A")) {
+      Path plan = reports.resolveSibling("plan-" + reports.getFileName() + ".txt");
+      Files.writeString(plan, "p.A\tt\tSINGLE\t0\n");
+      args = args.clone();
+      args[5] = plan.toString();
+    }
     return ReportCheck.run(args, new PrintStream(out, true, StandardCharsets.UTF_8), new PrintStream(new ByteArrayOutputStream()));
   }
 
@@ -66,8 +73,49 @@ class ReportCheckTest {
   }
 
   @Test
-  void usageErrorsExitOne() {
+  void usageErrorsExitOne() throws IOException {
     assertThat(run(new ByteArrayOutputStream(), "only", "three", "args")).isEqualTo(1);
     assertThat(run(new ByteArrayOutputStream(), "d", "m", "r", "/s", "not-a-number", "p.A")).isEqualTo(1);
+  }
+
+  // ---- the plan file (Independent Review 002, F-007)
+
+  @Test
+  void aMissingPlanFileIsAUsageError() throws IOException {
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    assertThat(run(out, reports.toString(), "reference-verify", "r1", "/src", "0", reports.resolve("nope.txt").toString())).isEqualTo(1);
+  }
+
+  @Test
+  void aMalformedPlanFileIsAUsageError() throws IOException {
+    Path plan = reports.resolveSibling("bad-" + reports.getFileName() + ".txt");
+    Files.writeString(plan, "p.A\tt\tSOMETIMES\t0\n");
+    assertThat(run(new ByteArrayOutputStream(), reports.toString(), "reference-verify", "r1", "/src", "0", plan.toString())).isEqualTo(1);
+  }
+
+  @Test
+  void aPlannedMethodThatDidNotRunIsUnverifiedEvenIfEveryExecutedTestPassed() throws IOException {
+    report("p.A", "r1", "reference-verify", "/src", pass("p.A"));
+    Path plan = reports.resolveSibling("two-" + reports.getFileName() + ".txt");
+    Files.writeString(plan, "p.A\tt\tSINGLE\t0\np.A\tmissing\tSINGLE\t0\n");
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    assertThat(run(out, reports.toString(), "reference-verify", "r1", "/src", "0", plan.toString())).isEqualTo(4);
+    assertThat(out.toString(StandardCharsets.UTF_8)).contains("p.A#missing");
+  }
+
+  @Test
+  void dynamicTestsAreReportedAsACaveatNotAProblem() throws IOException {
+    Files.writeString(
+        reports.resolve("TEST-p.A.xml"),
+        "<testsuite name=\"p.A\" tests=\"2\"><properties>"
+            + "<property name=\"lab.run.id\" value=\"r1\"/>"
+            + "<property name=\"lab.verification.mode\" value=\"reference-verify\"/>"
+            + "<property name=\"lab.main.source.directory\" value=\"/src\"/></properties>"
+            + "<testcase name=\"param(int)[1]\" classname=\"p.A\"/><testcase name=\"param(int)[2]\" classname=\"p.A\"/></testsuite>");
+    Path plan = reports.resolveSibling("dyn-" + reports.getFileName() + ".txt");
+    Files.writeString(plan, "p.A\tparam\tDYNAMIC\t0\n");
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    assertThat(run(out, reports.toString(), "reference-verify", "r1", "/src", "0", plan.toString())).isZero();
+    assertThat(out.toString(StandardCharsets.UTF_8)).startsWith("COMPLETE").contains("caveat:");
   }
 }

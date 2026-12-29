@@ -41,7 +41,7 @@ class ProgressStoreTest {
   }
 
   private static Attempt attempt(Profile p, Outcome o) {
-    return Attempt.of(NOW, p, o, 3, 0, 0, false);
+    return Attempt.of(NOW, p, o, o == Outcome.COMPLETE ? 3 : 0, o == Outcome.INCOMPLETE ? 3 : 0, o == Outcome.INCORRECT ? 1 : 0, 0, false);
   }
 
   private static String golden() throws IOException {
@@ -72,26 +72,26 @@ class ProgressStoreTest {
         store.update(
             p ->
                 p.withStarted("DS-ARRAY-001", NOW)
-                    .withHint("DS-ARRAY-001", 2)
                     .withAttempt("DS-ARRAY-001", attempt(Profile.FULL, Outcome.COMPLETE))
+                    .withHint("DS-ARRAY-001", 2)
                     .withSolutionViewed("DS-ARRAY-002"));
     assertThat(new ProgressStore(file, CLOCK).load()).isEqualTo(written);
   }
 
   @Test
   void theFileIsDeterministicAndEndsWithANewline() throws IOException {
-    store.update(p -> p.withStarted("B-1", NOW).withStarted("A-1", NOW));
+    store.update(p -> p.withStarted("DS-ARRAY-004", NOW).withStarted("DS-ARRAY-003", NOW));
     byte[] first = Files.readAllBytes(file);
     store.update(p -> p);
     assertThat(Files.readAllBytes(file)).isEqualTo(first);
     String text = new String(first, StandardCharsets.UTF_8);
     assertThat(text).endsWith("}\n");
-    assertThat(text.indexOf("A-1")).isLessThan(text.indexOf("B-1"));
+    assertThat(text.indexOf("DS-ARRAY-003")).isLessThan(text.indexOf("DS-ARRAY-004"));
   }
 
   @Test
   void aSuccessfulWriteLeavesOnlyTheProgressAndLockFiles() throws IOException {
-    store.update(p -> p.withStarted("A-1", NOW));
+    store.update(p -> p.withStarted("DS-ARRAY-003", NOW));
     assertThat(siblings()).containsExactly("progress.json", "progress.json.lock");
   }
 
@@ -126,7 +126,7 @@ class ProgressStoreTest {
 
   @Test
   void aFailureJustBeforeTheReplaceLeavesTheOriginalAndNoTempFile() throws IOException {
-    store.update(p -> p.withStarted("A-1", NOW));
+    store.update(p -> p.withStarted("DS-ARRAY-003", NOW));
     byte[] original = Files.readAllBytes(file);
     ProgressStore failing =
         new ProgressStore(
@@ -136,7 +136,7 @@ class ProgressStoreTest {
             () -> {
               throw new IllegalStateException("simulated crash");
             });
-    assertThatThrownBy(() -> failing.update(p -> p.withStarted("B-1", NOW)))
+    assertThatThrownBy(() -> failing.update(p -> p.withStarted("DS-ARRAY-004", NOW)))
         .isInstanceOf(IllegalStateException.class);
     assertThat(Files.readAllBytes(file)).isEqualTo(original);
     assertThat(siblings()).doesNotContain("progress.json.tmp");
@@ -144,7 +144,7 @@ class ProgressStoreTest {
 
   @Test
   void aChangeThatThrowsWritesNothing() throws IOException {
-    store.update(p -> p.withStarted("A-1", NOW));
+    store.update(p -> p.withStarted("DS-ARRAY-003", NOW));
     byte[] original = Files.readAllBytes(file);
     assertThatThrownBy(
             () ->
@@ -158,14 +158,14 @@ class ProgressStoreTest {
 
   @Test
   void anUnwritableDirectoryIsReportedAndKeepsTheOriginal() throws IOException {
-    store.update(p -> p.withStarted("A-1", NOW));
+    store.update(p -> p.withStarted("DS-ARRAY-003", NOW));
     byte[] original = Files.readAllBytes(file);
     Path lab = file.getParent();
     assumeThat(lab.getFileSystem().supportedFileAttributeViews()).contains("posix");
     Files.setPosixFilePermissions(lab, PosixFilePermissions.fromString("r-xr-xr-x"));
     try {
       assumeThat(Files.isWritable(lab)).as("running as a user who ignores permissions").isFalse();
-      assertThatThrownBy(() -> store.update(p -> p.withStarted("B-1", NOW)))
+      assertThatThrownBy(() -> store.update(p -> p.withStarted("DS-ARRAY-004", NOW)))
           .isInstanceOfSatisfying(
               ProgressStoreException.class,
               e -> assertThat(e.kind()).isEqualTo(ProgressStoreException.Kind.IO));
@@ -219,7 +219,7 @@ class ProgressStoreTest {
 
   @Test
   void trailingContentIsCorrupt() throws IOException {
-    assertCorruptAndUntouched("{\"schemaVersion\":1,\"units\":{}} garbage");
+    assertCorruptAndUntouched("{\"schemaVersion\":" + ProgressFile.CURRENT_SCHEMA + ",\"units\":{}} garbage");
   }
 
   @Test
@@ -239,45 +239,45 @@ class ProgressStoreTest {
 
   @Test
   void anUnknownPropertyIsCorrupt() throws IOException {
-    assertCorruptAndUntouched("{\"schemaVersion\":1,\"units\":{},\"surprise\":true}");
+    assertCorruptAndUntouched("{\"schemaVersion\":" + ProgressFile.CURRENT_SCHEMA + ",\"units\":{},\"surprise\":true}");
   }
 
   @Test
   void anUnknownEnumValueIsCorrupt() throws IOException {
     assertCorruptAndUntouched(
-        "{\"schemaVersion\":1,\"units\":{\"A-1\":{\"startedAt\":null,\"hintLevel\":0,"
+        "{\"schemaVersion\":" + ProgressFile.CURRENT_SCHEMA + ",\"units\":{\"DS-ARRAY-003\":{\"startedAt\":null,\"hintLevel\":0,"
             + "\"solutionViewed\":false,\"attempts\":[{\"at\":\"2026-12-28T10:00:00Z\","
             + "\"profile\":\"SLOW\",\"outcome\":\"COMPLETE\",\"passed\":1,\"incomplete\":0,"
-            + "\"incorrect\":0,\"assisted\":false}]}}}");
+            + "\"incorrect\":0,\"skipped\":0,\"assisted\":false}]}}}");
   }
 
   @Test
   void anOutOfRangeHintLevelIsCorrupt() throws IOException {
     assertCorruptAndUntouched(
-        "{\"schemaVersion\":1,\"units\":{\"A-1\":{\"startedAt\":null,\"hintLevel\":6,"
+        "{\"schemaVersion\":" + ProgressFile.CURRENT_SCHEMA + ",\"units\":{\"DS-ARRAY-003\":{\"startedAt\":null,\"hintLevel\":6,"
             + "\"solutionViewed\":false,\"attempts\":[]}}}");
   }
 
   @Test
   void aNegativeCountIsCorrupt() throws IOException {
     assertCorruptAndUntouched(
-        "{\"schemaVersion\":1,\"units\":{\"A-1\":{\"startedAt\":null,\"hintLevel\":0,"
+        "{\"schemaVersion\":" + ProgressFile.CURRENT_SCHEMA + ",\"units\":{\"DS-ARRAY-003\":{\"startedAt\":null,\"hintLevel\":0,"
             + "\"solutionViewed\":false,\"attempts\":[{\"at\":\"2026-12-28T10:00:00Z\","
             + "\"profile\":\"FULL\",\"outcome\":\"COMPLETE\",\"passed\":-1,\"incomplete\":0,"
-            + "\"incorrect\":0,\"assisted\":false}]}}}");
+            + "\"incorrect\":0,\"skipped\":0,\"assisted\":false}]}}}");
   }
 
   @Test
   void aBadTimestampIsCorrupt() throws IOException {
     assertCorruptAndUntouched(
-        "{\"schemaVersion\":1,\"units\":{\"A-1\":{\"startedAt\":\"tomorrow\",\"hintLevel\":0,"
+        "{\"schemaVersion\":" + ProgressFile.CURRENT_SCHEMA + ",\"units\":{\"DS-ARRAY-003\":{\"startedAt\":\"tomorrow\",\"hintLevel\":0,"
             + "\"solutionViewed\":false,\"attempts\":[]}}}");
   }
 
   @Test
   void aMissingRequiredNumberIsCorrupt() throws IOException {
     assertCorruptAndUntouched(
-        "{\"schemaVersion\":1,\"units\":{\"A-1\":{\"startedAt\":null,\"solutionViewed\":false,"
+        "{\"schemaVersion\":" + ProgressFile.CURRENT_SCHEMA + ",\"units\":{\"DS-ARRAY-003\":{\"startedAt\":null,\"solutionViewed\":false,"
             + "\"attempts\":[]}}}");
   }
 
@@ -297,13 +297,13 @@ class ProgressStoreTest {
   @Test
   void aNewerSchemaIsRefusedAndNeverModified() throws IOException {
     Files.createDirectories(file.getParent());
-    Files.writeString(file, "{\"schemaVersion\":2,\"units\":{},\"future\":1}");
+    Files.writeString(file, "{\"schemaVersion\":" + (ProgressFile.CURRENT_SCHEMA + 1) + ",\"units\":{},\"future\":1}");
     byte[] original = Files.readAllBytes(file);
     assertThatThrownBy(() -> store.load())
         .isInstanceOfSatisfying(
             ProgressStoreException.class,
             e -> assertThat(e.kind()).isEqualTo(ProgressStoreException.Kind.NEWER_SCHEMA));
-    assertThatThrownBy(() -> store.update(p -> p.withStarted("A-1", NOW)))
+    assertThatThrownBy(() -> store.update(p -> p.withStarted("DS-ARRAY-003", NOW)))
         .isInstanceOf(ProgressStoreException.class);
     assertThat(Files.readAllBytes(file)).isEqualTo(original);
     assertThat(siblings()).isSubsetOf("progress.json", "progress.json.lock");
@@ -311,15 +311,9 @@ class ProgressStoreTest {
 
   // ---- migration
 
-  private static Migrations versionTwo() {
-    return new Migrations(
-        2,
-        Map.of(
-            1,
-            (ObjectNode doc) -> {
-              doc.put("schemaVersion", 2);
-              return doc;
-            }));
+  /** The shipped migrations: version 1 (the golden file) to the current schema. */
+  private static Migrations shipped() {
+    return Migrations.shipped();
   }
 
   @Test
@@ -327,9 +321,10 @@ class ProgressStoreTest {
     Files.createDirectories(file.getParent());
     Files.writeString(file, golden());
     byte[] original = Files.readAllBytes(file);
-    ProgressStore v2 = new ProgressStore(file, CLOCK, versionTwo(), () -> {});
+    ProgressStore v2 = new ProgressStore(file, CLOCK, shipped(), () -> {});
     ProgressFile loaded = v2.load();
-    assertThat(loaded.schemaVersion()).isEqualTo(2);
+    assertThat(loaded.schemaVersion()).isEqualTo(ProgressFile.CURRENT_SCHEMA);
+    assertThat(loaded.unit("DS-ARRAY-001").attempts()).allMatch(a -> a.skipped() == 0);
     assertThat(loaded.unit("DS-ARRAY-001").hintLevel()).isEqualTo(2);
     assertThat(Files.readAllBytes(file)).isEqualTo(original);
     assertThat(siblings()).containsExactly("progress.json");
@@ -340,10 +335,10 @@ class ProgressStoreTest {
     Files.createDirectories(file.getParent());
     Files.writeString(file, golden());
     byte[] original = Files.readAllBytes(file);
-    ProgressStore v2 = new ProgressStore(file, CLOCK, versionTwo(), () -> {});
+    ProgressStore v2 = new ProgressStore(file, CLOCK, shipped(), () -> {});
     v2.update(p -> p.withHint("DS-ARRAY-002", 1));
     assertThat(Files.readAllBytes(file.resolveSibling("progress.json.bak-v1"))).isEqualTo(original);
-    assertThat(v2.load().schemaVersion()).isEqualTo(2);
+    assertThat(v2.load().schemaVersion()).isEqualTo(ProgressFile.CURRENT_SCHEMA);
     assertThat(v2.load().unit("DS-ARRAY-002").hintLevel()).isEqualTo(1);
     assertThat(v2.load().unit("DS-ARRAY-001").attempts()).hasSize(2);
 
@@ -382,7 +377,7 @@ class ProgressStoreTest {
                 () -> {
                   ProgressStore mine = new ProgressStore(file, CLOCK);
                   for (int i = 0; i < perThread; i++) {
-                    mine.update(p -> p.withAttempt("A-1", attempt(Profile.QUICK, Outcome.INCOMPLETE)));
+                    mine.update(p -> p.withAttempt("DS-ARRAY-003", attempt(Profile.QUICK, Outcome.INCOMPLETE)));
                   }
                 }));
       }
@@ -392,6 +387,6 @@ class ProgressStoreTest {
     } finally {
       pool.shutdownNow();
     }
-    assertThat(store.load().unit("A-1").attempts()).hasSize(threads * perThread);
+    assertThat(store.load().unit("DS-ARRAY-003").attempts()).hasSize(threads * perThread);
   }
 }

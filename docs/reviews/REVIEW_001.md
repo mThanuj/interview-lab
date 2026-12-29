@@ -71,7 +71,7 @@ Two defects were found only because the strict tooling refused to count a result
 
 ## Observations that remain limitations
 
-- `NC-DS-ARRAY-002-09` (shape checked before nulls) is killed only by the quick tier. The full tier does not check validation order.
+- `NC-DS-ARRAY-002-09` (shape checked before nulls) is killed only by the quick-tier class `ArrayTraversalTest`; the full tier does not check validation order. *Correction (Review 002, F-012):* this was reported as a limitation of the completion check, which is wrong. `learner-verify` runs the quick and full tiers, and a real `learner-verify` run kills the control (see `docs/reviews/REVIEW_002.md`).
 - The controls are hand-written defects. Mutation testing is not done.
 - The `UNCOVERED_FAILURE` check, jqwik, PIT, and the `assessment` profile are not built. They stay open (OD-005).
 - Verdicts depend on the run id and mode the module POM stamps. A domain module that does not stamp them cannot produce a COMPLETE verdict. Any new module must copy the properties and Surefire configuration from `modules/020-data-structures/pom.xml`.
