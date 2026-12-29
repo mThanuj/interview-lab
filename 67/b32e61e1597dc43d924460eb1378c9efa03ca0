@@ -1,0 +1,41 @@
+docs/curriculum/blueprint/BLUEPRINT.md
+  s_214096f92b8a31::t_e7e6b780dc3a52 1-345
+docs/curriculum/blueprint/domains.tsv
+  s_e59c62c54ad9bf::t_f1346215ca0eda 1-16
+docs/curriculum/blueprint/units.tsv
+  s_45422040ae70ee::t_d50e03008b6f2c 1-87
+docs/curriculum/blueprint/vocabulary.tsv
+  s_e59c62c54ad9bf::t_b396dd5548eced 1-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "67b32e61e1597dc43d924460eb1378c9efa03ca0",
+  "prompts": {},
+  "sessions": {
+    "s_214096f92b8a31": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d30b7993-21c1-473a-afff-3e6d289129c0",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    },
+    "s_45422040ae70ee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a4430ee364b475136",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    },
+    "s_e59c62c54ad9bf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-aba7b0ab8e5ec0976",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
