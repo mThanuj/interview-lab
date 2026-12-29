@@ -1,0 +1,19 @@
+docs/testing/TEST_STRATEGY.md
+  s_45422040ae70ee::t_4c42a240c27859 15-16,34-35,44,83-87,101-122,186
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "515b0b21f213c8d5246e83e43567b8f408a136b6",
+  "prompts": {},
+  "sessions": {
+    "s_45422040ae70ee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a4430ee364b475136",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
