@@ -109,11 +109,14 @@ class FakeMaven implements MavenRunner {
     for (ExpectedTest test : run.tests()) {
       String top = test.className().contains("$") ? test.className().substring(0, test.className().indexOf('$')) : test.className();
       List<String> cases = byClass.computeIfAbsent(top, k -> new ArrayList<>());
-      int n = test.kind() == ExpectedTest.Kind.SINGLE ? 1 : Math.max(1, test.invocations());
+      // A jqwik property is one case, like a plain test; its summary says how many tries it ran.
+      boolean property = test.kind() == ExpectedTest.Kind.PROPERTY;
+      boolean plain = test.kind() == ExpectedTest.Kind.SINGLE || property;
+      int n = plain ? 1 : Math.max(1, test.invocations());
       for (int i = 1; i <= n; i++) {
-        String name = test.kind() == ExpectedTest.Kind.SINGLE ? test.method() : test.method() + "(int)[" + i + "]";
+        String name = plain ? test.method() : test.method() + "(int)[" + i + "]";
         String outcome = run.perTest().getOrDefault(test.className() + "#" + name, run.failingClasses().contains(test.className()) ? "wrong" : run.outcome());
-        cases.add(testcase(test.className(), name, outcome));
+        cases.add(testcase(test.className(), name, outcome, property ? test.invocations() : 0));
       }
     }
     for (Map.Entry<String, List<String>> entry : byClass.entrySet()) {
@@ -128,12 +131,21 @@ class FakeMaven implements MavenRunner {
     return new RunResult(run.mavenExit(), run.termination());
   }
 
-  private static String testcase(String cls, String name, String outcome) {
+  /** What jqwik prints for a property that passed: the summary block the classifier reads. */
+  private static String jqwikSummary(int tries) {
+    return "<system-out><![CDATA[                              |-------------------jqwik-------------------\n"
+        + "tries = " + tries + "                  | # of calls to property\n"
+        + "checks = " + tries + "                 | # of not rejected calls\n"
+        + "generation = RANDOMIZED       | parameters are randomly generated\n"
+        + "seed = 20261229               | random seed to reproduce generated values\n]]></system-out>";
+  }
+
+  private static String testcase(String cls, String name, String outcome, int propertyTries) {
     String simple = cls.substring(cls.lastIndexOf('.') + 1);
     String head = "<testcase name=\"" + name + "\" classname=\"" + cls + "\"";
     String method = name.contains("(") ? name.substring(0, name.indexOf('(')) : name;
     return switch (outcome) {
-      case "pass" -> head + "/>";
+      case "pass" -> propertyTries > 0 ? head + ">" + jqwikSummary(propertyTries) + "</testcase>" : head + "/>";
       case "wrong" ->
           head + "><failure type=\"org.opentest4j.AssertionFailedError\" message=\"expected: &lt;3&gt; but was: &lt;4&gt;\">"
               + "org.opentest4j.AssertionFailedError: expected: &lt;3&gt; but was: &lt;4&gt;\n"

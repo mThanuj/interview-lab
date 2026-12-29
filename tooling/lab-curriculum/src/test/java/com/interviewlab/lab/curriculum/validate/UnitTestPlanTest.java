@@ -77,7 +77,7 @@ class UnitTestPlanTest {
     while (root != null && !Files.isDirectory(root.resolve("curriculum"))) {
       root = root.getParent();
     }
-    List<UnitMetadata> units = UnitLoader.load(root).units().stream().map(u -> u.metadata()).toList();
+    List<UnitMetadata> units = UnitLoader.load(root.resolve("curriculum")).units().stream().map(u -> u.metadata()).toList();
     UnitMetadata basics = units.stream().filter(u -> u.id().equals("DS-ARRAY-001")).findFirst().orElseThrow();
 
     UnitTestPlan plan = UnitTestPlan.of(basics, root);

@@ -157,7 +157,7 @@ class LabCliTest extends CliTestBase {
     FakeMaven full = honest(A, "pass", 0);
     assertThat(lab(full, "", "verify", A)).isZero();
     assertThat(full.invocations.get(0).testClasses())
-        .containsExactlyInAnyOrder(PKG_A + ".ArrayBasicsTest", PKG_A + ".ArrayBasicsFullTest");
+        .containsExactlyInAnyOrder(PKG_A + ".ArrayBasicsTest", PKG_A + ".ArrayBasicsFullTest", PKG_A + ".ArrayBasicsPropertyTest");
 
     FakeMaven stress = honest(A, "pass", 0);
     assertThat(lab(stress, "", "verify", "--stress", A)).isZero();
