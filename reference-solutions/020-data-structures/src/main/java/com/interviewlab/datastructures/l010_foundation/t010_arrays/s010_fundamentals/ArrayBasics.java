@@ -9,6 +9,11 @@ import java.util.Objects;
  * indexOfFirstNegative} uses O(1). {@code sumRange} accumulates in a {@code long}, which cannot
  * overflow for any array Java can hold (at most 2^31 elements of at most 2^31 magnitude), and then
  * narrows once with {@link Math#toIntExact}, so only an overflowing exact sum is an error.
+ *
+ * <p>Alternatives that are also correct: reverse a clone by swapping pairs from both ends (the same
+ * work), and sum with a {@link java.math.BigInteger} (slower). An {@code int} accumulator checked
+ * with {@link Math#addExact} is wrong: a partial sum can leave the {@code int} range while the exact
+ * sum does not, and the contract allows that.
  */
 public final class ArrayBasics {
 

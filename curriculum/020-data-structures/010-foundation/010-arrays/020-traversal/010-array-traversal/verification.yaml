@@ -6,11 +6,11 @@ inputDomain:
   - method: ArrayTraversal.prefixSums
     valid: "any non-null int[], any int values, where every prefix sum fits in int"
     invalid: "null"
-    limits: "every prefix sum must fit in int; otherwise ArithmeticException"
+    limits: "every prefix sum must fit in int; otherwise ArithmeticException. Output domain: a new int[] of the same length (never the input array, even for length 0) whose element i is the exact sum of values[0..i]"
   - method: ArrayTraversal.transpose
     valid: "non-null int[][] with non-null rows of equal length (rectangular), including 0 rows or 0 columns"
     invalid: "null matrix or null row (checked first); rows of unequal length"
-    limits: "result has columns rows of length rows; 0 rows or 0 columns gives an empty array"
+    limits: "Output domain: a new int[][] with columns rows, each a new array of length rows (sharing no row with the input or with another result row), or an array with no rows at all when the matrix has 0 rows or 0 columns"
 contracts:
   - id: C-PRE-01
     statement: "prefixSums returns the exact prefix sums as a new array, or throws ArithmeticException exactly when some prefix does not fit in int"
@@ -32,10 +32,15 @@ contracts:
     bounds: "every vector of 1..4 row lengths, each length from 0 to 3"
     tests: [ArrayTraversalFullTest#transposeRejectsEveryJaggedShapeAndNamesTheFirstDeviatingRow]
   - id: C-TRA-03
-    statement: "null checks come before shape checks: a null row is a NullPointerException even in a jagged matrix"
-    status: tested
-    tests: [ArrayTraversalTest#transposeChecksNullRowsBeforeShape, ArrayTraversalTest#transposeRejectsNullMatrixAndNullRows]
+    statement: "null checks come before shape checks: a null row is a NullPointerException even in a jagged matrix, and the input is unchanged afterwards"
+    status: exhaustive
+    bounds: "every matrix of 1 to 4 rows in which each row is null or has 0 to 3 elements (780 matrices, 440 of them with a null row); a null matrix is tested by the quick tier"
+    tests: [ArrayTraversalFullTest#transposeReportsANullRowBeforeAnyShapeProblemForEveryMixOfNullAndRaggedRows, ArrayTraversalTest#transposeChecksNullRowsBeforeShape, ArrayTraversalTest#transposeRejectsNullMatrixAndNullRows]
 partitions:
+  - id: P-PRE-SHAPE
+    statement: "empty, one element, several elements; all positive, all negative, mixed signs, zeros"
+    status: tested
+    tests: [ArrayTraversalTest#prefixSumsAccumulateLeftToRight, ArrayTraversalTest#prefixSumsIncludeTheCurrentElement, ArrayTraversalTest#prefixSumsHandleNegativeValuesAndZeros, ArrayTraversalTest#prefixSumsOfEmptyArrayIsAnEmptyNewArray]
   - id: P-TRA-SHAPE
     statement: "wide, tall, square, single row, single column, single cell, no rows, no columns"
     status: tested
@@ -125,7 +130,7 @@ failureScenarios:
   - id: F-TRA-NULL
     statement: "null matrix or null row throws NullPointerException"
     status: tested
-    tests: [ArrayTraversalTest#transposeRejectsNullMatrixAndNullRows]
+    tests: [ArrayTraversalTest#transposeRejectsNullMatrixAndNullRows, ArrayTraversalFullTest#transposeReportsANullRowBeforeAnyShapeProblemForEveryMixOfNullAndRaggedRows]
   - id: F-TRA-JAGGED
     statement: "a jagged matrix throws IllegalArgumentException with the exact message (matrix is not rectangular: row %d has length %d, expected %d) and is left unchanged"
     status: exhaustive
@@ -152,14 +157,27 @@ negativeControls:
   - { id: NC-DS-ARRAY-002-13, defect: "transpose of a 1x1 matrix reuses the input row" }
   - { id: NC-DS-ARRAY-002-14, defect: "transpose returns the correct result but zeroes the input rows afterwards" }
   - { id: NC-DS-ARRAY-002-15, defect: "transpose mutates the input before rejecting a jagged matrix" }
+  - { id: NC-DS-ARRAY-002-16, defect: "prefixSums is hardcoded to the sample input {1, 2, 3}" }
+  - { id: NC-DS-ARRAY-002-17, defect: "prefixSums leaves out the last element (its last prefix stays 0)" }
+  - { id: NC-DS-ARRAY-002-18, defect: "prefixSums starts at the second element (the first prefix stays 0)" }
+  - { id: NC-DS-ARRAY-002-19, defect: "transpose is hardcoded to the sample matrix {{1, 2, 3}, {4, 5, 6}}" }
+  - { id: NC-DS-ARRAY-002-20, defect: "transpose leaves out the last row of the input (the last cell of every result row stays 0)" }
+  - { id: NC-DS-ARRAY-002-21, defect: "transpose leaves out the last column of the input (the last row of the result stays 0)" }
 mutation:
   tool: pit
-  status: not-run
-  threshold: 80.0
-  justification: "Provisional, label tested: the suite kills all 15 negative controls above, each a different realistic defect, under negative-controls.sh in both modes. PIT has not run yet, so the real score of the reference solution is unknown; 80 is set well below what that evidence suggests so that the first CI run measures instead of guessing. After that run, replace it with the measured score less the equivalent mutants listed under limitations, and say so here."
-  notes: "PIT has not been run. The negative controls above are hand-written defects, not a substitute for mutation testing."
+  status: run
+  runAt: "2026-12-29"
+  total: 15
+  killed: 14
+  score: 93.33
+  threshold: 93.33
+  justification: "Measured: PIT 1.31.1 with the DEFAULTS mutator group over the reference overlay and the full tier (CI runs 52557027666 and 52561848341) generated 15 mutants and detected 14, 93.33 percent. The one survivor is RemoveConditionalMutator_EQUAL_ELSE on the `columns == 0` guard of transpose, and it is equivalent (see limitations): the threshold is the measured score less that one listed equivalent mutant, so every other mutant must be detected. Reproduced without PIT: PIT's own engine, run in-process against the same tier, gives the same 14 of 15 and the same survivor."
+  notes: "The survivor is documented, not excused silently: with the guard skipped, new int[0][rows] is a zero-length int[][] exactly like new int[0][], and 3000 matrices of 1 to 3000 empty rows give identical results with and without the guard. PIT's loop-counter and for-each filters remove five increment mutants and two for-each mutants (22 raw, 15 counted); the other 21 raw mutants are all detected."
 limitations:
   - "Complexity (linear time for prefixSums, O(rows x columns) for transpose) is reasoned from the reference solution and is not machine-checked. The exercise states it as guidance, not as a contract."
   - "Exhaustive coverage is bounded: prefix arrays of length 0..5 over five values, matrices up to 3x3 over {-1, 0, 1}, jagged shapes up to 4 rows of length 0..3. Larger inputs are covered by sampled and stress tests only."
   - "A jagged matrix whose first deviating row is the same under 'compare to row 0' and 'compare to the previous row' cannot be told apart by any test: those two implementations are behaviourally equivalent, so there is no negative control for it."
+  - "Equivalent mutant (the one PIT survivor): RemoveConditionalMutator_EQUAL_ELSE on `if (columns == 0) { return new int[0][]; }` in transpose, which skips the guard. This code is reached only by a matrix with at least one row in which every row is empty. Without the guard, `new int[columns][matrix.length]` is `new int[0][rows]`: Java creates no inner array when the outer length is 0, so the result is a zero-length int[][], indistinguishable by length, content, class or aliasing from `new int[0][]`, and the copy loops run zero times. No test can tell them apart, so none is added. The guard stays in the reference because it makes the contract's special case visible to the reader (and hint 3 shows it), not because the tests need it."
+  - "Equivalent mutants, not in PIT's default group (found with the hand-made harness): removing `Objects.requireNonNull` from prefixSums or from transpose's matrix check changes nothing observable, because the next statement dereferences the argument and throws the same NullPointerException. The comparison with the previous row instead of row 0 (next entry) is equivalent for the same reason."
+  - "Unsupported: concurrent modification of an input array or matrix by another thread during a call (the methods are pure functions of their arguments and take no locks); matrices whose row count times row length exceeds what the JVM can allocate cannot exist, so no larger input is specified."
   - "Concurrency is out of scope: the methods are pure functions of their arguments."

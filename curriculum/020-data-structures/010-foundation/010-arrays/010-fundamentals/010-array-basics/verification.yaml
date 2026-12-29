@@ -6,15 +6,15 @@ inputDomain:
   - method: ArrayBasics.reversedCopy
     valid: "any non-null int[], length 0 up to the JVM limit, any int values"
     invalid: "null"
-    limits: "no value limits; result is a new array of the same length"
+    limits: "no value limits. Output domain: a new int[] of the same length (never the input array, even for length 0 or 1) holding the input's elements in reverse order"
   - method: ArrayBasics.sumRange
     valid: "non-null int[]; 0 <= from <= to <= length"
     invalid: "null (checked first); from < 0; to > length; from > to"
-    limits: "exact sum of the range must fit in int; partial sums are irrelevant"
+    limits: "exact sum of the range must fit in int; partial sums are irrelevant. Output domain: the exact sum, an int in [Integer.MIN_VALUE, Integer.MAX_VALUE], or an exception (nothing else)"
   - method: ArrayBasics.indexOfFirstNegative
     valid: "any non-null int[]"
     invalid: "null"
-    limits: "result is -1 or an index in [0, length)"
+    limits: "Output domain: -1, or an index in [0, length) whose element is negative and before which no element is negative"
 contracts:
   - id: C-REV-01
     statement: "reversedCopy returns the elements in reverse order, as a new array, leaving the input unchanged"
@@ -48,6 +48,10 @@ partitions:
     statement: "empty range / single element / whole array / interior range / bounds at, below, and above the limits"
     status: tested
     tests: [ArrayBasicsTest#sumRangeOfEmptyRangeIsZeroAtEveryValidPosition, ArrayBasicsTest#sumRangeCoversWholeArrayFirstElementAndLastElement, ArrayBasicsTest#sumRangeIsHalfOpenAndIgnoresElementsOutsideTheRange]
+  - id: P-REV-LENGTH
+    statement: "length 0, length 1, odd length, even length, duplicates, and the extreme values on the same array"
+    status: tested
+    tests: [ArrayBasicsTest#reversedCopyReversesOddAndEvenLengths, ArrayBasicsTest#reversedCopyHandlesEmptyAndSingleElementArrays, ArrayBasicsTest#reversedCopyKeepsDuplicatesAndExtremeValues]
   - id: P-NEG-POSITION
     statement: "negative at the first, a middle, and the last position; none; several"
     status: tested
@@ -167,11 +171,17 @@ negativeControls:
   - { id: NC-DS-ARRAY-001-16, defect: "sumRange mutates the input before rejecting an invalid range" }
 mutation:
   tool: pit
-  status: not-run
-  threshold: 80.0
-  justification: "Provisional, label tested: the suite kills all 16 negative controls above, each a different realistic defect, under negative-controls.sh in both modes. PIT has not run yet, so the real score of the reference solution is unknown; 80 is set well below what that evidence suggests so that the first CI run measures instead of guessing. After that run, replace it with the measured score less the equivalent mutants listed under limitations, and say so here."
-  notes: "PIT has not been run. The negative controls above are hand-written defects, not a substitute for mutation testing."
+  status: run
+  runAt: "2026-12-29"
+  total: 21
+  killed: 21
+  score: 100.0
+  threshold: 100.0
+  justification: "Measured: PIT 1.31.1 with the DEFAULTS mutator group over the reference overlay and the full tier (CI run 52557027666) generated 21 mutants and detected all 21, 100.00 percent. No equivalent mutant is listed for PIT's default group, so none may be excused and the threshold is the measured score. A lower number would let a weaker suite pass unnoticed. The same 21 mutants, produced by PIT's own engine and run in-process against the full tier on a machine that cannot run PIT, are all detected too."
+  notes: "Hand-made mutants beyond PIT's default group (removing a null check, which PIT's default group does not do) are listed under limitations. PIT's loop-counter filter removes three increment mutants (24 raw, 21 counted); the 24 raw mutants are all detected."
 limitations:
   - "Complexity (linear time, O(1) extra space for sumRange and indexOfFirstNegative) is reasoned from the reference solution and is not machine-checked. The exercise states it as guidance, not as a contract."
   - "Exhaustive coverage is bounded: arrays of length 0..5 over five values. Longer arrays and other values are covered by sampled and stress tests only."
+  - "Unsupported: concurrent modification of an input array by another thread during a call (the methods are pure functions of their arguments and take no locks); arrays longer than the JVM allows cannot exist, so no larger input is specified."
+  - "Equivalent mutant, not in PIT's default group (found with the hand-made harness): removing `Objects.requireNonNull(values, \"values\")` from sumRange changes nothing observable in this solution. The next statement reads `values.length`, either in the bounds condition or in the error message, so a null array throws NullPointerException before anything else can happen, whatever the bounds are. The contract's rule that null is checked before the bounds is still pinned: sumRangeChecksNullBeforeBounds passes a null array together with invalid bounds and requires NullPointerException."
   - "Concurrency is out of scope: the methods are pure functions of their arguments."
