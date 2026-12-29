@@ -46,9 +46,15 @@ JDK 25 is required; set `JAVA_HOME` to it. Use the Maven Wrapper from the reposi
 | A partial run is never complete | `tooling/scripts/verdict-trust-check.sh <module>` |
 | Controls killed by the completion check | `tooling/scripts/negative-controls.sh <module> learner-verify` |
 | The learner CLI with real Maven | `tooling/scripts/cli-check.sh` |
+| A seeded defect is found by a property, minimised and reproducible | `tooling/scripts/property-check.sh <module>` |
+| Grading a learner's own tests against hidden defects | `tooling/scripts/graded-tests.sh <module> <unit-id>`, checked by `tooling/scripts/graded-tests-check.sh` |
+| Assessments run unaided and never by a learning profile | `tooling/scripts/assessment-check.sh <module> [--with-fixture]` |
+| Mutation score against each unit's threshold (PIT needs a loopback socket, so CI runs it) | `tooling/scripts/mutation-check.sh <module>` |
+| The curriculum blueprint | `tooling/scripts/blueprint-check.sh` (`--self-test` first) |
+| A unit's Definition of Done | `tooling/scripts/unit-dod-check.sh <unit-id>` |
 | Run the learner CLI | `./lab <command>` (`./lab --help`) |
 
-A verdict also requires every test method the sources declare for that mode (`TestPlanTool`), so a run filtered by hand with `-Dtest` is `UNVERIFIED`. The learner CLI bounds every run in time (ADR-0012: a timeout is `UNVERIFIED`, never `INCORRECT`, never recorded) and scopes its own run to one exercise (ADR-0011): its plan and its `-Dtest` classes come from the same unit, so they agree. Helpers and oracles belong in classes with no test methods. Give test methods distinct names and declare tests in the class itself; prefer plain `@Test` for completion-critical checks.
+A verdict also requires every test method the sources declare for that mode (`TestPlanTool`), so a run filtered by hand with `-Dtest` is `UNVERIFIED`. The learner CLI bounds every run in time (ADR-0012: a timeout is `UNVERIFIED`, never `INCORRECT`, never recorded) and scopes its own run to one exercise (ADR-0011): its plan and its `-Dtest` classes come from the same unit, so they agree. Helpers and oracles belong in classes with no test methods. Give test methods distinct names and declare tests in the class itself; prefer plain `@Test` for completion-critical checks. A jqwik `@Property` is allowed where its `tries` and `seed` are literals and `generation = RANDOMIZED`: it counts as one required test with its tries fixed in the plan, its tags are jqwik's own `net.jqwik.api.Tag` (jqwik ignores JUnit's), and a class holds JUnit tests or jqwik properties, never both (ADR-0014).
 
 Progress records only evidence that belongs to the unit, tier, run, and plan it is recorded for (ADR-0010): use `ProgressFile.withVerification(report, expectedScope, expectedRunId, at)`, never build attempts by hand. Every test class under a module's `src/test/java` must be selected by exactly one unit or declared in `modules/<module>/shared-tests.yaml` with a reason; a parameterized or dynamic test in a unit's full plan fails validation unless its arguments are written out literally.
 

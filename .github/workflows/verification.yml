@@ -10,6 +10,9 @@ name: Verification
 #                                                                       every push and pull request
 #   cli           the learner CLI drives real Maven: starter INCOMPLETE, reference quick/full/stress
 #                                                                       every push and pull request
+#   gates         the verification gate (OD-005): the curriculum blueprint check and its self-test, property
+#                 tests that find a seeded defect reproducibly, graded learner tests, and assessments that
+#                 are run unaided and never by a learning profile        every push and pull request
 #   controls      every negative control is killed by a fresh failing test
 #                                                                       pushes to main, weekly, manual
 #   mutation      PIT mutates the reference overlay under the full exercise tier, and each unit's score
@@ -67,6 +70,34 @@ jobs:
           cache: maven
       - name: Drive ./lab with real Maven
         run: tooling/scripts/cli-check.sh
+
+  gates:
+    name: Verification gates (blueprint, properties, graded tests, assessments)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      - name: The curriculum blueprint check, its self-test first
+        run: |
+          set -e
+          tooling/scripts/blueprint-check.sh --self-test
+          tooling/scripts/blueprint-check.sh
+      - name: A seeded defect is found by a property, minimised and reproducible (ADR-0014)
+        run: tooling/scripts/property-check.sh 020-data-structures
+      - name: A learner's own tests are graded against hidden defects (ADR-0014)
+        run: tooling/scripts/graded-tests-check.sh
+      - name: Assessments are run unaided and never by a learning profile
+        run: |
+          set -e
+          for dir in modules/*/; do
+            tooling/scripts/assessment-check.sh "$(basename "$dir")"
+          done
+          tooling/scripts/assessment-check.sh 020-data-structures --with-fixture
 
   learner:
     name: Learner-authored tests are executed

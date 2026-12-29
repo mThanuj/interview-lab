@@ -344,7 +344,7 @@ ls "$MOD/target/assessment/surefire-reports/TEST-"*ArrayBasicsAssessmentTest.xml
 expect "quick learning check is untouched by the assessment" 0 COMPLETE ./lab test "$A"
 counts_are "quick tier" "passed=26 "
 expect "full learning verification is COMPLETE as before (strict mode does not affect it)" 0 COMPLETE ./lab verify "$A"
-counts_are "full tier" "passed=31 "
+counts_are "full tier" "passed=34 "
 status_is "$A" COMPLETE
 equals "$(progress_json "$A" outcomes)" "COMPLETE" "the assessment record is unchanged by learning verification"
 if ls "$MOD/target/learner-verify/surefire-reports/"*Assessment* >/dev/null 2>&1; then fail "learner-verify ran an assessment test"; fi
