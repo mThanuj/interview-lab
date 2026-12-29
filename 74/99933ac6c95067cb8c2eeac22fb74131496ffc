@@ -1,0 +1,25 @@
+.github/workflows/verification.yml
+  s_214096f92b8a31::t_9ede7f03a80e11 89
+curriculum/README.md
+  s_214096f92b8a31::t_46adcddb5b5030 39
+tooling/lab-curriculum/src/main/java/com/interviewlab/lab/curriculum/validate/CurriculumValidator.java
+  s_214096f92b8a31::t_9c6471b9c34fba 30
+tooling/lab-curriculum/src/test/java/com/interviewlab/lab/curriculum/validate/CurriculumValidatorTest.java
+  s_214096f92b8a31::t_482d8f60dcc1a9 91-120
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "7499933ac6c95067cb8c2eeac22fb74131496ffc",
+  "prompts": {},
+  "sessions": {
+    "s_214096f92b8a31": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d30b7993-21c1-473a-afff-3e6d289129c0",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
