@@ -127,7 +127,7 @@ failureScenarios:
     status: tested
     tests: [ArrayTraversalTest#transposeRejectsNullMatrixAndNullRows]
   - id: F-TRA-JAGGED
-    statement: "a jagged matrix throws IllegalArgumentException with the exact message and is left unchanged"
+    statement: "a jagged matrix throws IllegalArgumentException with the exact message (matrix is not rectangular: row %d has length %d, expected %d) and is left unchanged"
     status: exhaustive
     bounds: "same as C-TRA-02"
     tests: [ArrayTraversalFullTest#transposeRejectsEveryJaggedShapeAndNamesTheFirstDeviatingRow, ArrayTraversalTest#transposeLeavesTheInputUnchangedWhenItThrows]

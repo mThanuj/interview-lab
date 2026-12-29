@@ -93,7 +93,7 @@ Validator checks:
 | `INVALID_VERIFICATION` | unknown keys, unknown status, or an `exhaustive` claim with no `bounds` |
 | `MISSING_TEST_REF` | a listed `Class#method` does not exist in the module's test sources. Test sources are parsed (JDK `javac` parser), not text-searched; the method must be an executable test, not disabled, in a class tagged `exercise`, and the class must appear by exact name (no wildcards) in `tests.selectors` |
 | `MISSING_NEGATIVE_CONTROL` | a listed control has no overlay directory, or a control directory is not listed. Also checked: id prefix `NC-<unit>-`, no duplicates, non-empty defect text, Java sources present with the `// NEGATIVE CONTROL <id>:` header, each source replaces an overlay class |
-| `UNCOVERED_FAILURE` | **(proposed, not built)** an exception message written in a starter's Javadoc is not named in any `failureScenarios` entry |
+| `UNCOVERED_FAILURE` | an exception message written in a starter's Javadoc is not named in any `failureScenarios` entry. Built (`UncoveredFailureChecker`, ADR-0014). A *documented message* is a string in `{@code "..."}` that follows the word "message" (any case) within 80 characters and no braces, in the Javadoc of a source in the unit's starter package; line breaks and the leading `*` of Javadoc lines count as single spaces. It is *named* when it appears verbatim, white space normalised the same way, in the text of a `failureScenarios` entry (a message in another section does not count). The violation names the unit, the file and the message |
 
 ## Required scope: a plan of test methods
 

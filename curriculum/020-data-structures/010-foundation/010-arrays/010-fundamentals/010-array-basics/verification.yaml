@@ -134,7 +134,7 @@ failureScenarios:
     status: tested
     tests: [ArrayBasicsTest#reversedCopyRejectsNull, ArrayBasicsTest#indexOfFirstNegativeRejectsNull, ArrayBasicsTest#sumRangeChecksNullBeforeBounds]
   - id: F-RANGE
-    statement: "invalid bounds throw IllegalArgumentException with the exact message and leave the input unchanged"
+    statement: "invalid bounds throw IllegalArgumentException with the exact message (invalid range: from=%d, to=%d, length=%d) and leave the input unchanged"
     status: exhaustive
     bounds: "every array of length 0..5 over the alphabet, every (from, to) in [-2, length + 2]"
     tests: [ArrayBasicsFullTest#sumRangeMatchesTheExactSumForEveryArrayAndEveryRange]
