@@ -1,0 +1,21 @@
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/OutputAudit.java
+  s_6dd7186eca431a::t_bf414ce1f9fd57 15,18-20,32-35,61-131
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/OutputAuditProvenanceTest.java
+  s_6dd7186eca431a::t_3f60670e647f11 1-223
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "4981391a9877c54db30b6e92d1cdf3f58189f4bf",
+  "prompts": {},
+  "sessions": {
+    "s_6dd7186eca431a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a64569b3f1df51737",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
