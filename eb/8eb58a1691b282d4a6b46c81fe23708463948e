@@ -1,0 +1,97 @@
+AGENTS.md
+  s_a938fd3595b8fe::t_37a29f5b3d387d 48-49,53-54
+README.md
+  s_a938fd3595b8fe::t_943a26a88a3492 5,38-56,68
+cli/lab-cli/pom.xml
+  s_a938fd3595b8fe::t_0232c5d8238680 1-74
+cli/lab-cli/src/main/java/com/interviewlab/lab/cli/Catalog.java
+  s_a938fd3595b8fe::t_e6e1ed07f1c8b0 1-63
+cli/lab-cli/src/main/java/com/interviewlab/lab/cli/Environment.java
+  s_a938fd3595b8fe::t_632415ad5ceed0 1-23
+cli/lab-cli/src/main/java/com/interviewlab/lab/cli/MavenRunner.java
+  s_a938fd3595b8fe::t_f5fbccba3dbaa2 1-16
+cli/lab-cli/src/main/java/com/interviewlab/lab/cli/ProcessMavenRunner.java
+  s_a938fd3595b8fe::t_08fd109943d848 1-39
+cli/lab-cli/src/test/java/com/interviewlab/lab/cli/FakeMaven.java
+  s_a938fd3595b8fe::t_d77ea75978ed44 1-86
+cli/lab-cli/src/test/java/com/interviewlab/lab/cli/LabCliTest.java
+  s_a938fd3595b8fe::t_c784c6dd55ca49 1-377
+docs/architecture/adr/0005-cli-picocli.md
+  s_a938fd3595b8fe::t_9bdf6832d127a2 24-31
+docs/architecture/adr/0009-method-level-verification-scope-and-progress-integrity.md
+  s_a938fd3595b8fe::t_00deca16e08d56 44-48
+docs/architecture/adr/0010-evidence-binding-test-ownership-and-dynamic-tests.md
+  s_a938fd3595b8fe::t_4f25e353409973 1-66
+docs/curriculum/EXERCISE_AUTHORING_STANDARD.md
+  s_a938fd3595b8fe::t_b4e7cef046b022 34-35
+docs/curriculum/MASTERY_RULES.md
+  s_a938fd3595b8fe::t_53d8a9f5afb09d 38-41
+docs/planning/DECISION_LOG.md
+  s_a938fd3595b8fe::t_83f95e3f389026 48-54
+docs/planning/IMPLEMENTATION_PLAN.md
+  s_a938fd3595b8fe::t_74d7ca0bfa1397 35-38
+docs/planning/KNOWN_LIMITATIONS.md
+  s_a938fd3595b8fe::t_25e1c89a5c2801 25,29,31,37-44
+docs/reviews/REVIEW_002.md
+  s_a938fd3595b8fe::t_bbf1ea5438eada 5
+lab
+  s_a938fd3595b8fe::t_c72431fdc6a3a3 1-23
+lab.cmd
+  s_a938fd3595b8fe::t_5fbf68520e7e63 1-19
+pom.xml
+  s_a938fd3595b8fe::t_8c79b0d147e46a 27,40,46
+tooling/lab-curriculum/src/main/java/com/interviewlab/lab/curriculum/validate/CurriculumValidator.java
+  s_a938fd3595b8fe::t_bdae72a7263fe6 50
+tooling/lab-curriculum/src/test/java/com/interviewlab/lab/curriculum/validate/ModuleTestPlanTest.java
+  s_a938fd3595b8fe::t_f4f65d54b59cd8 92,97-140
+tooling/lab-curriculum/src/test/java/com/interviewlab/lab/curriculum/validate/TestOwnershipCheckTest.java
+  s_a938fd3595b8fe::t_edf2fe35ce7ec9 1-232
+tooling/lab-progress/src/main/java/com/interviewlab/lab/progress/Attempt.java
+  s_a938fd3595b8fe::t_b3a7aaa4b14db3 68
+tooling/lab-progress/src/main/java/com/interviewlab/lab/progress/EvidenceMismatchException.java
+  s_a938fd3595b8fe::t_6ba36210c55cdb 1-15
+tooling/lab-progress/src/main/java/com/interviewlab/lab/progress/Profile.java
+  s_a938fd3595b8fe::t_88890d85f35326 19-32
+tooling/lab-progress/src/test/java/com/interviewlab/lab/progress/AttemptConsistencyTest.java
+  s_a938fd3595b8fe::t_00cc778be4248a 70-81,121
+tooling/lab-progress/src/test/java/com/interviewlab/lab/progress/EvidenceBindingTest.java
+  s_a938fd3595b8fe::t_90679279bb8cda 1-187
+tooling/lab-verify/src/main/java/com/interviewlab/lab/verify/ReportCheck.java
+  s_a938fd3595b8fe::t_afc8c9b06d5300 14,32-33,43,56
+tooling/lab-verify/src/main/java/com/interviewlab/lab/verify/SurefireVerdicts.java
+  s_a938fd3595b8fe::t_f7c7a8d348a563 152-153,156-160,162,164-165,170-173,221-228,234,240-243,246-251,254-267
+tooling/lab-verify/src/main/java/com/interviewlab/lab/verify/VerdictReport.java
+  s_a938fd3595b8fe::t_5125854eacb4e7 9-10,20-22,25-27
+tooling/lab-verify/src/main/java/com/interviewlab/lab/verify/VerificationRequest.java
+  s_a938fd3595b8fe::t_d9c6aaf79aeb74 13-14,26,36-40,42-44
+tooling/lab-verify/src/test/java/com/interviewlab/lab/verify/InvocationIndexTest.java
+  s_a938fd3595b8fe::t_33a05025700c37 1-188
+tooling/lab-verify/src/test/java/com/interviewlab/lab/verify/MethodLevelVerdictsTest.java
+  s_a938fd3595b8fe::t_4abeeb1fc7e339 55,172
+tooling/lab-verify/src/test/java/com/interviewlab/lab/verify/ReportCheckTest.java
+  s_a938fd3595b8fe::t_a645de188ed78b 33,35,94,103,119
+tooling/lab-verify/src/test/java/com/interviewlab/lab/verify/SurefireVerdictsTest.java
+  s_a938fd3595b8fe::t_6daa06e2f1dc49 105,160
+tooling/scripts/cli-check.sh
+  s_a938fd3595b8fe::t_3bfb58cf01b71b 1-49
+tooling/scripts/negative-controls.sh
+  s_a938fd3595b8fe::t_3fc48fe007aefb 72
+tooling/scripts/reference-verify.sh
+  s_a938fd3595b8fe::t_983cd00751bcff 42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "eb8eb58a1691b282d4a6b46c81fe23708463948e",
+  "prompts": {},
+  "sessions": {
+    "s_a938fd3595b8fe": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7ff195d7-74cb-4f25-9c6a-704e1ba4dd98",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
