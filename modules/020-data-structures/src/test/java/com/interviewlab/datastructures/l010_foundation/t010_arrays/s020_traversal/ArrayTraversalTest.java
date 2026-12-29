@@ -117,10 +117,19 @@ class ArrayTraversalTest {
 
   @Test
   void transposeOfEmptyMatrixOrMatrixWithNoColumnsIsAnEmptyArray() {
-    assertThat(ArrayTraversal.transpose(new int[0][])).isEmpty();
-    assertThat(ArrayTraversal.transpose(new int[][] {{}})).isEmpty();
-    assertThat(ArrayTraversal.transpose(new int[][] {{}, {}})).isEmpty();
-    assertThat(ArrayTraversal.transpose(new int[][] {{}, {}, {}})).isEmpty();
+    assertHasNoRows(ArrayTraversal.transpose(new int[0][]));
+    assertHasNoRows(ArrayTraversal.transpose(new int[][] {{}}));
+    assertHasNoRows(ArrayTraversal.transpose(new int[][] {{}, {}}));
+    assertHasNoRows(ArrayTraversal.transpose(new int[][] {{}, {}, {}}));
+  }
+
+  /**
+   * AssertJ's {@code isEmpty()} also accepts a 2D array whose rows are all empty, such as {@code
+   * new int[3][0]}, so "an empty array" is checked as "no rows at all".
+   */
+  private static void assertHasNoRows(int[][] result) {
+    assertThat(result).isNotNull();
+    assertThat(result.length).as("number of rows of %s", java.util.Arrays.deepToString(result)).isZero();
   }
 
   @Test

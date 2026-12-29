@@ -106,7 +106,8 @@ class ArrayTraversalPropertyTest {
 
     assertThat(matrix).as("the input matrix must not change").isDeepEqualTo(snapshot);
     if (rows == 0 || columns == 0) {
-      assertThat(once).isEmpty();
+      assertThat(once).isNotNull();
+      assertThat(once.length).as("a matrix with no cells transposes to an array with no rows at all").isZero();
       return;
     }
     assertThat(once.length).isEqualTo(columns);

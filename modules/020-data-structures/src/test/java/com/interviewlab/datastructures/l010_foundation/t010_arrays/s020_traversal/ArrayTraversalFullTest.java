@@ -168,7 +168,7 @@ class ArrayTraversalFullTest {
           // No cells to enumerate: a single matrix of this shape.
           int[][] matrix = new int[r][c];
           checkTranspose(matrix, "(%dx%d)".formatted(r, c));
-          assertThat(ArrayTraversal.transpose(matrix)).as("%dx%d", r, c).isEmpty();
+          assertThat(ArrayTraversal.transpose(matrix)).as("%dx%d", r, c).isDeepEqualTo(new int[0][]);
           continue;
         }
         forEveryArray(
