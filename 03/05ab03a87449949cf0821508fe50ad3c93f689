@@ -1,0 +1,35 @@
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/FileOps.java
+  s_6dd7186eca431a::t_d8240036265158 7
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/NioFileOps.java
+  s_6dd7186eca431a::t_f5ced992541835 13,15
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/SiteBuilder.java
+  s_6dd7186eca431a::t_67d736bd70c9e9 78-83,145-162,200,207-219
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/SiteBuilderRealRepositoryTest.java
+  s_fa85c65812023f::t_c20cd455a67f9f 1-109
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/SiteBuilderTest.java
+  s_6dd7186eca431a::t_36e286115d08d3 349-390
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "0305ab03a87449949cf0821508fe50ad3c93f689",
+  "prompts": {},
+  "sessions": {
+    "s_6dd7186eca431a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a64569b3f1df51737",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    },
+    "s_fa85c65812023f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a097bf87b93db2bf7",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
