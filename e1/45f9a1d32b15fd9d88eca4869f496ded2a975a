@@ -1,0 +1,33 @@
+docs/planning/ACCELERATED_PLAN.md
+  s_214096f92b8a31::t_b962d86c45c2f2 3-4
+docs/planning/DECISION_LOG.md
+  s_214096f92b8a31::t_aaaa30b39c2f84 77-80
+docs/planning/IMPLEMENTATION_PLAN.md
+  s_214096f92b8a31::t_df72f82e96fa13 27,29
+pom.xml
+  s_214096f92b8a31::t_6e9cab19c17d64 42,76-85
+tooling/lab-docs/pom.xml
+  s_214096f92b8a31::t_fe13c94ef42f4b 28-35
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/PublicationPolicy.java
+  s_214096f92b8a31::t_04dcf42bf71e56 40-41
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/Slugger.java
+  s_214096f92b8a31::t_d3ecd66099724c 1-38
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/Rendering.java
+  s_214096f92b8a31::t_8d4f6dda73b09f 1-24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "e145f9a1d32b15fd9d88eca4869f496ded2a975a",
+  "prompts": {},
+  "sessions": {
+    "s_214096f92b8a31": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d30b7993-21c1-473a-afff-3e6d289129c0",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
