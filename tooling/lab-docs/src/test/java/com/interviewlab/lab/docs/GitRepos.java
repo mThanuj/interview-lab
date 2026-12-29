@@ -28,7 +28,8 @@ final class GitRepos {
   }
 
   static void git(Path dir, String... args) throws Exception {
-    List<String> command = new ArrayList<>(List.of("git", "-C", dir.toString()));
+    // no background daemon or maintenance may touch the repository while the temporary directory is deleted
+    List<String> command = new ArrayList<>(List.of("git", "-c", "core.fsmonitor=false", "-c", "gc.auto=0", "-c", "maintenance.auto=false", "-C", dir.toString()));
     command.addAll(List.of(args));
     Process p = new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
     assertThat(p.waitFor(60, TimeUnit.SECONDS)).isTrue();

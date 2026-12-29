@@ -55,6 +55,7 @@ import picocli.CommandLine.ParentCommand;
       Lab.SolutionCmd.class,
       Lab.TestCmd.class,
       Lab.VerifyCmd.class,
+      DocsCommand.class,
       Lab.AssessCmd.class
     })
 public final class Lab implements Callable<Integer> {
