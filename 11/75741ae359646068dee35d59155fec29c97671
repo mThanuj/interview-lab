@@ -1,0 +1,35 @@
+docs/architecture/adr/0015-assessment-execution-and-mutation-testing.md
+  s_214096f92b8a31::t_4aebcd5fe73d03 69,92-95
+tooling/lab-curriculum/src/main/java/com/interviewlab/lab/curriculum/validate/MutationCheck.java
+  s_214096f92b8a31::t_5f321fc8bbd0e4 54-55,97-104,203,227,429
+tooling/lab-curriculum/src/test/java/com/interviewlab/lab/curriculum/validate/MutationCheckTest.java
+  s_214096f92b8a31::t_df4d9b8c794bfd 125,281,284,306-311,313,315-318,390
+tooling/scripts/fixtures/mutation/below-threshold.xml
+  s_214096f92b8a31::t_1efd1a5c7d1e7a 2
+tooling/scripts/fixtures/mutation/malformed.xml
+  s_214096f92b8a31::t_4262b678f375c5 2
+tooling/scripts/fixtures/mutation/missing-unit.xml
+  s_214096f92b8a31::t_96cf307b609ac8 2
+tooling/scripts/fixtures/mutation/pass.xml
+  s_214096f92b8a31::t_a3796fc0cd607e 2
+tooling/scripts/fixtures/mutation/unfinished.xml
+  s_214096f92b8a31::t_4a1f3fb96824bf 2
+tooling/scripts/mutation-check.sh
+  s_214096f92b8a31::t_836ed2445aa726 14,52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "1175741ae359646068dee35d59155fec29c97671",
+  "prompts": {},
+  "sessions": {
+    "s_214096f92b8a31": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d30b7993-21c1-473a-afff-3e6d289129c0",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
