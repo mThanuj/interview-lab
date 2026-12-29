@@ -229,5 +229,106 @@
         </plugins>
       </build>
     </profile>
+
+    <!--
+      Mutation testing (G2, OD-005): PIT over the REFERENCE overlay, challenged by this module's
+      exercise tests of the full tier (every test tagged exercise except stress, the same set the
+      completion check runs; not the quick tier alone). The reference overlay is compiled in place of
+      the starters and is the only code PIT mutates (it mutates this build's main classes, never the
+      test classes); learner tests and assessment tests are not compiled here. Builds in target/mutation
+      and writes its reports to target/mutation/pit-reports (mutations.xml, mutations.csv, and an HTML
+      report to read), fixed paths so CI can archive them.
+
+      Run it (CI does; PIT binds a loopback socket, which not every machine allows):
+        ./mvnw -B -P mutation -pl modules/020-data-structures -am verify
+      then enforce each unit's recorded threshold:
+        tooling/scripts/mutation-check.sh 020-data-structures
+
+      PIT's own module-wide threshold is left at 0: the thresholds that matter are per exercise, each
+      with its justification, in verification.yaml (mutation.threshold), enforced by mutation-check.sh.
+      Reproducible: pinned PIT and mutator group (DEFAULTS), no history, no timestamped report
+      directory, a fixed thread count; bounded: PIT's per-mutant timeout, and the CI job's own limit.
+      The mutator group, the thread count, and the timeouts can be changed with the mutation.*
+      properties without editing this file.
+    -->
+    <profile>
+      <id>mutation</id>
+      <properties>
+        <surefire.excludedGroups>stress</surefire.excludedGroups>
+        <main.source.directory>${reference.sourceDirectory}</main.source.directory>
+        <lab.build.directory>${project.basedir}/target/mutation</lab.build.directory>
+        <lab.verification.mode>mutation</lab.verification.mode>
+        <mutation.targetClasses>com.interviewlab.datastructures.*</mutation.targetClasses>
+        <mutation.targetTests>com.interviewlab.datastructures.*</mutation.targetTests>
+        <mutation.mutators>DEFAULTS</mutation.mutators>
+        <mutation.threads>2</mutation.threads>
+        <mutation.timeoutConstant>4000</mutation.timeoutConstant>
+        <mutation.timeoutFactor>1.5</mutation.timeoutFactor>
+      </properties>
+      <dependencies>
+        <!-- pitest-junit5-plugin calls the JUnit Platform launcher and does not bring it. -->
+        <dependency>
+          <groupId>org.junit.platform</groupId>
+          <artifactId>junit-platform-launcher</artifactId>
+          <scope>test</scope>
+        </dependency>
+      </dependencies>
+      <build>
+        <plugins>
+          <!-- The reference overlay must pass the full tier before PIT starts: a clearer failure than PIT's own. -->
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+              <groups>exercise</groups>
+            </configuration>
+          </plugin>
+          <plugin>
+            <groupId>org.pitest</groupId>
+            <artifactId>pitest-maven</artifactId>
+            <executions>
+              <execution>
+                <id>mutation-coverage</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>mutationCoverage</goal>
+                </goals>
+              </execution>
+            </executions>
+            <configuration>
+              <targetClasses>
+                <param>${mutation.targetClasses}</param>
+              </targetClasses>
+              <targetTests>
+                <param>${mutation.targetTests}</param>
+              </targetTests>
+              <includedGroups>
+                <param>exercise</param>
+              </includedGroups>
+              <excludedGroups>
+                <param>stress</param>
+              </excludedGroups>
+              <mutators>
+                <mutator>${mutation.mutators}</mutator>
+              </mutators>
+              <outputFormats>
+                <param>XML</param>
+                <param>CSV</param>
+                <param>HTML</param>
+              </outputFormats>
+              <reportsDirectory>${project.build.directory}/pit-reports</reportsDirectory>
+              <timestampedReports>false</timestampedReports>
+              <withHistory>false</withHistory>
+              <threads>${mutation.threads}</threads>
+              <timeoutConstant>${mutation.timeoutConstant}</timeoutConstant>
+              <timeoutFactor>${mutation.timeoutFactor}</timeoutFactor>
+              <failWhenNoMutations>true</failWhenNoMutations>
+              <mutationThreshold>0</mutationThreshold>
+              <exportLineCoverage>false</exportLineCoverage>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
   </profiles>
 </project>

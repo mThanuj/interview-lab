@@ -99,6 +99,26 @@
           <artifactId>maven-surefire-plugin</artifactId>
           <version>${maven.surefire.plugin.version}</version>
         </plugin>
+
+        <!-- BEGIN mutation testing (G2, OD-005): PIT. Plugin management only: nothing here runs by
+             default. A domain module's `mutation` profile configures and runs it over the reference
+             overlay (docs/testing/TEST_STRATEGY.md, ADR-0015). pitest-junit5-plugin adapts PIT to the
+             JUnit Platform; it was built against platform 1.9 and is used with this repository's
+             platform 6.1.x, which has not been shown to work together until the CI `mutation` job
+             has run. The plugin needs junit-platform-launcher on the test class path; the profile adds it. -->
+        <plugin>
+          <groupId>org.pitest</groupId>
+          <artifactId>pitest-maven</artifactId>
+          <version>1.31.1</version>
+          <dependencies>
+            <dependency>
+              <groupId>org.pitest</groupId>
+              <artifactId>pitest-junit5-plugin</artifactId>
+              <version>1.2.3</version>
+            </dependency>
+          </dependencies>
+        </plugin>
+        <!-- END mutation testing (PIT) -->
       </plugins>
     </pluginManagement>
 
