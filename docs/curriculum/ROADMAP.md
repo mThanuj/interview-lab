@@ -32,4 +32,4 @@ Capstones for each domain and cross-domain projects land in phase 10.
 5. Distributed systems and production engineering.
 6. Capstones and interview simulation.
 
-The CLI's `next` command derives the real recommendation from prerequisites.
+A `next` command that derives the recommendation from prerequisites is planned (see the commitments register in `docs/planning/PROGRESS.md`); today the recommended path is the prerequisite graph in each unit's metadata.

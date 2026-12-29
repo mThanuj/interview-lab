@@ -5,7 +5,7 @@ Complete this without hints. Record your attempt as unassisted when you run it.
 ## Tasks
 
 1. Implement `reversedCopy`, `sumRange`, and `indexOfFirstNegative` in `ArrayBasics`.
-2. Run `./mvnw -P learner-verify -pl modules/020-data-structures -am verify` (the full check, not only `learner-quick`). All exercise tests must pass.
+2. Run `./lab verify DS-ARRAY-001` (the full check, not only `./lab test DS-ARRAY-001`). All exercise tests must pass.
 3. Write at least two tests in `ArrayBasicsLearnerTest` that check a case the provided tests do not: a larger array, or a range that starts at zero and ends at the length.
 4. In your own words, explain:
    - why `sumRange` can return a value for `{MAX_VALUE, 1, -1}` even though the first addition overflows `int`, and where the overflow check happens;

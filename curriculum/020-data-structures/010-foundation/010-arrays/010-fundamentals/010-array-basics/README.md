@@ -27,13 +27,13 @@ From the repository root:
 Quick check, while you work (a few seconds):
 
 ```bash
-./mvnw -P learner-quick -pl modules/020-data-structures -am verify
+./lab test DS-ARRAY-001
 ```
 
 Full check, which decides whether the exercise is complete. It adds exhaustive tests over every small input and randomly generated inputs:
 
 ```bash
-./mvnw -P learner-verify -pl modules/020-data-structures -am verify
+./lab verify DS-ARRAY-001
 ```
 
 Passing the quick check is not enough. A failure that says `Not implemented yet` means that method is still a starter. Any other failure means the code runs but does not meet the contract; the failure names the input that broke it.
@@ -41,7 +41,7 @@ Passing the quick check is not enough. A failure that says `Not implemented yet`
 Large inputs are checked separately, after the full check passes:
 
 ```bash
-./mvnw -P learner-stress -pl modules/020-data-structures -am verify
+./lab verify --stress DS-ARRAY-001
 ```
 
 ## Time and space

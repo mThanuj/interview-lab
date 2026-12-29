@@ -27,7 +27,7 @@ C:\absolute\path\to\InterviewLab\mvnw.cmd -B verify
 
 `verify` compiles everything (starters included), runs the tooling tests, and runs the repository integrity and curriculum checks. It deliberately does not run exercise tests, so unfinished learner work never breaks it.
 
-To check an exercise, use a verification profile. `learner-verify` is the completion check:
+To check an exercise, use `./lab` (see below): `./lab verify DS-ARRAY-001` is the completion check, and it runs only the tests of that exercise. The Maven verification profiles (`learner-quick`, `learner-verify`, `learner-stress`) run every exercise of a module at once. They are for maintainers, and learners use `./lab`. A maintainer runs the completion profile like this:
 
 ```bash
 /absolute/path/to/InterviewLab/mvnw -B -P learner-verify -pl modules/020-data-structures -am verify
