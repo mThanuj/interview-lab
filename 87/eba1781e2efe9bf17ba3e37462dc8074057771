@@ -1,0 +1,35 @@
+tooling/scripts/blueprint-fixtures/cases/loader-id-pattern-lacks-the-capstone-prefix-strict/args
+  s_fa85c65812023f::t_6dfc512ec93b45 1
+tooling/scripts/blueprint-fixtures/cases/loader-id-pattern-lacks-the-capstone-prefix-strict/loader/CurriculumValidator.java
+  s_fa85c65812023f::t_de65b9910da243 1-452
+tooling/scripts/blueprint-fixtures/cases/loader-id-pattern-lacks-the-capstone-prefix/args
+  s_fa85c65812023f::t_29ec06ef5ecd7b 1
+tooling/scripts/blueprint-fixtures/cases/loader-id-pattern-lacks-the-capstone-prefix/loader/CurriculumValidator.java
+  s_fa85c65812023f::t_5fee5f5d326d27 1-452
+tooling/scripts/blueprint-fixtures/generate-cases.sh
+  s_214096f92b8a31::t_5577ed336ab1fe 95-108,332,337,343
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "87eba1781e2efe9bf17ba3e37462dc8074057771",
+  "prompts": {},
+  "sessions": {
+    "s_214096f92b8a31": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d30b7993-21c1-473a-afff-3e6d289129c0",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    },
+    "s_fa85c65812023f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a097bf87b93db2bf7",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
