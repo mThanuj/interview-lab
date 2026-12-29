@@ -1,0 +1,107 @@
+.github/workflows/verification.yml
+  s_a938fd3595b8fe::t_16ea629ae5f01f 7-8,47-49
+docs/architecture/adr/0004-progress-store-versioned-json.md
+  s_a938fd3595b8fe::t_6f68e2c09e687e 17-19
+docs/architecture/adr/0009-method-level-verification-scope-and-progress-integrity.md
+  s_a938fd3595b8fe::t_64adfb1686fdc8 1-43
+docs/curriculum/EXERCISE_AUTHORING_STANDARD.md
+  s_a938fd3595b8fe::t_aa24e078e3b6ee 34,42
+docs/curriculum/MASTERY_RULES.md
+  s_a938fd3595b8fe::t_43e8f3f7447945 13-36,65-69
+docs/planning/KNOWN_LIMITATIONS.md
+  s_a938fd3595b8fe::t_792bded9fd8d31 27-36
+docs/reviews/REVIEW_001.md
+  s_a938fd3595b8fe::t_c8f222143a9896 74
+docs/testing/TEST_STRATEGY.md
+  s_a938fd3595b8fe::t_4cd3670ecdced1 45,97-116,126-130,132,134
+modules/020-data-structures/src/test/java/com/interviewlab/datastructures/l010_foundation/t010_arrays/s020_traversal/ArrayTraversalFullTest.java
+  s_a938fd3595b8fe::t_ea712f54e0b7b4 3
+modules/020-data-structures/src/test/java/com/interviewlab/datastructures/support/Matrices.java
+  s_a938fd3595b8fe::t_c8559986e6bef1 1-19
+tooling/lab-curriculum/pom.xml
+  s_a938fd3595b8fe::t_d45181306b1843 19-23
+tooling/lab-curriculum/src/main/java/com/interviewlab/lab/curriculum/validate/TestPlanTool.java
+  s_a938fd3595b8fe::t_74d030458eb93d 1-40
+tooling/lab-curriculum/src/main/java/com/interviewlab/lab/curriculum/validate/UnitTestPlan.java
+  s_a938fd3595b8fe::t_903759bf1ba185 4,11-13,15-16,19-21,23-24,26-28,30,38-42,54-58
+tooling/lab-curriculum/src/test/java/com/interviewlab/lab/curriculum/validate/ModuleTestPlanTest.java
+  s_a938fd3595b8fe::t_6a6f9acbb1a876 1-244
+tooling/lab-curriculum/src/test/java/com/interviewlab/lab/curriculum/validate/TestPlanToolTest.java
+  s_a938fd3595b8fe::t_9c6c6d1c10e49c 1-29
+tooling/lab-curriculum/src/test/java/com/interviewlab/lab/curriculum/validate/UnitTestPlanTest.java
+  s_a938fd3595b8fe::t_bc555b3db34fb4 56-58,65,86-92
+tooling/lab-curriculum/src/test/java/com/interviewlab/lab/curriculum/validate/VerificationModeTest.java
+  s_a938fd3595b8fe::t_91fd642e98827c 1-76
+tooling/lab-progress/pom.xml
+  s_a938fd3595b8fe::t_3494ea872dc63b 19-23
+tooling/lab-progress/src/main/java/com/interviewlab/lab/progress/Outcome.java
+  s_a938fd3595b8fe::t_0ea41e4f05956b 3-6,8,10-14,16
+tooling/lab-progress/src/main/java/com/interviewlab/lab/progress/Profile.java
+  s_a938fd3595b8fe::t_19cd7ce5b65f21 5-18
+tooling/lab-progress/src/main/java/com/interviewlab/lab/progress/UnitIds.java
+  s_a938fd3595b8fe::t_5aad9343ea22b1 1-28
+tooling/lab-progress/src/test/java/com/interviewlab/lab/progress/AttemptConsistencyTest.java
+  s_a938fd3595b8fe::t_a46fa8ce88ca58 1-165
+tooling/lab-progress/src/test/java/com/interviewlab/lab/progress/MasteryRulesTest.java
+  s_a938fd3595b8fe::t_120da768e6b3f3 22,24,28-36,39,41-42,341-400
+tooling/lab-progress/src/test/java/com/interviewlab/lab/progress/MigrationTest.java
+  s_a938fd3595b8fe::t_8d3e27ec28b276 1-113
+tooling/lab-progress/src/test/java/com/interviewlab/lab/progress/ProgressModelTest.java
+  s_a938fd3595b8fe::t_0b0d5855bdb2e9 16,21,31-32,37-39,44,49-51,58-60,66-69,72,78-81,86,88,90,92,94,96,109-126
+tooling/lab-progress/src/test/java/com/interviewlab/lab/progress/ProgressStoreTest.java
+  s_a938fd3595b8fe::t_5d042eb808a5bc 44,76,83,89,94,129,139,147,161,168,222,242,248,251,257,264,267,273,280,300,306,314-316,324,326-327,338,341,380,390
+tooling/lab-progress/src/test/java/com/interviewlab/lab/progress/ProgressValidationTest.java
+  s_a938fd3595b8fe::t_0fa2960659ab00 1-291
+tooling/lab-progress/src/test/java/com/interviewlab/lab/progress/ProgressWriteTest.java
+  s_a938fd3595b8fe::t_f1e32c0b1a5a18 1-219
+tooling/lab-progress/src/test/java/com/interviewlab/lab/progress/UnitIdsTest.java
+  s_a938fd3595b8fe::t_aeabc16ae8b16f 1-53
+tooling/lab-progress/src/test/java/com/interviewlab/lab/progress/VerdictMappingTest.java
+  s_a938fd3595b8fe::t_ab85f80ba254b4 1-122
+tooling/lab-progress/src/test/resources/golden/progress-v2.json
+  s_a938fd3595b8fe::t_6fbe73aa513e54 1-21
+tooling/lab-verify/src/main/java/com/interviewlab/lab/verify/ExpectedTest.java
+  s_a938fd3595b8fe::t_4f2f7bb72f85d0 1-67
+tooling/lab-verify/src/main/java/com/interviewlab/lab/verify/ReportCheck.java
+  s_a938fd3595b8fe::t_13029ec7d402ce 14,17-19,32-33,43-49,68
+tooling/lab-verify/src/main/java/com/interviewlab/lab/verify/TestPlanFile.java
+  s_a938fd3595b8fe::t_19457b7aa24ff4 1-66
+tooling/lab-verify/src/main/java/com/interviewlab/lab/verify/VerdictReport.java
+  s_a938fd3595b8fe::t_844cb50ec90321 7-9,18-30,34
+tooling/lab-verify/src/main/java/com/interviewlab/lab/verify/VerificationRequest.java
+  s_a938fd3595b8fe::t_4fa078952ca757 14-15,24,28-32,37
+tooling/lab-verify/src/test/java/com/interviewlab/lab/verify/MethodLevelVerdictsTest.java
+  s_a938fd3595b8fe::t_f39e9364f9f216 1-359
+tooling/lab-verify/src/test/java/com/interviewlab/lab/verify/ReportCheckTest.java
+  s_a938fd3595b8fe::t_1f58b2c511d116 28-35,76,80-120
+tooling/lab-verify/src/test/java/com/interviewlab/lab/verify/SurefireVerdictsTest.java
+  s_a938fd3595b8fe::t_445d3755fc0dc2 90-96,104-105,160
+tooling/lab-verify/src/test/java/com/interviewlab/lab/verify/TestPlanFileTest.java
+  s_a938fd3595b8fe::t_f300746ec819d4 1-56
+tooling/lab-verify/src/test/resources/surefire/DynTest.xml
+  s_a938fd3595b8fe::t_ee380fcb3e9ae5 1-23
+tooling/lab-verify/src/test/resources/surefire/NamedTest.xml
+  s_a938fd3595b8fe::t_d73ebd5a3a5418 1-10
+tooling/scripts/negative-controls.sh
+  s_a938fd3595b8fe::t_596ae1a87f6c94 10-11,17-23,28-34,47-50,52,54-59,65-66,72,76
+tooling/scripts/reference-verify.sh
+  s_a938fd3595b8fe::t_3ef889ccdf7117 9,24-26,28-34,42
+tooling/scripts/verdict-trust-check.sh
+  s_a938fd3595b8fe::t_a9e45888ca41ff 1-44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "7e58f817a3fe41421ea595e8d36bb90cab0eae4c",
+  "prompts": {},
+  "sessions": {
+    "s_a938fd3595b8fe": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7ff195d7-74cb-4f25-9c6a-704e1ba4dd98",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
