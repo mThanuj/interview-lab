@@ -18,3 +18,6 @@ node_modules/
 # OS files
 .DS_Store
 Thumbs.db
+
+# jqwik failure database (ADR-0014): local state, never committed
+.jqwik-database

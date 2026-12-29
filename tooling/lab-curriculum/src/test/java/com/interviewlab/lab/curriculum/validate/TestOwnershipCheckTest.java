@@ -229,4 +229,46 @@ class TestOwnershipCheckTest {
     unit("a/array-basics", "DS-ARRAY-001", "p.a", "p.a.ATest", "p.a.AStressTest");
     assertThat(check()).isEmpty();
   }
+
+  // ---- ADR-0014: jqwik properties in a completion plan
+
+  private static String propertyClass(String pkg, String name, String propertyAnnotation) {
+    return "package " + pkg + ";\nimport net.jqwik.api.*;\n@Tag(\"exercise\")\n@Tag(\"full\")\nclass " + name + " {\n  "
+        + propertyAnnotation + "\n  void holds(@ForAll int x) {}\n}\n";
+  }
+
+  @Test
+  void aPropertyWithFixedTriesSeedAndGenerationIsAcceptedAsCompletionEvidence() throws IOException {
+    twoUnits();
+    source("p.a", "ATest", propertyClass("p.a", "ATest", "@Property(tries = 1000, seed = \"20261229\", generation = GenerationMode.RANDOMIZED)"));
+
+    assertThat(check()).isEmpty();
+  }
+
+  @Test
+  void aPropertyWhoseTriesOrSeedAreNotFixedCannotBeCompletionEvidenceAndTheMessageSaysWhatToWrite() throws IOException {
+    twoUnits();
+    for (String annotation : new String[] {"@Property", "@Property(tries = 1000)", "@Property(tries = 1000, seed = \"1\")"}) {
+      source("p.a", "ATest", propertyClass("p.a", "ATest", annotation));
+
+      assertThat(check()).as(annotation).singleElement().satisfies(v -> {
+        assertThat(v.code()).isEqualTo("UNVERIFIABLE_COMPLETION_TEST");
+        assertThat(v.message()).contains("p.a.ATest#holds").contains("tries").contains("seed").contains("GenerationMode.RANDOMIZED");
+      });
+    }
+  }
+
+  @Test
+  void aPropertyClassTaggedWithJUnitsTagIsReportedAsUnreadableNotSilentlyUntagged() throws IOException {
+    twoUnits();
+    source(
+        "p.a", "ATest",
+        "package p.a;\nimport net.jqwik.api.Property;\nimport net.jqwik.api.ForAll;\nimport org.junit.jupiter.api.Tag;\n@Tag(\"exercise\")\nclass ATest {\n"
+            + "  @Property(tries = 5, seed = \"1\", generation = net.jqwik.api.GenerationMode.RANDOMIZED)\n  void holds(@ForAll int x) {}\n}\n");
+
+    assertThat(check()).anySatisfy(v -> {
+      assertThat(v.code()).isEqualTo("INVALID_TEST_OWNERSHIP");
+      assertThat(v.message()).contains("net.jqwik.api.Tag");
+    });
+  }
 }

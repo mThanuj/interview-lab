@@ -265,9 +265,10 @@ class ModuleTestPlanTest {
   @Test
   void theRealModulePlansMatchTheCountsMavenReportsForEachProfile() throws IOException {
     // Counts observed from real Maven runs (Review 001 evidence): reference 63, learner-verify 58,
-    // learner-quick 46, learner-stress 5.
-    assertThat(ModuleTestPlan.discover(realTests(), VerificationMode.REFERENCE_VERIFY)).hasSize(63);
-    assertThat(ModuleTestPlan.discover(realTests(), VerificationMode.LEARNER_VERIFY)).hasSize(58);
+    // learner-quick 46, learner-stress 5. The five jqwik properties (ADR-0014, tagged full) add 5 to
+    // reference and learner-verify and nothing to quick or stress: 68, 63, 46, 5.
+    assertThat(ModuleTestPlan.discover(realTests(), VerificationMode.REFERENCE_VERIFY)).hasSize(68);
+    assertThat(ModuleTestPlan.discover(realTests(), VerificationMode.LEARNER_VERIFY)).hasSize(63);
     assertThat(ModuleTestPlan.discover(realTests(), VerificationMode.LEARNER_QUICK)).hasSize(46);
     assertThat(ModuleTestPlan.discover(realTests(), VerificationMode.LEARNER_STRESS)).hasSize(5);
   }
@@ -278,11 +279,12 @@ class ModuleTestPlanTest {
     assertThat(helper).as("the regression fixture: a real non-test helper in the test tree").exists();
     List<ExpectedTest> plan = ModuleTestPlan.discover(realTests(), VerificationMode.REFERENCE_VERIFY);
     assertThat(ModuleTestPlan.classesOf(plan)).noneMatch(c -> c.endsWith(".Matrices"));
-    assertThat(ModuleTestPlan.classesOf(plan)).hasSize(6);
+    assertThat(ModuleTestPlan.classesOf(plan)).hasSize(8);
   }
 
   @Test
-  void everyKindInTheRealModuleIsAPlainTest() throws IOException {
-    assertThat(ModuleTestPlan.discover(realTests(), VerificationMode.REFERENCE_VERIFY)).allMatch(t -> t.kind() == Kind.SINGLE);
+  void everyKindInTheRealModuleIsAPlainTestOrAPropertyWithFixedTries() throws IOException {
+    assertThat(ModuleTestPlan.discover(realTests(), VerificationMode.REFERENCE_VERIFY))
+        .allMatch(t -> t.kind() == Kind.SINGLE || (t.kind() == Kind.PROPERTY && t.invocations() == 1000));
   }
 }

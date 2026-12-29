@@ -48,6 +48,7 @@ public final class CurriculumValidator {
     }
     out.addAll(VerificationChecker.check(loaded.units(), repoRoot));
     out.addAll(TestOwnershipChecker.check(loaded.units(), repoRoot));
+    out.addAll(UncoveredFailureChecker.check(loaded.units(), repoRoot));
     checkDuplicates(loaded.units(), out);
     checkOrdering(loaded.units(), curriculum, out);
     checkGraph(loaded.units(), out);

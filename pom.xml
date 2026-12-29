@@ -83,6 +83,13 @@
         <artifactId>commonmark-ext-gfm-tables</artifactId>
         <version>${commonmark.version}</version>
       </dependency>
+      <!-- BEGIN G1 property-based testing (ADR-0014): jqwik, test scope in modules that use it -->
+      <dependency>
+        <groupId>net.jqwik</groupId>
+        <artifactId>jqwik</artifactId>
+        <version>1.10.2</version>
+      </dependency>
+      <!-- END G1 property-based testing -->
     </dependencies>
   </dependencyManagement>
 

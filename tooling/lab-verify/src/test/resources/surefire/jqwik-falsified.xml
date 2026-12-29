@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Real Surefire 3.7.0 output (JUnit 6.1.3, jqwik 1.10.2) of ArrayBasicsPropertyTest in reference-verify mode: a deliberately defective sumRange (negative control NC-DS-ARRAY-001-07, the sum wraps on overflow): the first property is falsified at its first failing try and jqwik prints the shrunk counterexample. Trimmed: environment properties, times and system-err removed (the tests stamp the lab.* properties); the engine start-up line printed before the first report was removed; the jqwik report text is verbatim. -->
+<testsuite name="com.interviewlab.datastructures.l010_foundation.t010_arrays.s010_fundamentals.ArrayBasicsPropertyTest" tests="3" errors="0" skipped="0" failures="1">
+  <properties/>
+  <testcase name="sumRangeAgreesWithABigIntegerOracleOnRandomRanges" classname="com.interviewlab.datastructures.l010_foundation.t010_arrays.s010_fundamentals.ArrayBasicsPropertyTest">
+    <failure message="&#10;Expecting code to raise a throwable." type="java.lang.AssertionError"><![CDATA[java.lang.AssertionError: 
+
+Expecting code to raise a throwable.
+	at com.interviewlab.datastructures.l010_foundation.t010_arrays.s010_fundamentals.ArrayBasicsPropertyTest.sumRangeAgreesWithABigIntegerOracleOnRandomRanges(ArrayBasicsPropertyTest.java:118)
+]]></failure>
+    <system-out><![CDATA[timestamp = 2026-12-29T19:02:09.829738, [ArrayBasicsPropertyTest:sumRangeAgreesWithABigIntegerOracleOnRandomRanges] (1612) partition = 
+    sum-fits    (1551) : 96 %
+    empty-range (  35) :  2 %
+    overflow    (  26) :  2 %
+
+timestamp = 2026-12-29T19:02:09.840342, [exercise, full] ArrayBasicsPropertyTest:sumRangeAgreesWithABigIntegerOracleOnRandomRanges = 
+  java.lang.AssertionError:
+    Expecting code to raise a throwable.
+
+                              |-------------------jqwik-------------------
+tries = 4                     | # of calls to property
+checks = 4                    | # of not rejected calls
+generation = RANDOMIZED       | parameters are randomly generated
+after-failure = RANDOM_SEED   | use a new random seed
+when-fixed-seed = ALLOW       | fixing the random seed is allowed
+edge-cases#mode = MIXIN       | edge cases are mixed in
+edge-cases#total = 1000       | # of all combined edge cases
+edge-cases#tried = 0          | # of edge cases tried in current run
+seed = 20261229               | random seed to reproduce generated values
+
+Shrunk Sample (25 steps)
+------------------------
+  arg0: values=[1, 2147483647], from=0, to=2
+
+Original Sample
+---------------
+  arg0:
+    values=[382698478, -1295304843, 920777918, -1882782240, 1786960617, 1439205385, -1276219671, -1669956753, 2147483646, 415287198, -577809637, 451937767, -629191431, -1695797319, 1394481186, 285011481, 273296153, 2147483647, 1389237626, 346625137], from=2, to=20
+
+  Original Error
+  --------------
+  java.lang.AssertionError:
+    Expecting code to raise a throwable.
+
+
+]]></system-out>
+      </testcase>
+  <testcase name="reversingTwiceRestoresTheArrayAndNeverTouchesTheInput" classname="com.interviewlab.datastructures.l010_foundation.t010_arrays.s010_fundamentals.ArrayBasicsPropertyTest">
+    <system-out><![CDATA[timestamp = 2026-12-29T19:02:09.918341, [ArrayBasicsPropertyTest:reversingTwiceRestoresTheArrayAndNeverTouchesTheInput] (1000) length = 
+    several (841) : 84 %
+    single  (124) : 12 %
+    empty   ( 35) :  4 %
+
+timestamp = 2026-12-29T19:02:09.919094, [exercise, full] ArrayBasicsPropertyTest:reversingTwiceRestoresTheArrayAndNeverTouchesTheInput = 
+                              |-------------------jqwik-------------------
+tries = 1000                  | # of calls to property
+checks = 1000                 | # of not rejected calls
+generation = RANDOMIZED       | parameters are randomly generated
+after-failure = RANDOM_SEED   | use a new random seed
+when-fixed-seed = ALLOW       | fixing the random seed is allowed
+edge-cases#mode = MIXIN       | edge cases are mixed in
+edge-cases#total = 18         | # of all combined edge cases
+edge-cases#tried = 18         | # of edge cases tried in current run
+seed = 20261229               | random seed to reproduce generated values
+
+
+]]></system-out>
+  </testcase>
+  <testcase name="indexOfFirstNegativeIsTheFirstNegativeAndNothingBeforeItIsNegative" classname="com.interviewlab.datastructures.l010_foundation.t010_arrays.s010_fundamentals.ArrayBasicsPropertyTest">
+    <system-out><![CDATA[timestamp = 2026-12-29T19:02:09.955206, [ArrayBasicsPropertyTest:indexOfFirstNegativeIsTheFirstNegativeAndNothingBeforeItIsNegative] (1000) negative = 
+    has-negative (884) : 88 %
+    none         (116) : 12 %
+
+timestamp = 2026-12-29T19:02:09.955899, [exercise, full] ArrayBasicsPropertyTest:indexOfFirstNegativeIsTheFirstNegativeAndNothingBeforeItIsNegative = 
+                              |-------------------jqwik-------------------
+tries = 1000                  | # of calls to property
+checks = 1000                 | # of not rejected calls
+generation = RANDOMIZED       | parameters are randomly generated
+after-failure = RANDOM_SEED   | use a new random seed
+when-fixed-seed = ALLOW       | fixing the random seed is allowed
+edge-cases#mode = MIXIN       | edge cases are mixed in
+edge-cases#total = 18         | # of all combined edge cases
+edge-cases#tried = 18         | # of edge cases tried in current run
+seed = 20261229               | random seed to reproduce generated values
+
+
+]]></system-out>
+  </testcase>
+</testsuite>

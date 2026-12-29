@@ -32,6 +32,7 @@ tests:
     - com.interviewlab.datastructures.l010_foundation.t010_arrays.s020_traversal.ArrayTraversalTest
     - com.interviewlab.datastructures.l010_foundation.t010_arrays.s020_traversal.ArrayTraversalFullTest
     - com.interviewlab.datastructures.l010_foundation.t010_arrays.s020_traversal.ArrayTraversalStressTest
+    - com.interviewlab.datastructures.l010_foundation.t010_arrays.s020_traversal.ArrayTraversalPropertyTest
 reference:
   overlay: reference-solutions/020-data-structures/src/main/java
   required: true

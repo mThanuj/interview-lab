@@ -192,7 +192,7 @@ docs/...                                           see Task 9
 - The module POM first declares only `lab-curriculum`, `jackson-databind`, and the test dependencies. The two commonmark artifacts are added at the start of Task 2, after the owner has resolved them (Step 1 and Step 2 below move there).
 - Two classes are added (F-023, D-068, D-070):
 
-```java
+```java no-compile="signature sketch of a planned API: methods have no bodies and the types are not defined here"
 final class TrackedFiles {
   static TrackedFiles ofGit(Path repoRoot) throws IOException;          // git ls-files -z --cached; content is read from the working tree
   static TrackedFiles ofWorkingTree(Path repoRoot) throws IOException;  // every regular file; skips .git, target, .lab, node_modules
@@ -255,7 +255,7 @@ Expected: `BUILD SUCCESS`. After that the agent runs everything with `-o`.
 
 - [ ] **Step 3: Write `RepoFixture` and the failing tests.** `RepoFixture.unit` writes the `unit.yaml` by copying `curriculum/020-data-structures/010-foundation/010-arrays/010-fundamentals/010-array-basics/unit.yaml` as a Java text block and replacing `id`, `title`, `hints`, and `prerequisites`, because `UnitLoader` parses in strict mode and rejects unknown or missing fields. `SourceSelectorTest` and `PageUrlsTest` (rows below), plus this contract-defining test:
 
-```java
+```java no-compile="sketch of a planned test: it uses test helpers and static imports that a JDK-only check cannot see"
 @Test
 void aUnitsDeclaredHintsDirectoryIsNeverAPageWhateverItIsCalled(@TempDir Path tmp) throws Exception {
   RepoFixture repo = RepoFixture.create(tmp).unit("U-1", "010-d/010-foundation/010-t/010-s/010-u", "help/");
@@ -334,7 +334,7 @@ New violation codes: `SYMLINK_NOT_PUBLISHED`, `ASSET_OUTSIDE_PUBLICATION_ROOT`, 
 
 - [ ] **Step 1: Write the failing tests.** Contract-defining ones:
 
-```java
+```java no-compile="sketch of a planned test: it uses test helpers and static imports that a JDK-only check cannot see"
 @Test
 void rawHtmlAndScriptsAreEscapedNeverEmitted() throws Exception {
   RenderedPage p = renderOne("# T\n\n<script>alert(1)</script>\n\ntext <b onclick=x>b</b>\n");
@@ -394,7 +394,7 @@ Remaining rows:
 
 **Amended (Review 007).** Units are taken from `UnitLoader` and then filtered by the policy: a unit whose `unit.yaml` is not tracked is dropped with the warning `UNTRACKED_UNIT`. `Site` also carries the provenance manifest (F-023):
 
-```java
+```java no-compile="signature sketch of a planned API: methods have no bodies and the types are not defined here"
 record Provenance(String outputPath, Kind kind, List<String> sources) { enum Kind { PAGE, GENERATED, ASSET, PORTAL_ASSET } }
 record Site(List<SitePage> pages, List<SitePage> units, List<Provenance> manifest, List<Violation> violations, List<String> warnings) {}
 ```
@@ -419,7 +419,7 @@ Every page, generated listing, the sitemap, and the unit panel records the publi
 
 - [ ] **Step 1: Write the failing tests.** Contract-defining:
 
-```java
+```java no-compile="sketch of a planned test: it uses test helpers and static imports that a JDK-only check cannot see"
 @Test
 void unitOrderIsTheCurriculumOrderNotTheIdOrder(@TempDir Path tmp) throws Exception {
   RepoFixture repo = RepoFixture.create(tmp)
@@ -471,7 +471,7 @@ void aUnitPageShowsHowToGetHintsButNeverThem(@TempDir Path tmp) throws Exception
 
 **Interfaces:**
 
-```java
+```java no-compile="signature sketch of a planned API: methods have no bodies and the types are not defined here"
 interface FileOps { void createDirectories(Path p) throws IOException; void write(Path p, byte[] bytes) throws IOException;
                     void rename(Path from, Path to) throws IOException; void deleteTree(Path p) throws IOException; boolean exists(Path p); }
 final class OutputDirectory {
@@ -523,7 +523,7 @@ Rules the tests pin:
 
 - [ ] **Step 1: Write the failing tests.** Contract-defining:
 
-```java
+```java no-compile="sketch of a planned test: it uses test helpers and static imports that a JDK-only check cannot see"
 @ParameterizedTest
 @ValueSource(strings = {".", "curriculum", "curriculum/020-data-structures", "docs", "modules", ".git", ".."})
 void unsafeOutputDirectoriesAreRefused(String relative, @TempDir Path tmp) throws Exception {
@@ -569,7 +569,7 @@ void aFailedBuildLeavesThePreviousSiteIntact(@TempDir Path tmp) throws Exception
 
 **Amended (Review 007).** The index is built from `SearchDocument`s, not from `SitePage`s, so it is testable without a Markdown library and cannot see anything the manifest did not publish:
 
-```java
+```java no-compile="signature sketch of a planned API: methods have no bodies and the types are not defined here"
 record SearchDocument(String url, String title, String breadcrumb, List<String> headings, String text) {}
 static SearchIndex SearchIndex.build(List<SearchDocument> documentsInNavigationOrder);   // replaces build(List<SitePage>)
 static List<SearchDocument> SearchDocuments.of(Site site);                                 // only pages and generated listings that have provenance
@@ -590,7 +590,7 @@ Added tests: `aDistinctiveHintWordIsNeverAnIndexTerm` (a fixture hint holding th
 
 - [ ] **Step 1: Write the failing tests.** Contract-defining:
 
-```java
+```java no-compile="sketch of a planned test: it uses test helpers and static imports that a JDK-only check cannot see"
 @Test
 void camelCaseIdentifiersAreFoundByTheirParts() {
   SearchIndex idx = SearchIndex.build(List.of(page("docs/a.html", "Arrays", "The sumRange method adds a half-open range.")));
@@ -631,7 +631,7 @@ void aTitleMatchOutranksABodyMatchAndTiesFollowNavigationOrder() {
 
 **Amended (Review 007).** `SiteBuilder` takes `BuildOptions(boolean workingTree)`; `build`, `check`, and `index` use `TrackedFiles.ofGit` unless `workingTree` is set. `BuildReport.warnings` carries the untracked-notes and untracked-unit warnings. New classes: `SpoilerAudit` and `OutputAudit` additions. New `DocChecks` rules: `DEVELOPER_PATH` (every published page) and `OBSOLETE_LEARNER_COMMAND` (pages under `curriculum/`). `OutputAudit` now also checks the provenance manifest (every output file has a source that `PublicationPolicy` allows) and scans for remote resource loading (list in "Amendments, F-023", item 5).
 
-```java
+```java no-compile="signature sketch of a planned API: methods have no bodies and the types are not defined here"
 final class SpoilerAudit {
   static List<Violation> audit(Map<String, byte[]> outputFiles, Collection<String> secretLines, Collection<String> publishedSourceTexts);
   static String normalise(String text);   // NFKC, case-fold, every run of non-letters/digits becomes one space, trimmed
@@ -668,7 +668,7 @@ The secrets are every hint line and every reference-only line (reference overlay
 
 - [ ] **Step 1: Write the failing tests.** Contract-defining:
 
-```java
+```java no-compile="sketch of a planned test: it uses test helpers and static imports that a JDK-only check cannot see"
 @Test
 void theRoadmapStyleSentenceAboutACommandThatDoesNotExistIsCaught() throws Exception {
   repo.write("docs/curriculum/ROADMAP.md", "# Roadmap\n\nThe CLI's `next` command derives the real recommendation.\n");

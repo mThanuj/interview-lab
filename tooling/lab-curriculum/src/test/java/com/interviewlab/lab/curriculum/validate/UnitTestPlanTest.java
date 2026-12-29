@@ -85,10 +85,15 @@ class UnitTestPlanTest {
     String pkg = "com.interviewlab.datastructures.l010_foundation.t010_arrays.s010_fundamentals.";
     assertThat(UnitTestPlan.classes(plan.quick())).containsExactly(pkg + "ArrayBasicsTest");
     assertThat(UnitTestPlan.classes(plan.full()))
-        .containsExactlyInAnyOrder(pkg + "ArrayBasicsTest", pkg + "ArrayBasicsFullTest");
+        .containsExactlyInAnyOrder(pkg + "ArrayBasicsTest", pkg + "ArrayBasicsFullTest", pkg + "ArrayBasicsPropertyTest");
     assertThat(UnitTestPlan.classes(plan.stress())).containsExactly(pkg + "ArrayBasicsStressTest");
-    // Method by method: every plain @Test of the published classes, one case each.
-    assertThat(plan.full()).allMatch(t -> t.kind() == com.interviewlab.lab.verify.ExpectedTest.Kind.SINGLE);
+    // Method by method: every plain @Test of the published classes, one case each, and the three
+    // jqwik properties (ADR-0014), each with its 1000 fixed tries.
+    assertThat(plan.full().stream().filter(t -> t.kind() == com.interviewlab.lab.verify.ExpectedTest.Kind.PROPERTY))
+        .hasSize(3)
+        .allMatch(t -> t.invocations() == 1000 && t.className().endsWith("ArrayBasicsPropertyTest"));
+    assertThat(plan.full())
+        .allMatch(t -> t.kind() == com.interviewlab.lab.verify.ExpectedTest.Kind.SINGLE || t.kind() == com.interviewlab.lab.verify.ExpectedTest.Kind.PROPERTY);
     assertThat(plan.full().stream().filter(t -> t.className().endsWith("ArrayBasicsTest")).count()).isGreaterThan(5);
   }
 }

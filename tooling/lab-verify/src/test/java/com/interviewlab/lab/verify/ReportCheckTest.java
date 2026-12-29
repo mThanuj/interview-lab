@@ -119,4 +119,58 @@ class ReportCheckTest {
     assertThat(run(out, reports.toString(), "reference-verify", "r1", "/src", "0", plan.toString(), "DS-ARRAY-001")).isZero();
     assertThat(out.toString(StandardCharsets.UTF_8)).startsWith("COMPLETE").contains("caveat:");
   }
+
+  // ---- a falsified property prints its seed and minimised counterexample (ADR-0014)
+
+  private static final String PROPERTY_CLASS =
+      "com.interviewlab.datastructures.l010_foundation.t010_arrays.s010_fundamentals.ArrayBasicsPropertyTest";
+
+  private int runFalsifiedProperty(ByteArrayOutputStream out) throws IOException {
+    String xml;
+    try (java.io.InputStream in = ReportCheckTest.class.getResourceAsStream("/surefire/jqwik-falsified.xml")) {
+      xml = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+    }
+    Files.writeString(
+        reports.resolve("TEST-" + PROPERTY_CLASS + ".xml"),
+        xml.replace(
+            "<properties/>",
+            "<properties><property name=\"lab.run.id\" value=\"r1\"/><property name=\"lab.verification.mode\" value=\"reference-verify\"/>"
+                + "<property name=\"lab.main.source.directory\" value=\"/src\"/></properties>"));
+    Path plan = reports.resolveSibling("plan-property-" + reports.getFileName() + ".txt");
+    String first = "sumRangeAgreesWithABigIntegerOracleOnRandomRanges";
+    String second = "reversingTwiceRestoresTheArrayAndNeverTouchesTheInput";
+    String third = "indexOfFirstNegativeIsTheFirstNegativeAndNothingBeforeItIsNegative";
+    Files.writeString(
+        plan,
+        PROPERTY_CLASS + "\t" + first + "\tPROPERTY\t1000\n" + PROPERTY_CLASS + "\t" + second + "\tPROPERTY\t1000\n" + PROPERTY_CLASS + "\t" + third + "\tPROPERTY\t1000\n");
+    return ReportCheck.run(
+        new String[] {reports.toString(), "reference-verify", "r1", "/src", "1", plan.toString(), "DS-ARRAY-001"},
+        new PrintStream(out, true, StandardCharsets.UTF_8),
+        new PrintStream(new ByteArrayOutputStream()));
+  }
+
+  @Test
+  void aFalsifiedPropertyIsIncorrectAndItsSeedAndCounterexampleArePrinted() throws IOException {
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+
+    int code = runFalsifiedProperty(out);
+
+    assertThat(code).isEqualTo(3);
+    String text = out.toString(StandardCharsets.UTF_8);
+    assertThat(text).startsWith("INCORRECT passed=2 incomplete=0 incorrect=1");
+    assertThat(text.lines().filter(l -> l.startsWith("finding: ")).toList())
+        .singleElement()
+        .isEqualTo(
+            "finding: INCORRECT " + PROPERTY_CLASS + "#sumRangeAgreesWithABigIntegerOracleOnRandomRanges seed=20261229 counterexample=arg0: values=[1, 2147483647], from=0, to=2");
+  }
+
+  @Test
+  void aFailureThatIsNotAFalsifiedPropertyPrintsNoFindingLines() throws IOException {
+    report("p.A", "r1", "reference-verify", "/src", fail("p.A"));
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+
+    run(out, reports.toString(), "reference-verify", "r1", "/src", "1", "p.A");
+
+    assertThat(out.toString(StandardCharsets.UTF_8)).doesNotContain("finding:");
+  }
 }

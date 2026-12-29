@@ -1,0 +1,11 @@
+# Hidden defective variants for grading a learner's OWN tests of DS-ARRAY-001 (ADR-0014). Never
+# published (D-064). `breaks` is what a learner whose tests missed the defect is told, in words.
+schemaVersion: 1
+unit: DS-ARRAY-001
+defects:
+  - id: GD-DS-ARRAY-001-01
+    breaks: "sumRange gives a wrong total instead of failing when the exact sum does not fit in an int"
+  - id: GD-DS-ARRAY-001-02
+    breaks: "indexOfFirstNegative reports a zero as if it were a negative number"
+  - id: GD-DS-ARRAY-001-03
+    breaks: "reversedCopy hands back the array it was given, not a copy, when that array has zero or one element"
