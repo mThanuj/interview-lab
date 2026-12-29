@@ -1,0 +1,21 @@
+modules/020-data-structures/pom.xml
+  s_76e4e2e62300c0::t_36805592f88e3c 232-332
+pom.xml
+  s_76e4e2e62300c0::t_25490a2d2806ae 102-121
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "47c8fea9cc21a75a0388bbb88eeeb4f52c4a6c76",
+  "prompts": {},
+  "sessions": {
+    "s_76e4e2e62300c0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-ab599fdd2b2c20e3d",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
