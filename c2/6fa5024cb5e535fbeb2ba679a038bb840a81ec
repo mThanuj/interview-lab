@@ -1,0 +1,47 @@
+curriculum/020-data-structures/010-foundation/010-arrays/010-fundamentals/010-array-basics/README.md
+  s_fa85c65812023f::t_886b9055859923 13-38,83-99
+curriculum/020-data-structures/010-foundation/010-arrays/010-fundamentals/010-array-basics/assessment.md
+  s_fa85c65812023f::t_3342d7abc00488 19-37
+curriculum/020-data-structures/010-foundation/010-arrays/010-fundamentals/010-array-basics/verification.yaml
+  s_6dd7186eca431a::t_1a9634baaa5977 9,13,17,51-54,174-181,185-186
+curriculum/020-data-structures/010-foundation/010-arrays/020-traversal/010-array-traversal/README.md
+  s_fa85c65812023f::t_b69b9d76966140 12-38,68-85
+curriculum/020-data-structures/010-foundation/010-arrays/020-traversal/010-array-traversal/assessment.md
+  s_fa85c65812023f::t_cec91c283143d0 17-34
+curriculum/020-data-structures/010-foundation/010-arrays/020-traversal/010-array-traversal/hints/4.md
+  s_fa85c65812023f::t_7b08a8e2c2e121 1
+curriculum/020-data-structures/010-foundation/010-arrays/020-traversal/010-array-traversal/verification.yaml
+  s_fa85c65812023f::t_f80ebd1943f0a4 9,13,35-38,40-43,133,160-165,168-175,180-182
+reference-solutions/020-data-structures/assessments/DS-ARRAY-001.md
+  s_fa85c65812023f::t_2a943f78d1c287 1-61
+reference-solutions/020-data-structures/assessments/DS-ARRAY-002.md
+  s_6dd7186eca431a::t_5ea605d8b885ae 1-57
+reference-solutions/020-data-structures/src/main/java/com/interviewlab/datastructures/l010_foundation/t010_arrays/s010_fundamentals/ArrayBasics.java
+  s_fa85c65812023f::t_de2a8da0732ce5 12-16
+reference-solutions/020-data-structures/src/main/java/com/interviewlab/datastructures/l010_foundation/t010_arrays/s020_traversal/ArrayTraversal.java
+  s_fa85c65812023f::t_a5d1e745f70a42 12-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "c26fa5024cb5e535fbeb2ba679a038bb840a81ec",
+  "prompts": {},
+  "sessions": {
+    "s_6dd7186eca431a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a64569b3f1df51737",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    },
+    "s_fa85c65812023f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a097bf87b93db2bf7",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
