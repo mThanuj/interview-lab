@@ -121,6 +121,7 @@ class ArrayBasicsTest {
     assertThatThrownBy(() -> ArrayBasics.sumRange(values, 3, 2))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessage("invalid range: from=3, to=2, length=4");
+    assertThat(values).as("a rejected call leaves the input unchanged").containsExactly(1, 2, 3, 4);
   }
 
   @Test
@@ -136,6 +137,7 @@ class ArrayBasicsTest {
     assertThatThrownBy(() -> ArrayBasics.sumRange(new int[0], 0, 1))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessage("invalid range: from=0, to=1, length=0");
+    assertThat(values).as("a rejected call leaves the input unchanged").containsExactly(1, 2, 3, 4);
   }
 
   @Test
@@ -148,6 +150,7 @@ class ArrayBasicsTest {
     assertThatThrownBy(() -> ArrayBasics.sumRange(values, 0, MAX))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessage("invalid range: from=0, to=" + MAX + ", length=2");
+    assertThat(values).as("a rejected call leaves the input unchanged").containsExactly(1, 2);
   }
 
   @Test

@@ -23,6 +23,8 @@ import org.junit.jupiter.api.Test;
  *   <li>{@code transpose}, rectangular: every matrix with 0 to {@value #SHAPE_MAX} rows and 0 to
  *       {@value #SHAPE_MAX} columns over {@code {-1, 0, 1}}.
  *   <li>{@code transpose}, jagged: every vector of 1 to 4 row lengths drawn from 0 to 3.
+ *   <li>{@code transpose}, null rows: every matrix of 1 to 4 rows in which each row is null or has
+ *       0 to 3 elements, so every interleaving of null rows and ragged rows is checked.
  * </ul>
  *
  * <p><b>Sampled</b> (fixed seed {@value #SEED}): larger random arrays and matrices.
@@ -226,6 +228,45 @@ class ArrayTraversalFullTest {
               }
               assertThat(matrix).as("input unchanged after a rejected " + context).isDeepEqualTo(snapshot);
             }
+          });
+    }
+  }
+
+  @Test
+  void transposeReportsANullRowBeforeAnyShapeProblemForEveryMixOfNullAndRaggedRows() {
+    // -1 stands for a null row, 0 to 3 for a row of that many elements: 5 + 25 + 125 + 625 matrices, 440 of
+    // them with at least one null row. Null is reported as NullPointerException whatever else is wrong.
+    for (int rows = 1; rows <= 4; rows++) {
+      final int rowCount = rows;
+      forEveryArray(
+          new int[] {-1, 0, 1, 2, 3},
+          rowCount,
+          kinds -> {
+            int[][] matrix = new int[rowCount][];
+            int[][] snapshot = new int[rowCount][];
+            boolean anyNull = false;
+            for (int r = 0; r < rowCount; r++) {
+              if (kinds[r] < 0) {
+                anyNull = true;
+              } else {
+                matrix[r] = new int[kinds[r]];
+                Arrays.fill(matrix[r], r + 1);
+                snapshot[r] = matrix[r].clone();
+              }
+            }
+            if (!anyNull) {
+              return; // no null row: rectangular and ragged matrices are covered by the tests above
+            }
+            String context = "row kinds " + Arrays.toString(kinds) + " (-1 is a null row)";
+            try {
+              ArrayTraversal.transpose(matrix);
+              fail(context + " should have thrown NullPointerException");
+            } catch (NullPointerException expected) {
+              // expected: a null row, whatever the lengths of the other rows are
+            } catch (IllegalArgumentException e) {
+              fail(context + " reported the shape (" + e.getMessage() + ") before the null row");
+            }
+            assertThat(Arrays.deepEquals(matrix, snapshot)).as("input unchanged after a rejected " + context).isTrue();
           });
     }
   }

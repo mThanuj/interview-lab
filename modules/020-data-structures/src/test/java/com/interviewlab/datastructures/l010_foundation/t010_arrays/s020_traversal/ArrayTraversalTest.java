@@ -177,6 +177,10 @@ class ArrayTraversalTest {
     assertThatThrownBy(() -> ArrayTraversal.transpose(new int[][] {{1, 2}, {3, 4}, {5, 6}, {7, 8, 9}}))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessage("matrix is not rectangular: row 3 has length 3, expected 2");
+    // several rows differ from row 0: the first of them is the one reported, not the last
+    assertThatThrownBy(() -> ArrayTraversal.transpose(new int[][] {{1, 2}, {3}, {4, 5, 6}, {7}}))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage("matrix is not rectangular: row 1 has length 1, expected 2");
   }
 
   @Test
