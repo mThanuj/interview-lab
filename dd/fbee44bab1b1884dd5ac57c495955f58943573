@@ -1,0 +1,29 @@
+docs/planning/DECISION_LOG.md
+  s_214096f92b8a31::t_76f9c3ce94a3ce 68-76,80-81
+docs/planning/IMPLEMENTATION_PLAN.md
+  s_214096f92b8a31::t_555bb08f3d8db6 18,51-56
+docs/planning/KNOWN_LIMITATIONS.md
+  s_214096f92b8a31::t_51e1cc549d70a7 75
+docs/planning/PHASE_5_PLAN.md
+  s_214096f92b8a31::t_3fc20e429af525 3,25-27,37-38,42-43,81-120,132,134,181-216,291-307,379-387,448-491,496,502,520,522,550-559,612-637,697-702,733-741,754,762-763,782-783
+docs/planning/PROGRESS.md
+  s_214096f92b8a31::t_c56866c7507367 13-14,18,20,22,29
+docs/reviews/REVIEW_007.md
+  s_214096f92b8a31::t_f82452333174d8 1-63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "ddfbee44bab1b1884dd5ac57c495955f58943573",
+  "prompts": {},
+  "sessions": {
+    "s_214096f92b8a31": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d30b7993-21c1-473a-afff-3e6d289129c0",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
