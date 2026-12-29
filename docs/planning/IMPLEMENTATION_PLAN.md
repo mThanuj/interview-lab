@@ -24,6 +24,10 @@ Every phase that publishes exercises or assessments must meet [`docs/testing/VER
 | 11 | Advanced learning management (spaced repetition, regression, migration tooling, AI context packages) | Not started |
 | 12 | Comprehensive verification and refinement | Not started |
 
+## Accelerated delivery plan (proposed 2026-12-29)
+
+The owner asked for a v1.0 within five days. The feasibility assessment and the proposed plan (parallel workstreams, milestone reviews M1 to M3, v1.0 acceptance criteria, the post-v1 backlog) are in [`ACCELERATED_PLAN.md`](ACCELERATED_PLAN.md). It is **proposed, awaiting approval**; until then the phase gates above stand.
+
 ## Independent Review 001 (inserted between Phase 4 tasks 2 and 3)
 
 An independent review of baseline `3408b9d` found false COMPLETE verdicts, oracle input-mutation and aliasing gaps, learner-authored tests not executed, a weak `verification.yaml` checker, reference/control checks not in CI, and stale documents. Six findings (F-001 to F-006) are resolved in `docs/reviews/REVIEW_001.md`; the verdict-trust design is ADR-0008. Phase 4 tasks 3 to 6 build on the new `VerificationRequest` API, so they resume only after this work is pushed.
