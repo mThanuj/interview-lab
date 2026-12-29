@@ -29,6 +29,14 @@ import java.util.TreeMap;
  * each published page. Hints, templates, and reference solutions are not pages, so they are never passed
  * in, and nothing here reads a file.
  *
+ * <p><b>Decision on the path shown for a link to an excluded file (Gap 2).</b> A page that links to
+ * {@code curriculum/x/hints/1.md} shows that path as a code span, so its tokens ({@code curriculum},
+ * {@code hints}, {@code md}) are part of the page's text and are index terms. That is allowed: a path
+ * names a location, it is not hint content. What must never happen is that a token that comes only from
+ * the content of an excluded file becomes a term, and {@code SearchIndexTest} proves it with a word that
+ * exists only inside a hint that a page links to. {@code SpoilerAudit} must treat path tokens the same
+ * way: a term that is a token of a path shown on a page is not a leak.
+ *
  * <h2>Tokens</h2>
  *
  * The text is put in Unicode NFC form and split on every character that is not a Unicode letter or

@@ -301,6 +301,33 @@ class SearchIndexTest {
     assertThat(strings).noneMatch(s -> s.toLowerCase(java.util.Locale.ROOT).contains("zanzibarquux")).noneMatch(s -> s.toLowerCase(java.util.Locale.ROOT).contains("hintonlyhelper"));
   }
 
+  @Test
+  void aSentinelThatOnlyAHintContainsIsNotInTheIndexOfThePageThatLinksToIt() throws Exception {
+    // Gap 2, part (c): the page shows the hint's PATH; the hint's CONTENT must never be an index term.
+    RepoFixture repo = RepoFixture.create(tmp.resolve("g"))
+        .write("curriculum/x/hints/1.md", "Remember the quuxsentinelword before anything else.\n")
+        .write("docs/a.md", "# Arrays\n\nA hint is at [h](../curriculum/x/hints/1.md).\n");
+    SiteRenderer.Result result = render(repo);
+    SiteRenderer.RenderedPage p = page(result, "docs/a.md");
+    assertThat(p.text()).contains("curriculum/x/hints/1.md");
+    SearchIndex idx = SearchIndex.build(new RepoFixtureWithPages(result).documents());
+    assertThat(idx.terms()).doesNotContain("quuxsentinelword", "remember", "anything", "else", "before");
+    assertThat(idx.query("quuxsentinelword", 10)).isEmpty();
+    assertThat(idx.toScript()).doesNotContain("quuxsentinelword");
+  }
+
+  @Test
+  void theDecisionAboutThePathShownForALinkToAnExcludedFile() throws Exception {
+    // Gap 2, part (a): the visible path is page text, so its tokens MAY be (and are) index terms. They name
+    // a location, not a hint's content. SpoilerAudit must therefore never treat path tokens as a leak.
+    RepoFixture repo = RepoFixture.create(tmp.resolve("g"))
+        .write("curriculum/x/hints/1.md", "secret words\n")
+        .write("docs/a.md", "# Arrays\n\nA hint is at [h](../curriculum/x/hints/1.md).\n");
+    SearchIndex idx = SearchIndex.build(new RepoFixtureWithPages(render(repo)).documents());
+    assertThat(idx.terms()).contains("curriculum", "hints");
+    assertThat(idx.terms()).doesNotContain("secret", "words");
+  }
+
   private static void collectStrings(JsonNode node, List<String> out) {
     if (node.isTextual()) {
       out.add(node.asText());
