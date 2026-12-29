@@ -77,6 +77,20 @@ properties:
     status: exhaustive
     bounds: "same matrices as C-TRA-01 and every rectangular shape in C-TRA-02 (rows and columns 0..3 and the jagged-length vectors that are rectangular)"
     tests: [ArrayTraversalFullTest#transposeMatchesTheOracleForEveryRectangularMatrix, ArrayTraversalFullTest#transposeRejectsEveryJaggedShapeAndNamesTheFirstDeviatingRow, ArrayTraversalTest#transposeNeverReturnsTheInputOrReusesAnInputRowEvenWhenTheShapeAllowsIt]
+  - id: PR-PRE-ORACLE-JQWIK
+    statement: "prefixSums agrees with a BigInteger oracle on random arrays, throws ArithmeticException exactly when some prefix does not fit in int, returns a new array, and never changes its input. The generator is classified: the property fails if overflow, an empty array, or a case where every prefix fits is generated too rarely"
+    status: sampled
+    bounds: "jqwik, seed 20261229, 1000 tries; arrays up to length 30"
+    seed: 20261229
+    trials: 1000
+    tests: [ArrayTraversalPropertyTest#prefixSumsAgreeWithABigIntegerOracleAndLeaveTheInputUnchanged]
+  - id: PR-TRA-TWICE-JQWIK
+    statement: "transposing a random rectangular matrix swaps its shape and its cells, transposing twice restores it, and the input never changes; matrices with no cells, square matrices, and non-square matrices are each covered by a coverage floor"
+    status: sampled
+    bounds: "jqwik, seed 20261229, 1000 tries; matrices up to 6x6"
+    seed: 20261229
+    trials: 1000
+    tests: [ArrayTraversalPropertyTest#transposingARectangularMatrixTwiceRestoresItAndSwapsTheShape]
 oracles:
   - id: O-PRE-BIGINTEGER
     statement: "prefix sums computed with BigInteger as the oracle for prefixSums"

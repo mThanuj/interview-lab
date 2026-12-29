@@ -16,7 +16,8 @@
 #    7. failing learner tests owned by A          -> INCORRECT (exit 3), also from a nested class
 #    8. a required test skipped                   -> never COMPLETE
 #    9. a compile error                           -> UNVERIFIED (exit 4), never INCORRECT or COMPLETE
-#   10. quick / full / stress                     -> keep their semantics and counts (26 / 31 / 3)
+#   10. quick / full / stress                     -> keep their semantics and counts (26 / 34 / 3: the full tier
+#                                                    includes the three jqwik properties of ArrayBasicsPropertyTest)
 #   11. verifying one exercise                    -> never changes another exercise's progress
 #   12. a method that never ends (a busy loop that ignores interrupts) and one that blocks forever
 #                                                 -> bounded: UNVERIFIED (exit 4), the tests that timed out are
@@ -86,7 +87,7 @@ has_no_progress() { # the unit has no recorded attempts
 echo "== 1. A implemented, B untouched"
 reset; implement "$PKG_A"
 expect "verify A is COMPLETE although B is only a starter" 0 COMPLETE ./lab verify "$A"
-counts_are "A's full tier" "passed=31 "
+counts_are "A's full tier" "passed=34 "
 status_is "$A" COMPLETE
 has_no_progress "$B"
 
@@ -185,7 +186,7 @@ counts_are "quick tier" "passed=26 "
 grep -q 'does not complete the unit' "$WORK/out.txt" || fail "quick check did not say it does not complete the unit"
 status_is "$A" IN_PROGRESS
 expect "full verification completes" 0 COMPLETE ./lab verify "$A"
-counts_are "full tier" "passed=31 "
+counts_are "full tier" "passed=34 "
 status_is "$A" COMPLETE
 expect "stress passes" 0 COMPLETE ./lab verify --stress "$A"
 counts_are "stress tier" "passed=3 "

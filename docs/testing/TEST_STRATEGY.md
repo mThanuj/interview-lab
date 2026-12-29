@@ -40,7 +40,7 @@ Each verification profile builds in its own directory, `target/<profile>` (prope
 |---|---|---|
 | Example and boundary tests | JUnit 6 + AssertJ | in use |
 | Exhaustive and seeded random generation | plain JUnit with a fixed `java.util.Random` seed, written into the tests | built. No generator library, so no automatic shrinking of counterexamples |
-| Property-based testing with shrinking | jqwik 1.10.2 | proposed. JUnit 6 compatibility is unconfirmed until a real run |
+| Property-based testing with shrinking | jqwik 1.10.2 | built (ADR-0014). Runs on the JUnit 6.1.3 platform under Surefire 3.7.0; five properties in `modules/020-data-structures`. A property counts as exactly one required test, with its fixed number of tries in the plan; see "Property tests" below |
 | Mutation testing | PIT 1.31.1 + pitest-junit5-plugin 1.2.3 | proposed. JUnit 6 compatibility is unconfirmed until a real run. |
 | Reference verdict, learner-test execution check, partial-run check | `tooling/scripts/reference-verify.sh`, `tooling/scripts/learner-tests-check.sh`, `tooling/scripts/verdict-trust-check.sh` | built |
 | Negative-control runner | `tooling/scripts/negative-controls.sh`, which swaps each control over the reference and runs `reference-verify` | built |
@@ -48,8 +48,8 @@ Each verification profile builds in its own directory, `target/<profile>` (prope
 
 ## Reproducibility
 
-- jqwik runs with a fixed seed in CI and the reference profile. Every failure prints its seed and the minimised counterexample.
-- jqwik's failure database (`.jqwik-database`) is git-ignored. A minimised counterexample that reveals a real defect is turned into a permanent example test.
+- jqwik runs with a fixed seed and a fixed number of tries, written as literals on each `@Property` and checked by the planner, so the same inputs are generated on every run. Every failure prints its seed and the minimised counterexample (in the test output, and in the `seed` and `counterexample` of the verdict's finding).
+- jqwik's failure database (`.jqwik-database`) is git-ignored and never decides what is generated (`jqwik.failures.after.default = RANDOM_SEED`). A minimised counterexample that reveals a real defect is turned into a permanent example test.
 - No wall-clock assertions. Complexity, where it is part of a contract, is checked by operation counting or large-input correctness tests with generous limits, and benchmarks run separately.
 
 ## Verification metadata: `verification.yaml` (built)
@@ -151,9 +151,18 @@ Every test class under a module's `src/test/java` that declares test methods mus
 
 ## Learner CLI check
 
-`tooling/scripts/cli-check.sh` drives `./lab` with real Maven on a throwaway copy and implements one exercise at a time while the other stays a starter: A implemented and B untouched (A is COMPLETE), the reverse, an unfinished selected exercise (INCOMPLETE), a wrong one from a negative control (INCORRECT), both implemented, an unrelated failing learner test (no effect), a failing learner test owned by the exercise including a nested class (INCORRECT), a skipped required test (never COMPLETE), a compile error (UNVERIFIED), quick/full/stress counts of 26/31/3, and that verifying one exercise never changes another's progress. Copying the whole reference tree is kept as one scenario, not the only one. The same script, earlier: the starter code is INCOMPLETE (exit 2), the reference solution passes quick (does not complete the unit), full (completes it), and stress. The `LabCliTest` suite covers the same commands with a fake Maven, including the F-013 integration scenarios (a quick run never completes a unit, a reference run or another unit's reports never record progress, an UNVERIFIED run never changes mastery).
+`tooling/scripts/cli-check.sh` drives `./lab` with real Maven on a throwaway copy and implements one exercise at a time while the other stays a starter: A implemented and B untouched (A is COMPLETE), the reverse, an unfinished selected exercise (INCOMPLETE), a wrong one from a negative control (INCORRECT), both implemented, an unrelated failing learner test (no effect), a failing learner test owned by the exercise including a nested class (INCORRECT), a skipped required test (never COMPLETE), a compile error (UNVERIFIED), quick/full/stress counts of 26/34/3, and that verifying one exercise never changes another's progress. Copying the whole reference tree is kept as one scenario, not the only one. The same script, earlier: the starter code is INCOMPLETE (exit 2), the reference solution passes quick (does not complete the unit), full (completes it), and stress. The `LabCliTest` suite covers the same commands with a fake Maven, including the F-013 integration scenarios (a quick run never completes a unit, a reference run or another unit's reports never record progress, an UNVERIFIED run never changes mastery).
 
-One gap remains: jqwik reports failures in its own format, so a fixture is needed before property tests are relied on for verdicts (OD-005).
+## Property tests (ADR-0014, OD-005)
+
+Property tests are first-class required tests. The fixtures in `tooling/lab-verify/src/test/resources/surefire/jqwik-*.xml` are real Surefire reports of jqwik runs (passing, falsified, disabled, fewer tries, discarded tries), and the rules below are tested against them.
+
+- **Plan.** A jqwik `@Property` is one required test of kind `PROPERTY`, with its `tries` as the planned count, when its source states `tries` (at least 1), a non-blank `seed` and `generation = GenerationMode.RANDOMIZED` as literals and takes a `@ForAll` parameter. Otherwise it is `DYNAMIC` and a unit's completion plan rejects it (`UNVERIFIABLE_COMPLETION_TEST`). `@Example` is a plain test. Only jqwik's own `@Tag` and `@Disabled` are honoured by jqwik, so a source that uses jqwik may import no other; a class may not mix JUnit tests and properties, and `@Group` is refused.
+- **Verdict.** A property that did not run is `UNVERIFIED`; a skipped one is `INCOMPLETE`. A passing property must show exactly one jqwik summary with `tries` equal to the plan, `checks` equal to `tries` (no discarded tries) and a seed, or the run is `UNVERIFIED`. A falsified property is `INCORRECT` and its `TestFinding` carries the seed and the minimised counterexample; a property that fails with `NotImplementedYet` is a stub, so `INCOMPLETE`, with no counterexample.
+- **Configuration.** `src/test/resources/junit-platform.properties` of a module that uses jqwik sets the defaults (1000 tries, randomized generation, the database ignored, every report printed, shrinking bounded to 10 seconds). A new domain module that uses jqwik copies it.
+- **Generators are classified.** A property labels the partition of each generated case and fails below a coverage floor, so it cannot pass while only generating the easy cases. Choose between arbitraries once per structure, not per element (per-element `oneOf` made shrinking run for minutes).
+- **Seeded-defect acceptance.** `tooling/scripts/property-check.sh` runs a seeded defect and requires `INCORRECT` with the seed and a small counterexample, the same on a second independent run, and the reference still `COMPLETE`.
+- **Limit.** jqwik has no per-property time limit (JUnit's default timeout does not apply to it). A property that never returns is bounded by the Surefire fork limit and the whole-build limit, and is `UNVERIFIED`.
 
 ## Continuous integration
 

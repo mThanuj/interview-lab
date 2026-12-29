@@ -58,6 +58,13 @@ public final class SurefireVerdicts {
     }
     Set<String> counted = new HashSet<>(request.requiredClasses());
     counted.addAll(request.additionalClasses());
+    // Only a planned property is read for a jqwik summary: nobody else's output is parsed for one.
+    Set<String> plannedProperties = new HashSet<>();
+    for (ExpectedTest planned : request.requiredTests()) {
+      if (planned.kind() == ExpectedTest.Kind.PROPERTY) {
+        plannedProperties.add(planned.id());
+      }
+    }
 
     int ignored = 0;
     // class -> method -> the report cases for that method, in the order read
@@ -107,11 +114,17 @@ public final class SurefireVerdicts {
           continue;
         }
         CaseName caseName = CaseName.parse(testcase.getAttribute("name"));
+        Element failure = firstChild(testcase, "failure", "error");
+        JqwikReport jqwik = null;
+        if (plannedProperties.contains(className + "#" + caseName.method())) {
+          Element out = firstChild(testcase, "system-out");
+          jqwik = JqwikReport.parse(out == null ? "" : out.getTextContent());
+          caseName = caseName.withProperty(jqwik, failure == null && firstChild(testcase, "skipped") == null);
+        }
         cases
             .computeIfAbsent(className, k -> new HashMap<>())
             .computeIfAbsent(caseName.method(), k -> new ArrayList<>())
             .add(caseName);
-        Element failure = firstChild(testcase, "failure", "error");
         if (failure != null && isJUnitTimeout(failure)) {
           timedOut++;
           findings.add(finding(TestFinding.Kind.TIMEOUT, className, testcase, failure));
@@ -122,7 +135,11 @@ public final class SurefireVerdicts {
           } else {
             incorrect++;
           }
-          findings.add(finding(stub ? TestFinding.Kind.INCOMPLETE : TestFinding.Kind.INCORRECT, className, testcase, failure));
+          TestFinding found = finding(stub ? TestFinding.Kind.INCOMPLETE : TestFinding.Kind.INCORRECT, className, testcase, failure);
+          if (jqwik != null && !stub) {
+            found = found.withProperty(jqwik.seed(), jqwik.counterexample());
+          }
+          findings.add(found);
         } else if (firstChild(testcase, "skipped") != null) {
           skipped++;
           findings.add(
@@ -299,7 +316,7 @@ public final class SurefireVerdicts {
    * {@link #NONE} for a case with no {@code [n]} suffix and {@link #INVALID} for a suffix that is
    * not a number a test run could produce (more than nine digits would not fit an int safely).
    */
-  private record CaseName(String method, int index) {
+  private record CaseName(String method, int index, JqwikReport report, boolean passed) {
     private static final Pattern INVOCATION = Pattern.compile("^(.*)\\[(\\d+)\\]$", Pattern.DOTALL);
     static final int NONE = -1;
     static final int INVALID = -2;
@@ -313,7 +330,12 @@ public final class SurefireVerdicts {
         index = m.group(2).length() > MAX_DIGITS ? INVALID : Integer.parseInt(m.group(2));
       }
       int paren = body.indexOf('(');
-      return new CaseName(paren >= 0 ? body.substring(0, paren) : body, index);
+      return new CaseName(paren >= 0 ? body.substring(0, paren) : body, index, null, false);
+    }
+
+    /** This case with the jqwik summary read from its output, and whether it passed. */
+    CaseName withProperty(JqwikReport summary, boolean passed) {
+      return new CaseName(method, index, summary, passed);
     }
 
     boolean isInvocation() {
@@ -331,17 +353,10 @@ public final class SurefireVerdicts {
       List<CaseName> found =
           cases.getOrDefault(test.className(), Map.of()).getOrDefault(test.method(), List.of());
       switch (test.kind()) {
-        case SINGLE -> {
-          if (found.isEmpty()) {
-            problems.add("required test " + test.id() + " did not run in this run");
-          } else if (found.size() > 1) {
-            problems.add(
-                "required test " + test.id() + " appears " + found.size()
-                    + " times in the reports; a duplicate case could mask a missing test");
-          } else if (found.get(0).isInvocation()) {
-            problems.add(
-                "required test " + test.id() + " was expected as one plain test but the report shows an invocation ["
-                    + found.get(0).index() + "]");
+        case SINGLE -> checkOnePlainCase(test, found, problems);
+        case PROPERTY -> {
+          if (checkOnePlainCase(test, found, problems) && found.get(0).passed()) {
+            checkTries(test, found.get(0).report(), problems);
           }
         }
         case REPEATED -> checkSequence(test, found, test.invocations(), problems);
@@ -356,6 +371,51 @@ public final class SurefireVerdicts {
           dynamic + " required test(s) generate their invocations at run time (parameterized, factory, template, or"
               + " repeated with a non-literal count): at least one invocation, numbered without gaps, is required,"
               + " but a run that stopped early cannot be told apart from a complete one");
+    }
+  }
+
+  /** Exactly one case, with no invocation index; adds a problem and returns false otherwise. */
+  private static boolean checkOnePlainCase(ExpectedTest test, List<CaseName> found, List<String> problems) {
+    if (found.isEmpty()) {
+      problems.add("required test " + test.id() + " did not run in this run");
+    } else if (found.size() > 1) {
+      problems.add(
+          "required test " + test.id() + " appears " + found.size()
+              + " times in the reports; a duplicate case could mask a missing test");
+    } else if (found.get(0).isInvocation()) {
+      problems.add(
+          "required test " + test.id() + " was expected as one plain test but the report shows an invocation ["
+              + found.get(0).index() + "]");
+    } else {
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * A passing property is only evidence if its jqwik summary shows what the plan fixed: exactly one
+   * summary, exactly the planned tries, every try checked (none discarded by an assumption or a
+   * filter, which would leave the property weaker than its try count says), and a seed so the run
+   * can be reproduced. A falsified property stops at the falsifying try and is not held to a count.
+   */
+  private static void checkTries(ExpectedTest test, JqwikReport report, List<String> problems) {
+    String who = "property " + test.id();
+    if (report == null || report.blocks() == 0) {
+      problems.add(who + " passed but its output holds no jqwik report, so its " + test.invocations() + " tries cannot be confirmed");
+    } else if (report.blocks() > 1) {
+      problems.add(who + " has " + report.blocks() + " jqwik reports in its output; exactly one is expected");
+    } else if (report.tries() == null) {
+      problems.add(who + ": its jqwik report has no valid number of tries");
+    } else if (report.tries() != test.invocations()) {
+      problems.add(who + " ran " + report.tries() + " tries but the plan fixes " + test.invocations()
+          + " (the source and the compiled test differ, or the property was cut short)");
+    } else if (report.checks() == null) {
+      problems.add(who + ": its jqwik report has no valid number of checks");
+    } else if (report.checks().intValue() != report.tries().intValue()) {
+      problems.add(who + " checked only " + report.checks() + " of its " + report.tries()
+          + " tries: the rest were discarded by an assumption or a filter, so the property is weaker than its try count says");
+    } else if (report.seed().isEmpty()) {
+      problems.add(who + ": its jqwik report names no seed, so the run cannot be reproduced");
     }
   }
 

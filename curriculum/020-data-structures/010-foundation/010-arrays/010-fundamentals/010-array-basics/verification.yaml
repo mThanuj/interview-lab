@@ -84,6 +84,27 @@ properties:
     seed: 20261228
     trials: 2000
     tests: [ArrayBasicsFullTest#sampledArraysAgreeWithTheOracles]
+  - id: PR-SUM-ORACLE-JQWIK
+    statement: "sumRange agrees with a BigInteger oracle on random arrays (full-range, small, and extreme values) with random valid and invalid ranges, and never changes its input. The generator is classified: the property fails if invalid bounds, overflow, an empty range, or a sum that fits is generated too rarely"
+    status: sampled
+    bounds: "jqwik, seed 20261229, 1000 tries; arrays up to length 40"
+    seed: 20261229
+    trials: 1000
+    tests: [ArrayBasicsPropertyTest#sumRangeAgreesWithABigIntegerOracleOnRandomRanges]
+  - id: PR-REV-TWICE-JQWIK
+    statement: "reversing twice restores a random array, the first reversal is a new array with the elements mirrored, and the input never changes; empty and single-element arrays are covered by a coverage floor"
+    status: sampled
+    bounds: "jqwik, seed 20261229, 1000 tries; arrays up to length 40"
+    seed: 20261229
+    trials: 1000
+    tests: [ArrayBasicsPropertyTest#reversingTwiceRestoresTheArrayAndNeverTouchesTheInput]
+  - id: PR-NEG-FIRST-JQWIK
+    statement: "indexOfFirstNegative returns -1 exactly when no element is negative, otherwise an index holding a negative element with no negative element before it, and the input never changes"
+    status: sampled
+    bounds: "jqwik, seed 20261229, 1000 tries; arrays up to length 40"
+    seed: 20261229
+    trials: 1000
+    tests: [ArrayBasicsPropertyTest#indexOfFirstNegativeIsTheFirstNegativeAndNothingBeforeItIsNegative]
 oracles:
   - id: O-SUM-BIGINTEGER
     statement: "sum computed with BigInteger, which cannot overflow, as the oracle for sumRange"

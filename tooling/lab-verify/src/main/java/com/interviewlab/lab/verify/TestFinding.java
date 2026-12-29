@@ -20,6 +20,10 @@ import java.util.regex.Pattern;
  *     {@value #MAX_MESSAGE_CHARS} characters, or empty
  * @param testLocation {@code File.java:line} of the test frame, or empty
  * @param codeLocation {@code File.java:line} of the first frame in the code under test, or empty
+ * @param seed for a falsified jqwik property, the seed that reproduces the failing run, else empty
+ * @param counterexample for a falsified jqwik property, the minimised falsifying input on one line
+ *     (cut at {@value JqwikReport#MAX_COUNTEREXAMPLE_CHARS} characters), else empty. A stubbed
+ *     ({@link Kind#INCOMPLETE}) property carries none: its "counterexample" would be any input
  */
 public record TestFinding(
     Kind kind,
@@ -28,7 +32,9 @@ public record TestFinding(
     String exceptionType,
     String message,
     String testLocation,
-    String codeLocation) {
+    String codeLocation,
+    String seed,
+    String counterexample) {
 
   public enum Kind {
     INCOMPLETE,
@@ -46,6 +52,18 @@ public record TestFinding(
   private static final Pattern EXPECTED_ACTUAL =
       Pattern.compile("expected:\\s*(.{0,400}?)\\s*but was:\\s*(.{0,400})", Pattern.DOTALL);
 
+  /** A finding that is not a falsified property: no seed and no counterexample. */
+  public TestFinding(
+      Kind kind,
+      String className,
+      String testName,
+      String exceptionType,
+      String message,
+      String testLocation,
+      String codeLocation) {
+    this(kind, className, testName, exceptionType, message, testLocation, codeLocation, "", "");
+  }
+
   public TestFinding {
     if (kind == null || className == null || testName == null) {
       throw new IllegalArgumentException("a finding needs a kind, a class, and a test name");
@@ -54,6 +72,13 @@ public record TestFinding(
     testLocation = testLocation == null ? "" : testLocation;
     codeLocation = codeLocation == null ? "" : codeLocation;
     message = bound(message);
+    seed = seed == null ? "" : seed;
+    counterexample = counterexample == null ? "" : counterexample;
+  }
+
+  /** The same finding with the seed and minimised counterexample of a falsified property. */
+  TestFinding withProperty(String seed, String counterexample) {
+    return new TestFinding(kind, className, testName, exceptionType, message, testLocation, codeLocation, seed, counterexample);
   }
 
   /** {@code class#test}, the identifier used elsewhere for a test. */

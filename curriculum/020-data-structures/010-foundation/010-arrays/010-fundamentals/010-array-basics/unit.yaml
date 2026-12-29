@@ -30,6 +30,7 @@ tests:
     - com.interviewlab.datastructures.l010_foundation.t010_arrays.s010_fundamentals.ArrayBasicsTest
     - com.interviewlab.datastructures.l010_foundation.t010_arrays.s010_fundamentals.ArrayBasicsFullTest
     - com.interviewlab.datastructures.l010_foundation.t010_arrays.s010_fundamentals.ArrayBasicsStressTest
+    - com.interviewlab.datastructures.l010_foundation.t010_arrays.s010_fundamentals.ArrayBasicsPropertyTest
 reference:
   overlay: reference-solutions/020-data-structures/src/main/java
   required: true

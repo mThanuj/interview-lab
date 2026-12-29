@@ -17,7 +17,8 @@ import java.util.OptionalInt;
  * The plan file lists every test method the run must execute (see {@link TestPlanFile}); scripts
  * produce it from the test sources with the curriculum tooling, never from the reports.
  *
- * Prints the verdict and every problem. Exit codes follow ADR-0005: 0 complete, 2 incomplete, 3
+ * Prints the verdict, every problem and caveat, and one {@code finding:} line (kind, id, seed,
+ * minimised counterexample) for each falsified property. Exit codes follow ADR-0005: 0 complete, 2 incomplete, 3
  * incorrect, 4 unverified (the reports are not trustworthy), 1 usage error.
  */
 public final class ReportCheck {
@@ -67,6 +68,10 @@ public final class ReportCheck {
             + " ignoredReports=" + report.ignoredReports());
     report.problems().forEach(p -> out.println("problem: " + p));
     report.caveats().forEach(c -> out.println("caveat: " + c));
+    // A falsified property: its seed and minimised counterexample, so a script can show and compare them.
+    report.findings().stream()
+        .filter(f -> !f.counterexample().isEmpty())
+        .forEach(f -> out.println("finding: " + f.kind() + " " + f.id() + " seed=" + f.seed() + " counterexample=" + f.counterexample()));
     return switch (report.verdict()) {
       case COMPLETE -> 0;
       case INCOMPLETE -> 2;

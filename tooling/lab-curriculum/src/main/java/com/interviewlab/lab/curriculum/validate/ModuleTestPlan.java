@@ -68,7 +68,9 @@ public final class ModuleTestPlan {
                   cls.binaryName(),
                   method.name(),
                   method.kind(),
-                  method.kind() == ExpectedTest.Kind.REPEATED ? method.repetitions() : 0));
+                  method.kind() == ExpectedTest.Kind.REPEATED || method.kind() == ExpectedTest.Kind.PROPERTY
+                      ? method.repetitions()
+                      : 0));
         }
       }
     }

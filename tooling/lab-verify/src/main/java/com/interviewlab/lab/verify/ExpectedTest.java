@@ -20,12 +20,19 @@ package com.interviewlab.lab.verify;
  *       classifier requires at least one invocation, each index once, numbered 1 to k without gaps.
  *       A run that stops after the first k invocations cannot be told apart from a complete one;
  *       the report says so in its caveats.
+ *   <li>{@link Kind#PROPERTY}, a jqwik {@code @Property} whose tries are fixed in the source
+ *       (ADR-0014): one case named {@code method}, exactly like {@link Kind#SINGLE}. A passing
+ *       property must also show, in the jqwik summary printed into its {@code system-out}, exactly
+ *       the planned number of tries with none discarded and a seed ({@code
+ *       surefire/jqwik-passing.xml}). A failing property stops at the falsifying try, so no try
+ *       count is demanded of it.
  * </ul>
  *
  * @param className binary class name as Surefire reports it, such as {@code pkg.Outer$Inner}
  * @param method the method name
  * @param kind how the method's invocations are counted
- * @param invocations for {@link Kind#REPEATED}, the exact repetition count; otherwise ignored (0)
+ * @param invocations for {@link Kind#REPEATED}, the exact repetition count; for {@link
+ *     Kind#PROPERTY}, the fixed number of tries; otherwise 0
  */
 public record ExpectedTest(String className, String method, Kind kind, int invocations) {
 
@@ -33,7 +40,8 @@ public record ExpectedTest(String className, String method, Kind kind, int invoc
   public enum Kind {
     SINGLE,
     REPEATED,
-    DYNAMIC
+    DYNAMIC,
+    PROPERTY
   }
 
   public ExpectedTest {
@@ -43,8 +51,11 @@ public record ExpectedTest(String className, String method, Kind kind, int invoc
     if (kind == Kind.REPEATED && invocations < 1) {
       throw new IllegalArgumentException("a repeated test needs a positive repetition count");
     }
-    if (kind != Kind.REPEATED && invocations != 0) {
-      throw new IllegalArgumentException("only a repeated test has a repetition count");
+    if (kind == Kind.PROPERTY && invocations < 1) {
+      throw new IllegalArgumentException("a property needs a positive number of tries");
+    }
+    if (kind != Kind.REPEATED && kind != Kind.PROPERTY && invocations != 0) {
+      throw new IllegalArgumentException("only a repeated test has a repetition count and only a property has tries");
     }
   }
 
@@ -58,6 +69,11 @@ public record ExpectedTest(String className, String method, Kind kind, int invoc
 
   public static ExpectedTest dynamic(String className, String method) {
     return new ExpectedTest(className, method, Kind.DYNAMIC, 0);
+  }
+
+  /** A jqwik property with exactly {@code tries} tries, as fixed in its source. */
+  public static ExpectedTest property(String className, String method, int tries) {
+    return new ExpectedTest(className, method, Kind.PROPERTY, tries);
   }
 
   /** {@code pkg.Class#method}. */

@@ -6,11 +6,13 @@ import com.sun.source.tree.AssignmentTree;
 import com.sun.source.tree.ClassTree;
 import com.sun.source.tree.CompilationUnitTree;
 import com.sun.source.tree.ExpressionTree;
+import com.sun.source.tree.ImportTree;
 import com.sun.source.tree.LiteralTree;
 import com.sun.source.tree.MethodTree;
 import com.sun.source.tree.ModifiersTree;
 import com.sun.source.tree.NewArrayTree;
 import com.sun.source.tree.PrimitiveTypeTree;
+import com.sun.source.tree.VariableTree;
 import com.sun.source.tree.Tree;
 import com.sun.source.util.JavacTask;
 import java.io.IOException;
@@ -39,8 +41,86 @@ final class TestSourceInspector {
 
   private static final Set<String> VOID_TEST_ANNOTATIONS =
       Set.of("Test", "ParameterizedTest", "RepeatedTest");
-  private static final Set<String> TEST_ANNOTATIONS =
+  private static final Set<String> JUNIT_TEST_ANNOTATIONS =
       Set.of("Test", "ParameterizedTest", "RepeatedTest", "TestFactory", "TestTemplate");
+  /** jqwik's test annotations (ADR-0014); {@code @Property} may return a boolean, so it is not in the void set. */
+  private static final Set<String> JQWIK_TEST_ANNOTATIONS = Set.of("Property", "Example");
+  private static final Set<String> TEST_ANNOTATIONS = unionOf(JUNIT_TEST_ANNOTATIONS, JQWIK_TEST_ANNOTATIONS);
+  private static final String JQWIK_PACKAGE = "net.jqwik.api";
+  private static final String JUNIT_PACKAGE = "org.junit.jupiter.api";
+
+  private static Set<String> unionOf(Set<String> a, Set<String> b) {
+    Set<String> all = new HashSet<>(a);
+    all.addAll(b);
+    return Set.copyOf(all);
+  }
+
+  /**
+   * What a source file imports, so that an annotation written by its simple name can be resolved
+   * to its package without a classpath. {@code explicit} holds the single-type imports, {@code
+   * wildcards} the packages of the {@code import p.*;} lines.
+   */
+  private record Imports(Set<String> explicit, Set<String> wildcards) {
+    static Imports of(CompilationUnitTree unit) {
+      Set<String> explicit = new HashSet<>();
+      Set<String> wildcards = new HashSet<>();
+      for (ImportTree i : unit.getImports()) {
+        if (i.isStatic()) {
+          continue;
+        }
+        String name = i.getQualifiedIdentifier().toString();
+        if (name.endsWith(".*")) {
+          wildcards.add(name.substring(0, name.length() - 2));
+        } else {
+          explicit.add(name);
+        }
+      }
+      return new Imports(explicit, wildcards);
+    }
+
+    /** The fully qualified name {@code simple} stands for, or null when imports alone cannot say. */
+    String resolve(String simple) {
+      for (String name : explicit) {
+        if (name.endsWith("." + simple)) {
+          return name;
+        }
+      }
+      boolean jqwik = wildcards.contains(JQWIK_PACKAGE);
+      boolean junit = wildcards.contains(JUNIT_PACKAGE);
+      if (jqwik != junit) {
+        return (jqwik ? JQWIK_PACKAGE : JUNIT_PACKAGE) + "." + simple;
+      }
+      return null;
+    }
+  }
+
+  /** What is known about the file being read: its name for messages, whether it holds jqwik tests, its imports. */
+  private record Source(Path file, boolean jqwik, Imports imports) {
+
+    /**
+     * jqwik ignores JUnit's {@code @Tag} and {@code @Disabled}: it takes only its own (ADR-0014). In a
+     * jqwik source the annotation must therefore be jqwik's, or the plan would show a tag or a skip
+     * that the run never sees (a "tagged" property that the default build then runs). Anywhere else
+     * the simple name is enough, as it always was.
+     */
+    void requireJqwik(AnnotationTree annotation, String simple) throws IOException {
+      if (!jqwik) {
+        return;
+      }
+      String written = annotation.getAnnotationType().toString();
+      String type = written.contains(".") ? written : imports.resolve(simple);
+      String wanted = JQWIK_PACKAGE + "." + simple;
+      if (type == null) {
+        throw new IOException(
+            file.getFileName() + ": cannot tell whether @" + simple + " is " + wanted + " or JUnit's; import " + wanted + " explicitly");
+      }
+      if (!type.equals(wanted)) {
+        throw new IOException(
+            file.getFileName() + ": @" + simple + " here is " + type + ", which jqwik ignores, so the property would not be "
+                + (simple.equals("Tag") ? "tagged" : "disabled") + " when it runs; use " + wanted);
+      }
+    }
+  }
 
   /** One executable JUnit test method. */
   record TestMethod(String name) {}
@@ -51,7 +131,8 @@ final class TestSourceInspector {
    * prevents completion.
    *
    * @param kind how its invocations appear in a report
-   * @param repetitions the literal repetition count of a {@code @RepeatedTest}, else 0
+   * @param repetitions the literal repetition count of a {@code @RepeatedTest}, or the fixed tries of
+   *     a jqwik {@code @Property}, else 0
    * @param tags the method's own {@code @Tag} values
    */
   record PlannedMethod(
@@ -121,10 +202,11 @@ final class TestSourceInspector {
       List<PlannedClass> all = new ArrayList<>();
       for (CompilationUnitTree unit : units) {
         String pkg = unit.getPackageName() == null ? "" : unit.getPackageName().toString();
+        Source source = new Source(file, usesJqwik(unit), Imports.of(unit));
         for (Tree type : unit.getTypeDecls()) {
           if (type instanceof ClassTree cls && cls.getKind() == Tree.Kind.CLASS) {
             String binary = pkg.isEmpty() ? cls.getSimpleName().toString() : pkg + "." + cls.getSimpleName();
-            collect(file, binary, cls, Set.of(), all);
+            collect(source, binary, cls, Set.of(), all);
             if (cls.getSimpleName().contentEquals(expected)) {
               main = describe(pkg, cls);
             }
@@ -166,25 +248,31 @@ final class TestSourceInspector {
 
   /** Adds this class, if it has tests, and every {@code @Nested} class inside it, to {@code out}. */
   private static void collect(
-      Path file, String binaryName, ClassTree cls, Set<String> outerTags, List<PlannedClass> out)
+      Source source, String binaryName, ClassTree cls, Set<String> outerTags, List<PlannedClass> out)
       throws IOException {
+    Path file = source.file();
     Set<String> tags = new HashSet<>(outerTags);
     boolean disabled = false;
     for (AnnotationTree annotation : cls.getModifiers().getAnnotations()) {
       String name = simpleName(annotation);
       if (name.equals("Tag")) {
+        source.requireJqwik(annotation, "Tag");
         stringValue(annotation).ifPresent(tags::add);
       } else if (name.equals("Tags")) {
         throw new IOException(file.getFileName() + ": @Tags is not supported; repeat @Tag instead");
       } else if (name.equals("Disabled")) {
+        source.requireJqwik(annotation, "Disabled");
         disabled = true;
+      } else if (name.equals("Group")) {
+        throw groupsUnsupported(file);
       }
     }
+    rejectMixedFrameworks(file, binaryName, cls);
     List<PlannedMethod> methods = new ArrayList<>();
     Set<String> seen = new HashSet<>();
     for (Tree member : cls.getMembers()) {
       if (member instanceof MethodTree method) {
-        PlannedMethod planned = plannedMethod(file, method);
+        PlannedMethod planned = plannedMethod(source, method);
         if (planned != null) {
           if (!seen.add(planned.name())) {
             throw new IOException(
@@ -205,16 +293,20 @@ final class TestSourceInspector {
       out.add(new PlannedClass(binaryName, Set.copyOf(tags), disabled, List.copyOf(methods)));
     }
     for (Tree member : cls.getMembers()) {
+      if (member instanceof ClassTree nested && hasAnnotation(nested.getModifiers(), "Group")) {
+        throw groupsUnsupported(file);
+      }
       if (member instanceof ClassTree nested
           && nested.getKind() == Tree.Kind.CLASS
           && nested.getModifiers().getAnnotations().stream().anyMatch(a -> simpleName(a).equals("Nested"))) {
-        collect(file, binaryName + "$" + nested.getSimpleName(), nested, tags, out);
+        collect(source, binaryName + "$" + nested.getSimpleName(), nested, tags, out);
       }
     }
   }
 
-  /** The planned form of a test method, or null if it is not a test JUnit would run. */
-  private static PlannedMethod plannedMethod(Path file, MethodTree method) throws IOException {
+  /** The planned form of a test method, or null if it is not a test JUnit or jqwik would run. */
+  private static PlannedMethod plannedMethod(Source source, MethodTree method) throws IOException {
+    Path file = source.file();
     ModifiersTree modifiers = method.getModifiers();
     boolean disabled = false;
     boolean isTest = false;
@@ -224,10 +316,27 @@ final class TestSourceInspector {
     for (AnnotationTree annotation : modifiers.getAnnotations()) {
       String name = simpleName(annotation);
       switch (name) {
-        case "Disabled" -> disabled = true;
-        case "Tag" -> stringValue(annotation).ifPresent(tags::add);
+        case "Disabled" -> {
+          source.requireJqwik(annotation, "Disabled");
+          disabled = true;
+        }
+        case "Tag" -> {
+          source.requireJqwik(annotation, "Tag");
+          stringValue(annotation).ifPresent(tags::add);
+        }
         case "Tags" -> throw new IOException(file.getFileName() + ": @Tags is not supported; repeat @Tag instead");
         case "Test" -> isTest = true;
+        case "Example" -> isTest = true;
+        case "Property" -> {
+          isTest = true;
+          OptionalInt tries = fixedTries(annotation, method);
+          if (tries.isPresent()) {
+            kind = ExpectedTest.Kind.PROPERTY;
+            repetitions = tries.getAsInt();
+          } else {
+            kind = ExpectedTest.Kind.DYNAMIC;
+          }
+        }
         case "RepeatedTest" -> {
           isTest = true;
           OptionalInt literal = literalRepetitions(annotation);
@@ -262,6 +371,89 @@ final class TestSourceInspector {
       return null;
     }
     return new PlannedMethod(method.getName().toString(), kind, repetitions, Set.copyOf(tags), disabled);
+  }
+
+  /**
+   * The tries of a jqwik {@code @Property} whose run is fully fixed by its source (ADR-0014): a
+   * literal {@code tries} of at least 1, a literal non-blank {@code seed}, {@code generation =
+   * RANDOMIZED} (any other mode may run fewer tries than asked, for instance an exhaustive one over
+   * a small domain), and at least one {@code @ForAll} parameter (without one, jqwik prints no
+   * report for a single try, and the property is an example). Anything less is empty, which plans
+   * the property as dynamic: its coverage cannot be established.
+   */
+  private static OptionalInt fixedTries(AnnotationTree annotation, MethodTree method) {
+    OptionalInt tries = OptionalInt.empty();
+    boolean seed = false;
+    boolean randomized = false;
+    for (ExpressionTree argument : annotation.getArguments()) {
+      if (!(argument instanceof AssignmentTree assignment)) {
+        return OptionalInt.empty();
+      }
+      String key = assignment.getVariable().toString();
+      ExpressionTree value = assignment.getExpression();
+      switch (key) {
+        case "tries" -> {
+          if (value instanceof LiteralTree literal && literal.getValue() instanceof Integer n && n >= 1) {
+            tries = OptionalInt.of(n);
+          }
+        }
+        case "seed" -> seed = value instanceof LiteralTree literal && literal.getValue() instanceof String text && !text.isBlank();
+        case "generation" -> {
+          String written = value.toString();
+          randomized =
+              written.equals("RANDOMIZED") || written.equals("GenerationMode.RANDOMIZED") || written.equals(JQWIK_PACKAGE + ".GenerationMode.RANDOMIZED");
+        }
+        default -> {}
+      }
+    }
+    boolean forAll = false;
+    for (VariableTree parameter : method.getParameters()) {
+      forAll |= hasAnnotation(parameter.getModifiers(), "ForAll");
+    }
+    return seed && randomized && forAll ? tries : OptionalInt.empty();
+  }
+
+  private static boolean hasAnnotation(ModifiersTree modifiers, String simple) {
+    return modifiers.getAnnotations().stream().anyMatch(a -> simpleName(a).equals(simple));
+  }
+
+  /** A source that uses jqwik's {@code @Property}, {@code @Example}, or {@code @Group} anywhere. */
+  private static boolean usesJqwik(CompilationUnitTree unit) {
+    boolean[] found = {false};
+    new com.sun.source.util.TreeScanner<Void, Void>() {
+      @Override
+      public Void visitAnnotation(AnnotationTree annotation, Void unused) {
+        String name = simpleName(annotation);
+        found[0] |= name.equals("Property") || name.equals("Example") || name.equals("Group");
+        return super.visitAnnotation(annotation, unused);
+      }
+    }.scan(unit, null);
+    return found[0];
+  }
+
+  /** One class cannot hold both JUnit tests and jqwik properties: a tag on it would apply to only one engine. */
+  private static void rejectMixedFrameworks(Path file, String binaryName, ClassTree cls) throws IOException {
+    boolean jqwik = false;
+    boolean junit = false;
+    for (Tree member : cls.getMembers()) {
+      if (member instanceof MethodTree method) {
+        for (AnnotationTree annotation : method.getModifiers().getAnnotations()) {
+          jqwik |= JQWIK_TEST_ANNOTATIONS.contains(simpleName(annotation));
+          junit |= JUNIT_TEST_ANNOTATIONS.contains(simpleName(annotation));
+        }
+      }
+    }
+    if (jqwik && junit) {
+      throw new IOException(
+          file.getFileName() + ": " + binaryName + " declares both JUnit tests and jqwik properties; jqwik ignores JUnit's tags and"
+              + " JUnit ignores jqwik's, so one class cannot be tagged for both. Put the properties in their own class");
+    }
+  }
+
+  private static IOException groupsUnsupported(Path file) {
+    return new IOException(
+        file.getFileName() + ": @Group (nested jqwik containers) is not supported, because the run plan cannot list the properties"
+            + " inside it; declare every property in the class itself");
   }
 
   /**

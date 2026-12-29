@@ -204,7 +204,8 @@ final class TestOwnershipChecker {
                   unit.unitFile(),
                   m.id() + ": " + test.id() + " generates its invocations at run time, so its coverage cannot be established"
                       + " and it cannot count towards mastery; write literal @ValueSource/@CsvSource arguments or separate"
-                      + " @Test methods, or tag it stress"));
+                      + " @Test methods, or tag it stress. A jqwik @Property must state tries (at least 1), a seed, and generation ="
+                      + " GenerationMode.RANDOMIZED as literals and take a @ForAll parameter"));
         }
       }
     }
