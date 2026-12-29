@@ -1,0 +1,31 @@
+README.md
+  s_214096f92b8a31::t_84839bd753a3ed 30
+curriculum/020-data-structures/010-foundation/010-arrays/010-fundamentals/010-array-basics/README.md
+  s_214096f92b8a31::t_1dc5ec72625888 30,36,44
+curriculum/020-data-structures/010-foundation/010-arrays/010-fundamentals/010-array-basics/assessment.md
+  s_214096f92b8a31::t_1d780a8c45a1df 8
+curriculum/020-data-structures/010-foundation/010-arrays/020-traversal/010-array-traversal/README.md
+  s_214096f92b8a31::t_a9aec8fc267d8f 28-29,32
+curriculum/020-data-structures/010-foundation/010-arrays/020-traversal/010-array-traversal/assessment.md
+  s_214096f92b8a31::t_0f182ef55e12e8 8
+docs/curriculum/ROADMAP.md
+  s_214096f92b8a31::t_09b4f29cd9fd80 35
+docs/testing/audits/README.md
+  s_214096f92b8a31::t_40e26dd6e10c61 1-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "e2dc30e0da2de223ef7fd2af604e24260e84b3d7",
+  "prompts": {},
+  "sessions": {
+    "s_214096f92b8a31": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d30b7993-21c1-473a-afff-3e6d289129c0",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
