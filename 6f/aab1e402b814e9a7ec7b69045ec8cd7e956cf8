@@ -1,0 +1,31 @@
+cli/lab-cli/pom.xml
+  s_6dd7186eca431a::t_4e5cd7f2682fc3 34-38
+cli/lab-cli/src/main/java/com/interviewlab/lab/cli/DocsCommand.java
+  s_6dd7186eca431a::t_56bc916f7103e0 1-227
+cli/lab-cli/src/main/java/com/interviewlab/lab/cli/Lab.java
+  s_6dd7186eca431a::t_9912b66dbba902 58
+cli/lab-cli/src/test/java/com/interviewlab/lab/cli/DocsCommandTest.java
+  s_6dd7186eca431a::t_090fc81c569e5d 1-661
+cli/lab-cli/src/test/java/com/interviewlab/lab/cli/PortalRealRepositoryTest.java
+  s_6dd7186eca431a::t_46a08b76dacb08 1-152
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/DocChecksRealRepositoryTest.java
+  s_6dd7186eca431a::t_9d878501b5fcc0 19-25,29-31,34-35,37,40-41,47-49,53,66,88-90
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/GitRepos.java
+  s_6dd7186eca431a::t_76ab0bfdc3a5c5 31-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "6faab1e402b814e9a7ec7b69045ec8cd7e956cf8",
+  "prompts": {},
+  "sessions": {
+    "s_6dd7186eca431a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a64569b3f1df51737",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
