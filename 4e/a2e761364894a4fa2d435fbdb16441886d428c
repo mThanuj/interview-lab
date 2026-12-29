@@ -1,0 +1,19 @@
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/OutputAuditHostsTest.java
+  s_6dd7186eca431a::t_68bc5fcb3b1ca3 1-99
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "4ea2e761364894a4fa2d435fbdb16441886d428c",
+  "prompts": {},
+  "sessions": {
+    "s_6dd7186eca431a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a64569b3f1df51737",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
