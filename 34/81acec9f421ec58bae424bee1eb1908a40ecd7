@@ -1,0 +1,27 @@
+cli/lab-cli/src/main/java/com/interviewlab/lab/cli/ProcessSupervisor.java
+  s_214096f92b8a31::t_2ed7274a03adb0 53-58,60-68,76,89-122
+cli/lab-cli/src/test/java/com/interviewlab/lab/cli/ProcessSupervisorTest.java
+  s_214096f92b8a31::t_465b572b8efe0a 232-254
+docs/architecture/adr/0012-bounded-verification-execution.md
+  s_214096f92b8a31::t_e34765737dc6b2 42-43
+docs/planning/PROGRESS.md
+  s_214096f92b8a31::t_511e532925f488 10,32,38
+docs/testing/TEST_STRATEGY.md
+  s_214096f92b8a31::t_de69d67dba5021 150
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "3481acec9f421ec58bae424bee1eb1908a40ecd7",
+  "prompts": {},
+  "sessions": {
+    "s_214096f92b8a31": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d30b7993-21c1-473a-afff-3e6d289129c0",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
