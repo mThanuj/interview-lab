@@ -1,0 +1,29 @@
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/LinkResolver.java
+  s_cecc75359ca625::t_b95523737485c7 4,6-9,118-135,226-245,294,369-455
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/LinkResolverTest.java
+  s_76e4e2e62300c0::t_d26603bef4a3e3 12,242-441
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "a506dc8c9ecd0b3770de5c2b7c0a07b83873f39d",
+  "prompts": {},
+  "sessions": {
+    "s_76e4e2e62300c0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-ab599fdd2b2c20e3d",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    },
+    "s_cecc75359ca625": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a4cb40fad3598e746",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
