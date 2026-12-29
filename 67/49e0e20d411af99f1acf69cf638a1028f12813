@@ -1,0 +1,39 @@
+tooling/scripts/UnitDodProbe.java
+  s_214096f92b8a31::t_912841a1bb2d4d 1-90
+tooling/scripts/blueprint-check.sh
+  s_74bfc66aaff808::t_023155a7a04e6a 42
+tooling/scripts/unit-dod-fixtures/selftest.sh
+  s_71f0274702b61a::t_d83cb40b6c512b 1-209
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "6749e0e20d411af99f1acf69cf638a1028f12813",
+  "prompts": {},
+  "sessions": {
+    "s_214096f92b8a31": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d30b7993-21c1-473a-afff-3e6d289129c0",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    },
+    "s_71f0274702b61a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a5bbe12116d8b6b50",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    },
+    "s_74bfc66aaff808": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a8338262fb31fcbde",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
