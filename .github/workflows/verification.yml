@@ -12,9 +12,13 @@ name: Verification
 #                                                                       every push and pull request
 #   controls      every negative control is killed by a fresh failing test
 #                                                                       pushes to main, weekly, manual
+#   mutation      PIT mutates the reference overlay under the full exercise tier, and each unit's score
+#                 must reach the threshold its verification.yaml records (ADR 0015)
+#                                                                       pushes to main, weekly, manual
 #
-# Mutation testing (PIT) is not here yet: it is not integrated (decision log OD-005). Add its job
-# when it is, and record the first result in verification.yaml.
+# The mutation job is the only place PIT runs: it needs a loopback socket, which not every developer
+# machine allows. The first run of it is the first measurement; record the result in each unit's
+# verification.yaml (mutation.status, mutation.score) and replace the provisional threshold.
 
 on:
   push:
@@ -99,3 +103,58 @@ jobs:
           for dir in modules/*/; do
             tooling/scripts/negative-controls.sh "$(basename "$dir")"
           done
+
+  mutation:
+    name: Mutation testing (PIT)
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      - name: Print the effective configuration
+        run: |
+          set -e
+          java -version
+          ./mvnw -B -v
+          echo "--- PIT, as managed by the root pom.xml"
+          sed -n '/BEGIN mutation testing/,/END mutation testing/p' pom.xml
+          for dir in modules/*/; do
+            echo "--- the mutation profile of $dir"
+            sed -n '/<id>mutation<\/id>/,/<\/profile>/p' "${dir}pom.xml"
+          done
+          echo "--- every unit's threshold and the reason for it"
+          grep -rn --include=verification.yaml -E '^  (threshold|justification):' curriculum
+      - name: The threshold checker itself works (hand-written reports, no PIT)
+        run: tooling/scripts/mutation-check.sh --self-test
+      - name: Run PIT on every module's reference overlay
+        run: |
+          set -e
+          for dir in modules/*/; do
+            module="$(basename "$dir")"
+            if ! grep -q '<id>mutation</id>' "${dir}pom.xml"; then
+              echo "::error::module $module has no mutation profile, so its units would go unmeasured"
+              exit 1
+            fi
+            echo "::group::PIT $module"
+            ./mvnw -B -P mutation -pl "modules/$module" -am verify
+            echo "::endgroup::"
+          done
+      - name: Fail when a unit scores below its threshold
+        run: |
+          set -e
+          for dir in modules/*/; do
+            tooling/scripts/mutation-check.sh "$(basename "$dir")"
+          done
+      - name: Archive the PIT reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pit-reports
+          path: modules/*/target/mutation/pit-reports
+          if-no-files-found: warn
+          retention-days: 30
