@@ -31,7 +31,7 @@ import java.util.OptionalInt;
 final class VerificationService {
 
   /** The outcome of one verification: the report, and whether it changed progress. */
-  record Result(VerdictReport report, VerificationScope scope, boolean recorded, Path log, Path reportsDir) {}
+  record Result(VerdictReport report, VerificationScope scope, boolean recorded, Path log, Path reportsDir, Timeouts timeouts) {}
 
   private final Environment env;
   private final Catalog catalog;
@@ -65,7 +65,13 @@ final class VerificationService {
       throw new IOException(m.id() + " has no tests in the " + mode + " tier, so there is nothing to verify");
     }
 
-    int mavenExit = env.maven().run(new MavenRunner.Invocation(env.repoRoot(), moduleDir, mode, runId, log, testClasses));
+    Timeouts timeouts;
+    try {
+      timeouts = Timeouts.forTier(profile, env.variables());
+    } catch (IllegalArgumentException e) {
+      throw new IOException("invalid time limit setting: " + e.getMessage(), e);
+    }
+    MavenRunner.RunResult ran = env.maven().run(new MavenRunner.Invocation(env.repoRoot(), moduleDir, mode, runId, log, testClasses, timeouts));
 
     Path reportsDir = moduleRoot.resolve("target").resolve(mode).resolve("surefire-reports");
     VerificationRequest request =
@@ -77,14 +83,15 @@ final class VerificationService {
             m.id(),
             required,
             learnerTests,
-            OptionalInt.of(mavenExit));
+            OptionalInt.of(ran.exitCode()),
+            ran.termination());
     VerdictReport report = SurefireVerdicts.classify(request);
 
     // The scope progress expects is derived here from the curriculum, not read back from the report.
     VerificationScope expected = VerificationScope.of(m.id(), mode, required);
     Instant at = env.clock().instant();
     store.update(p -> p.withVerification(report, expected, runId, at));
-    return new Result(report, expected, VerdictMapping.recordable(report), log, reportsDir);
+    return new Result(report, expected, VerdictMapping.recordable(report), log, reportsDir, timeouts);
   }
 
   /**

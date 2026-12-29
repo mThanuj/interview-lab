@@ -3,6 +3,7 @@ package com.interviewlab.lab.cli;
 import com.interviewlab.lab.curriculum.model.UnitMetadata;
 import com.interviewlab.lab.curriculum.validate.UnitTestPlan;
 import com.interviewlab.lab.verify.ExpectedTest;
+import com.interviewlab.lab.verify.Termination;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -31,23 +32,50 @@ class FakeMaven implements MavenRunner {
       String outcome,
       int mavenExit,
       java.util.Set<String> failingClasses,
-      Map<String, String> perTest) {
+      Map<String, String> perTest,
+      Termination termination) {
     Run(String mode, String runId, List<ExpectedTest> tests, String outcome, int mavenExit) {
-      this(mode, runId, tests, outcome, mavenExit, java.util.Set.of(), Map.of());
+      this(mode, runId, tests, outcome, mavenExit, java.util.Set.of(), Map.of(), Termination.NORMAL);
+    }
+
+    Run(
+        String mode,
+        String runId,
+        List<ExpectedTest> tests,
+        String outcome,
+        int mavenExit,
+        java.util.Set<String> failingClasses,
+        Map<String, String> perTest) {
+      this(mode, runId, tests, outcome, mavenExit, failingClasses, perTest, Termination.NORMAL);
+    }
+
+    /** The same run, but the build was stopped for running out of time (Maven's exit code is then a kill's). */
+    Run stopped(String detail) {
+      return new Run(mode, runId, tests, outcome, 143, failingClasses, perTest, Termination.timedOut(detail));
+    }
+
+    /** The same run, but the learner cancelled it. */
+    Run cancelled(String detail) {
+      return new Run(mode, runId, tests, outcome, 143, failingClasses, perTest, Termination.cancelled(detail));
+    }
+
+    /** The same run, except that only these tests got as far as writing a report. */
+    Run reporting(List<ExpectedTest> only) {
+      return new Run(mode, runId, only, outcome, mavenExit, failingClasses, perTest, termination);
     }
 
     /** The same run, except that every test of {@code className} fails. */
     Run failing(String className) {
       java.util.Set<String> more = new java.util.HashSet<>(failingClasses);
       more.add(className);
-      return new Run(mode, runId, tests, outcome, mavenExit, more, perTest);
+      return new Run(mode, runId, tests, outcome, mavenExit, more, perTest, termination);
     }
 
     /** The same run, except that one case has its own outcome. */
     Run with(String testCase, String caseOutcome) {
       Map<String, String> more = new java.util.HashMap<>(perTest);
       more.put(testCase, caseOutcome);
-      return new Run(mode, runId, tests, outcome, mavenExit, failingClasses, more);
+      return new Run(mode, runId, tests, outcome, mavenExit, failingClasses, more, termination);
     }
   }
 
@@ -64,7 +92,7 @@ class FakeMaven implements MavenRunner {
   }
 
   @Override
-  public int run(Invocation invocation) throws IOException {
+  public RunResult run(Invocation invocation) throws IOException {
     invocations.add(invocation);
     Run run = behaviour.apply(invocation);
     if (logText != null) {
@@ -72,7 +100,7 @@ class FakeMaven implements MavenRunner {
       Files.writeString(invocation.log(), logText);
     }
     if (run == null) {
-      return 1; // Maven died before writing any report
+      return new RunResult(1, Termination.NORMAL); // Maven died before writing any report
     }
     Path reports = repoRoot.resolve("modules").resolve(invocation.moduleDir()).resolve("target").resolve(invocation.mode()).resolve("surefire-reports");
     Files.createDirectories(reports);
@@ -97,7 +125,7 @@ class FakeMaven implements MavenRunner {
               + "<property name=\"lab.main.source.directory\" value=\"" + sources + "\"/></properties>"
               + String.join("", entry.getValue()) + "</testsuite>\n");
     }
-    return run.mavenExit();
+    return new RunResult(run.mavenExit(), run.termination());
   }
 
   private static String testcase(String cls, String name, String outcome) {
@@ -114,6 +142,9 @@ class FakeMaven implements MavenRunner {
               + "\tat " + cls + "." + method + "(" + simple + ".java:42)\n</failure></testcase>";
       case "stub" -> head + "><error type=\"com.interviewlab.lab.support.NotImplementedYet\" message=\"Not implemented yet\"/></testcase>";
       case "skip" -> head + "><skipped message=\"disabled for now\"/></testcase>";
+      case "timeout" ->
+          head + "><error type=\"java.util.concurrent.TimeoutException\" message=\"" + method + "() timed out after 10 seconds\">"
+              + "java.util.concurrent.TimeoutException: " + method + "() timed out after 10 seconds\n</error></testcase>";
       default -> throw new IllegalArgumentException(outcome);
     };
   }

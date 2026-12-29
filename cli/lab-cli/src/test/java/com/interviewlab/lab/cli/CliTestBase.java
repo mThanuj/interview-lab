@@ -45,6 +45,9 @@ abstract class CliTestBase {
 
   @TempDir Path repo;
 
+  /** The {@code LAB_*} settings the commands see; tests put their own here. */
+  final java.util.Map<String, String> variables = new java.util.HashMap<>();
+
   ByteArrayOutputStream out;
   ByteArrayOutputStream err;
   private final AtomicInteger runCounter = new AtomicInteger();
@@ -95,7 +98,8 @@ abstract class CliTestBase {
             new PrintStream(err, true, StandardCharsets.UTF_8),
             new BufferedReader(new StringReader(stdin)),
             maven,
-            () -> "run-" + runCounter.incrementAndGet());
+            () -> "run-" + runCounter.incrementAndGet(),
+            java.util.Map.copyOf(variables));
     return Lab.execute(args, env);
   }
 

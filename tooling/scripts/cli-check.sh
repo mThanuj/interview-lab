@@ -18,6 +18,12 @@
 #    9. a compile error                           -> UNVERIFIED (exit 4), never INCORRECT or COMPLETE
 #   10. quick / full / stress                     -> keep their semantics and counts (26 / 31 / 3)
 #   11. verifying one exercise                    -> never changes another exercise's progress
+#   12. a method that never ends (a busy loop that ignores interrupts) and one that blocks forever
+#                                                 -> bounded: UNVERIFIED (exit 4), the tests that timed out are
+#                                                    named, nothing is recorded, no process is left behind
+#   13. the same, with a time budget so small that Maven itself is stopped
+#                                                 -> UNVERIFIED "stopped after", every process of the build gone
+#   14. a run that timed out never changes a unit that is already complete
 #
 # The real learner code, learner tests and .lab/ progress are never touched.
 #
@@ -207,6 +213,84 @@ b = before.get("units", before)[sys.argv[3]]
 assert n == b, "verifying A changed B's progress"
 PY
 echo "ok   B's progress is byte-for-byte what it was before A was verified"
+
+echo "== 12. non-terminating code is bounded (Review 005, F-020)"
+# A method that loops forever and ignores interrupts, and one that blocks forever. The per-test limit
+# is short only to keep this check quick; the real defaults are far larger.
+hang() { # file, signature of a method to replace, its new body
+  python3 - "$1" "$2" "$3" <<'PYEOF'
+import re, sys
+path, head, body = sys.argv[1:4]
+s = open(path).read()
+i = s.index(head)
+j = s.index('{', i) + 1
+# The original body stays, in a private method with the same signature, so it still compiles.
+renamed = re.sub(r'(\w+)\(', lambda m: 'unused_' + m.group(1) + '(', head.replace('public static', 'private static'), count=1)
+open(path, 'w').write(s[:j] + '\n    ' + body + '\n  }\n  ' + renamed + ' {' + s[j:])
+PYEOF
+}
+no_leftovers() { # description: no process of this copy is still running
+  sleep 3
+  if pgrep -f "$COPY" >/dev/null; then
+    pgrep -fl "$COPY" | cut -c1-200 >&2
+    fail "$1: processes of the build are still running"
+  fi
+  echo "ok   $1: no process of the build is left"
+}
+ARRAY_BASICS="$MOD/src/main/java/$PKG_A/ArrayBasics.java"
+LOOP='public static int[] reversedCopy(int[] values)'
+BLOCK='public static int indexOfFirstNegative(int[] values)'
+reset; implement "$PKG_A"
+hang "$ARRAY_BASICS" "$LOOP" 'while (true) { }'
+hang "$ARRAY_BASICS" "$BLOCK" 'try { new java.util.concurrent.CountDownLatch(1).await(); } catch (InterruptedException e) { throw new IllegalStateException(e); } return -1;'
+START=$SECONDS
+LAB_TEST_TIMEOUT_SECONDS=2 LAB_RUN_TIMEOUT_SECONDS=240 expect "verify A with code that never ends is UNVERIFIED" 4 UNVERIFIED ./lab verify "$A"
+ELAPSED=$((SECONDS - START))
+[ "$ELAPSED" -lt 600 ] || fail "the check took $ELAPSED s"
+grep -q 'timed out (' "$WORK/out.txt" || { cat "$WORK/out.txt" >&2; fail "no 'timed out (N)' section"; }
+grep -q 'ArrayBasicsTest#' "$WORK/out.txt" || { cat "$WORK/out.txt" >&2; fail "the timed out test is not named"; }
+grep -q 'not a verdict' "$WORK/out.txt" || fail "the output does not say a timeout is not a verdict"
+grep -q 'LAB_TIMEOUT_SCALE' "$WORK/out.txt" || fail "the output does not say how to change the limits"
+if grep -q 'INCORRECT' "$WORK/out.txt"; then cat "$WORK/out.txt" >&2; fail "a timeout was reported as INCORRECT"; fi
+status_is "$A" NOT_STARTED
+has_no_progress "$A"
+echo "ok   bounded: finished in $ELAPSED s, nothing recorded"
+no_leftovers "timed out tests"
+
+echo "== 13. the build is stopped when it exceeds its budget, at either layer"
+# 13a: a budget so small that Surefire stops the test JVM itself (or, on a slow machine, the CLI stops
+# the build first); either way the learner is told it was a timeout and no process is left.
+reset; implement "$PKG_A"
+hang "$ARRAY_BASICS" "$LOOP" 'while (true) { }'
+START=$SECONDS
+LAB_TIMEOUT_SCALE=0.01 expect "a test JVM that outlives its budget is UNVERIFIED" 4 UNVERIFIED ./lab verify "$A"
+ELAPSED=$((SECONDS - START))
+[ "$ELAPSED" -lt 300 ] || fail "stopping the build took $ELAPSED s"
+grep -q 'stopped after' "$WORK/out.txt" || { cat "$WORK/out.txt" >&2; fail "the stopped build is not explained"; }
+grep -q 'did not finish' "$WORK/out.txt" || { cat "$WORK/out.txt" >&2; fail "the unfinished test classes are not named"; }
+grep -q 'not a verdict' "$WORK/out.txt" || fail "the output does not say a timeout is not a verdict"
+if grep -q 'did not run in this run' "$WORK/out.txt"; then cat "$WORK/out.txt" >&2; fail "a line per missing test was printed"; fi
+has_no_progress "$A"
+no_leftovers "stopped test JVM"
+# 13b: a budget so small (2 s) that Maven itself cannot finish: the CLI stops the whole process tree.
+START=$SECONDS
+LAB_TIMEOUT_SCALE=0.001 expect "a whole build that outlives its budget is UNVERIFIED" 4 UNVERIFIED ./lab verify "$A"
+ELAPSED=$((SECONDS - START))
+[ "$ELAPSED" -lt 300 ] || fail "stopping the build took $ELAPSED s"
+grep -q 'stopped after 2 s' "$WORK/out.txt" || { cat "$WORK/out.txt" >&2; fail "the stopped build is not explained"; }
+has_no_progress "$A"
+no_leftovers "stopped Maven"
+
+echo "== 14. a run that timed out never changes a completed unit"
+reset; implement "$PKG_A"
+expect "verify A first" 0 COMPLETE ./lab verify "$A"
+cp .lab/progress.json "$WORK/progress-before.json"
+hang "$ARRAY_BASICS" "$LOOP" 'while (true) { }'
+LAB_TEST_TIMEOUT_SECONDS=2 LAB_RUN_TIMEOUT_SECONDS=240 expect "the timed out re-check is UNVERIFIED" 4 UNVERIFIED ./lab verify "$A"
+cmp -s .lab/progress.json "$WORK/progress-before.json" || fail "a timed out run changed the progress file"
+status_is "$A" COMPLETE
+echo "ok   progress is byte-for-byte what it was"
+no_leftovers "re-check"
 
 echo "== starter code, then the whole reference tree (the earlier single scenario, kept)"
 reset

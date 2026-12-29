@@ -59,6 +59,9 @@ Accepted decisions, newest last. Each decision that changes the architecture als
 | D-054 | 2026-12-29 | One ordering system: `CurriculumOrder` (numeric directory prefixes domain, level, topic, subtopic, unit; then path; then id). `UnitLoader` returns this order and `Catalog` no longer sorts. `AMBIGUOUS_ORDER` and `LEVEL_ORDER_MISMATCH` are validator errors. | Accepted | ADR-0011, F-018 |
 | D-055 | 2026-12-29 | A verdict carries bounded `TestFinding`s (kind, class, method, exception, message cut to 8 lines and 600 characters, expected and actual, test and code locations; at most 50 in the report). The CLI lists at most ten, names the Maven log and Surefire reports for every non-COMPLETE verdict, and quotes the build errors for UNVERIFIED. It never shows reference code. | Accepted | ADR-0011, F-019 |
 | D-056 | 2026-12-29 | Review 004 (`4252f4c`) passed `CI` (run 52455208489) and `Verification` (run 52455208448) on GitHub Actions. | Recorded | PROGRESS |
+| D-057 | 2026-12-29 | Verification is bounded by three nested limits per tier: JUnit per test (separate thread), Surefire for the test JVM, and the CLI for the whole Maven process tree. Defaults: quick 10 s per test and 120 s per run, full 20 and 300, stress 60 and 600, plus 600 s for Maven itself. `LAB_TIMEOUT_SCALE`, `LAB_TEST_TIMEOUT_SECONDS`, `LAB_RUN_TIMEOUT_SECONDS` configure them. | Accepted | ADR-0012, F-020 |
+| D-058 | 2026-12-29 | A timeout is never `INCORRECT` and never a pass: a timed-out test, or a build that was stopped or cancelled, is `UNVERIFIED` (exit 4), never recorded, and earlier completion is untouched. No fifth verdict. | Accepted | ADR-0012, F-020 |
+| D-059 | 2026-12-29 | `ProcessSupervisor` stops the child and all descendants on timeout, thread interrupt, or CLI termination: snapshot first, terminate, wait the grace period, then kill survivors. The interrupt flag is kept. | Accepted | ADR-0012, F-020 |
 
 ## Open decisions
 

@@ -66,6 +66,7 @@ public final class SurefireVerdicts {
     int incomplete = 0;
     int incorrect = 0;
     int skipped = 0;
+    int timedOut = 0;
     List<TestFinding> findings = new ArrayList<>();
 
     for (Path file : reports(request.reportsDir())) {
@@ -111,7 +112,10 @@ public final class SurefireVerdicts {
             .computeIfAbsent(caseName.method(), k -> new ArrayList<>())
             .add(caseName);
         Element failure = firstChild(testcase, "failure", "error");
-        if (failure != null) {
+        if (failure != null && isJUnitTimeout(failure)) {
+          timedOut++;
+          findings.add(finding(TestFinding.Kind.TIMEOUT, className, testcase, failure));
+        } else if (failure != null) {
           boolean stub = mentionsNotImplemented(failure);
           if (stub) {
             incomplete++;
@@ -132,17 +136,40 @@ public final class SurefireVerdicts {
     }
 
     List<String> caveats = new ArrayList<>();
-    checkScope(request.requiredTests(), cases, problems, caveats);
+    Termination termination = request.termination();
+    List<String> scopeProblems = new ArrayList<>();
+    checkScope(request.requiredTests(), cases, scopeProblems, caveats);
+    if (termination.normal()) {
+      problems.addAll(scopeProblems);
+    } else {
+      // A stopped run leaves whole classes unreported; one line naming them says more than a line per test.
+      scopeProblems.stream().filter(p -> !p.endsWith(DID_NOT_RUN)).forEach(problems::add);
+      problems.add(stoppedMessage(termination));
+      unfinishedClasses(request.requiredTests(), cases).ifPresent(problems::add);
+    }
+    if (timedOut > 0) {
+      problems.add(
+          timedOut + " test(s) timed out: JUnit stopped them after their time limit. A timeout means the check could not"
+              + " finish (an endless loop, a missing base case, a blocked thread, or a slow machine), so this is not a verdict on"
+              + " whether the code is correct");
+    }
     int failing = incomplete + incorrect;
-    if (request.mavenExitCode().isPresent()) {
+    if (termination.normal() && request.mavenExitCode().isPresent()) {
       int exit = request.mavenExitCode().getAsInt();
-      if (exit != 0 && failing == 0) {
+      if (exit != 0 && failing == 0 && timedOut == 0) {
         problems.add("Maven exited with " + exit + " but no counted test failed: a build, compilation, or environment failure");
-      } else if (exit == 0 && failing > 0) {
-        problems.add("Maven succeeded although " + failing + " counted tests failed: the reports and the build disagree");
+      } else if (exit == 0 && (failing > 0 || timedOut > 0)) {
+        List<String> disagreeing = new ArrayList<>();
+        if (failing > 0) {
+          disagreeing.add(failing + " counted tests failed");
+        }
+        if (timedOut > 0) {
+          disagreeing.add(timedOut + " test(s) timed out");
+        }
+        problems.add("Maven succeeded although " + String.join(" and ", disagreeing) + ": the reports and the build disagree");
       }
     }
-    if (problems.isEmpty() && passed + failing + skipped == 0) {
+    if (problems.isEmpty() && passed + failing + skipped + timedOut == 0) {
       problems.add("no counted test ran");
     }
 
@@ -163,7 +190,47 @@ public final class SurefireVerdicts {
     int shown = Math.min(findings.size(), VerdictReport.MAX_FINDINGS);
     return new VerdictReport(
         verdict, passed, incomplete, incorrect, skipped, ignored, problems, caveats, request.runId(), request.scope(),
-        findings.subList(0, shown), findings.size() - shown);
+        findings.subList(0, shown), findings.size() - shown, timedOut, termination);
+  }
+
+  private static final String DID_NOT_RUN = " did not run in this run";
+  /** Test classes named in the "did not finish" problem; the rest are counted. */
+  private static final int MAX_UNFINISHED_LISTED = 10;
+  private static final Pattern JUNIT_TIMEOUT_MESSAGE = Pattern.compile("^[\\w$.<>\\[\\]]+\\([^)]*\\) timed out after \\d+(?:\\.\\d+)? \\w+.*", Pattern.DOTALL);
+
+  /** JUnit's own per-test timeout: a {@code TimeoutException} saying {@code method() timed out after n seconds}. */
+  private static boolean isJUnitTimeout(Element failure) {
+    String type = failure.getAttribute("type");
+    return (type.equals("java.util.concurrent.TimeoutException") || type.endsWith(".TimeoutException"))
+        && JUNIT_TIMEOUT_MESSAGE.matcher(failure.getAttribute("message").strip()).matches();
+  }
+
+  private static String stoppedMessage(Termination termination) {
+    String detail = termination.detail().isEmpty() ? "" : " (" + termination.detail() + ")";
+    return switch (termination.kind()) {
+      case TIMED_OUT -> "the build was stopped because it exceeded its time budget" + detail
+          + ": this is not a verdict on whether the code is correct";
+      case CANCELLED -> "the verification was cancelled" + detail + ": nothing was concluded";
+      case NORMAL -> "";
+    };
+  }
+
+  /** The required test classes with at least one required test that never reported, in plan order. */
+  private static java.util.Optional<String> unfinishedClasses(
+      List<ExpectedTest> required, Map<String, Map<String, List<CaseName>>> cases) {
+    java.util.LinkedHashSet<String> unfinished = new java.util.LinkedHashSet<>();
+    for (ExpectedTest test : required) {
+      if (cases.getOrDefault(test.className(), Map.of()).getOrDefault(test.method(), List.of()).isEmpty()) {
+        unfinished.add(test.className());
+      }
+    }
+    if (unfinished.isEmpty()) {
+      return java.util.Optional.empty();
+    }
+    List<String> listed = unfinished.stream().limit(MAX_UNFINISHED_LISTED).toList();
+    int more = unfinished.size() - listed.size();
+    return java.util.Optional.of(
+        unfinished.size() + " test class(es) did not finish: " + String.join(", ", listed) + (more > 0 ? " and " + more + " more" : ""));
   }
 
   /** Frames scanned in a stack trace before giving up, so a huge trace costs a bounded amount of work. */

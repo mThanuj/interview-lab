@@ -10,25 +10,35 @@ import java.util.stream.Collectors;
 
 /**
  * Runs the repository's Maven Wrapper in a child process. Extra Maven arguments (for example
- * {@code -o} for offline) come from the {@code LAB_MAVEN_ARGS} environment variable.
+ * {@code -o} for offline) come from the {@code LAB_MAVEN_ARGS} environment variable. The build runs
+ * under a {@link ProcessSupervisor}: if it outlives its time limit, or the learner cancels it, it is
+ * stopped together with everything it started (Independent Review 005, F-020).
  */
 public final class ProcessMavenRunner implements MavenRunner {
 
   @Override
-  public int run(Invocation invocation) throws IOException, InterruptedException {
+  public RunResult run(Invocation invocation) throws IOException {
     boolean windows = System.getProperty("os.name", "").toLowerCase().contains("win");
     Path wrapper = invocation.repoRoot().resolve(windows ? "mvnw.cmd" : "mvnw");
     String extra = System.getenv("LAB_MAVEN_ARGS");
     List<String> extraArgs = extra == null || extra.isBlank() ? List.of() : Arrays.asList(extra.trim().split("\\s+"));
     List<String> command = command(invocation, wrapper.toString(), extraArgs);
-    Files.createDirectories(invocation.log().getParent());
-    Process process =
-        new ProcessBuilder(command)
-            .directory(invocation.repoRoot().toFile())
-            .redirectErrorStream(true)
-            .redirectOutput(invocation.log().toFile())
-            .start();
-    return process.waitFor();
+    ProcessSupervisor.Outcome outcome =
+        ProcessSupervisor.run(command, invocation.repoRoot(), invocation.log(), invocation.timeouts().process(), invocation.timeouts().grace());
+    return new RunResult(outcome.exitCode(), terminationOf(outcome, invocation.log(), invocation.timeouts()));
+  }
+
+  /**
+   * How the build really ended. A build the supervisor stopped keeps its own reason. A build that
+   * ended by itself with a failure may still have been stopped from inside: Surefire kills the test
+   * JVM at its time limit and Maven then exits with an ordinary error, which the log reveals.
+   */
+  static com.interviewlab.lab.verify.Termination terminationOf(ProcessSupervisor.Outcome outcome, Path log, Timeouts timeouts) {
+    if (!outcome.termination().normal() || outcome.exitCode() == 0 || !MavenLog.surefireForkTimedOut(log)) {
+      return outcome.termination();
+    }
+    return com.interviewlab.lab.verify.Termination.timedOut(
+        "the test JVM was stopped after " + timeouts.run().toSeconds() + " s, the limit for all tests");
   }
 
   /**
@@ -51,6 +61,7 @@ public final class ProcessMavenRunner implements MavenRunner {
         "-Dtest="
             + invocation.testClasses().stream().flatMap(c -> java.util.stream.Stream.of(c, c + "$*")).collect(Collectors.joining(",")));
     command.add("-Dsurefire.failIfNoSpecifiedTests=false");
+    command.addAll(invocation.timeouts().mavenArguments());
     command.addAll(extraArgs);
     command.add("verify");
     return command;

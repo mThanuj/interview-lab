@@ -33,7 +33,9 @@ public record TestFinding(
   public enum Kind {
     INCOMPLETE,
     INCORRECT,
-    SKIPPED
+    SKIPPED,
+    /** JUnit stopped the test for exceeding its time limit: neither a pass nor proof of a wrong answer. */
+    TIMEOUT
   }
 
   public static final int MAX_MESSAGE_LINES = 8;

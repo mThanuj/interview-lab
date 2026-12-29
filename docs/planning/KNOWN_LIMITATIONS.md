@@ -52,6 +52,17 @@
 - **A learner can still edit published tests or the Surefire reports.** Evidence is local and self-reported (unchanged from earlier reviews).
 - **Failure text is cut.** Messages are limited to 8 lines and 600 characters, and ten tests are listed; the complete text is in the Surefire reports and the Maven log.
 
+## Verification limits (Independent Review 005)
+
+- **Timeouts catch non-termination, not slowness.** The defaults (quick 10 s per test and 120 s per run, full 20 s and 300 s, stress 60 s and 600 s) are far above what the provided tests need. A very slow or heavily loaded machine can still hit them; the result is `UNVERIFIED`, never `INCORRECT`, and `LAB_TIMEOUT_SCALE` raises every default.
+- **A hung test costs up to its per-test limit, one test at a time.** A method that never ends and is used by many tests can consume most of the run budget before the run is stopped. The verdict is `UNVERIFIED` either way, and the tests that did time out are named.
+- **A fork-level hang names the test class, not the test.** When Surefire's own limit or the CLI's process limit stops the run, the report of the hung class was never written, so the output names the test classes that did not finish. A per-test timeout names the exact test.
+- **An abandoned test thread keeps running until its JVM exits.** A busy loop abandoned by the per-test limit burns a core for the rest of that run.
+- **Only the CLI is bounded.** `reference-verify.sh`, `negative-controls.sh`, and the other scripts run Maven without a limit; they run the reference solutions and the negative controls, which are trusted and finite. A negative control that loops forever would hang them.
+- **The process-tree stop is best effort against a process that starts new processes faster than it is killed.** The supervisor snapshots descendants, terminates, waits, then kills survivors and their descendants. A fork bomb is out of scope.
+- **Windows is unverified.** `ProcessHandle` is portable, but `lab.cmd` and the supervisor have not been run there. The supervisor tests drive `sh` and are skipped on Windows.
+- **`SEPARATE_THREAD` changes the thread a test runs on.** Tests that depend on the main thread's thread-local state would behave differently; the provided tests do not.
+
 ## Curriculum risks
 
 - **Content volume is large.** The spec asks for quality over quantity. Each phase ships a vertical slice, so no phase depends on finishing all content.

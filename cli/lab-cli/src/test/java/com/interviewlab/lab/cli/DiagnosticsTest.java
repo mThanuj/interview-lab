@@ -29,7 +29,7 @@ class DiagnosticsTest {
   private String render(Verdict verdict, int incomplete, int incorrect, int skipped, List<String> problems, List<TestFinding> findings, int omitted) {
     VerdictReport report = new VerdictReport(verdict, 0, incomplete, incorrect, skipped, 0, problems, List.of(), "run", SCOPE, findings, omitted);
     ByteArrayOutputStream out = new ByteArrayOutputStream();
-    Diagnostics.print(new PrintStream(out, true, StandardCharsets.UTF_8), repo, "DS-ARRAY-001", report, repo.resolve(".lab/logs/x.log"), repo.resolve("m/target/surefire-reports"), true);
+    Diagnostics.print(new PrintStream(out, true, StandardCharsets.UTF_8), repo, "DS-ARRAY-001", report, repo.resolve(".lab/logs/x.log"), repo.resolve("m/target/surefire-reports"), true, null);
     return out.toString(StandardCharsets.UTF_8);
   }
 

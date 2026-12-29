@@ -40,6 +40,10 @@ A third review of baseline `7e58f81` found that verification evidence was not bo
 
 A fourth review of baseline `0569e36` found that verifying one exercise ran every test of its module, so an unrelated unfinished exercise blocked a correct one (F-017, phase blocker); that `lab list` followed unit ids, not the curriculum's directory order (F-018); and that a failed verification printed only counts (F-019). The resolution is in `docs/reviews/REVIEW_004.md` and ADR-0011. Phase 4 is not complete until the owner has reviewed it; Phase 5 does not start without approval.
 
+## Independent Review 005 (follow-up before scaling curriculum development)
+
+A fifth review of baseline `4252f4c` accepted F-017 to F-019, conditionally approved Phase 4 (subject to green GitHub workflows, which passed), and raised F-020: learner code that never terminates made `lab verify` wait for ever. The resolution is in `docs/reviews/REVIEW_005.md` and ADR-0012. Curriculum scale-up continues under the approved plan once the owner has reviewed it; Phase 5 does not start without approval.
+
 ## Phase 1 — Repository and build foundation
 
 **Goal:** a healthy default build with integrity checks, and nothing learner-facing yet.

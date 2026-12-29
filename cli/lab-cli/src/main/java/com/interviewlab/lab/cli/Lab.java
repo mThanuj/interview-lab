@@ -78,7 +78,8 @@ public final class Lab implements Callable<Integer> {
             System.err,
             new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8)),
             new ProcessMavenRunner(),
-            () -> UUID.randomUUID().toString());
+            () -> UUID.randomUUID().toString(),
+            System.getenv());
     System.exit(execute(args, env));
   }
 
@@ -372,7 +373,7 @@ public final class Lab implements Callable<Integer> {
     if (result.recorded()) {
       out.println("recorded in " + lab.env.repoRoot().relativize(lab.env.progressFile()));
     }
-    Diagnostics.print(out, lab.env.repoRoot(), id, r, result.log(), result.reportsDir(), result.recorded());
+    Diagnostics.print(out, lab.env.repoRoot(), id, r, result.log(), result.reportsDir(), result.recorded(), result.timeouts());
     if (profile == Profile.QUICK && r.verdict() == com.interviewlab.lab.verify.Verdict.COMPLETE) {
       out.println("the quick check passed, but it does not complete the unit; run `lab verify " + id + "` for that");
     }

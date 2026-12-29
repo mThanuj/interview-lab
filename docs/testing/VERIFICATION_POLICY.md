@@ -63,6 +63,8 @@ Comprehensive verification must not make everyday learning slow. Provide indepen
 
 **Full verification, not quick verification alone, is required for automated completion** wherever implementation correctness decides completion.
 
+**Every mode is bounded in time** (Independent Review 005, F-020, ADR-0012). Learner code may not terminate, so each mode has a per-test limit, a limit for the test JVM, and a limit for the whole build, larger for the stress mode. A timeout is never a proof that the code is wrong and never a pass: a timed-out test, or a build that had to be stopped or was cancelled, makes the verdict `UNVERIFIED`, and `UNVERIFIED` is never recorded. Limits must be generous (a slow machine is not an incorrect implementation) and configurable, and a test may not be written to depend on a tight time threshold.
+
 ## 8. Non-coding content
 
 For every conceptual question, design question, assessment, and interview exercise:

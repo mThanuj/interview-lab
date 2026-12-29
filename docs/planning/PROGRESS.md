@@ -6,8 +6,9 @@
 - **Independent Review 001:** addressed and pushed (`6407695`, `c6d6fc3`). Report: `docs/reviews/REVIEW_001.md`.
 - **Independent Review 002:** addressed and pushed (`7e58f81`); `CI` and `Verification` both passed on GitHub. Report: `docs/reviews/REVIEW_002.md`, design in ADR-0009.
 - **Independent Review 003:** F-013 to F-016 addressed and pushed (`eb8eb58`); `CI` and `Verification` (all four jobs, including the new `cli` job) passed on GitHub. Report `docs/reviews/REVIEW_003.md`, design in ADR-0010.
-- **Independent Review 004:** F-017 to F-019 addressed (exercise-scoped verification, curriculum ordering, failure diagnostics). Pushed as `4252f4c`; `CI` and `Verification` passed on GitHub. Report `docs/reviews/REVIEW_004.md`, design in ADR-0011. Needs the owner's review.
-- **Phase 4:** plan approved. Tasks 1 and 2 (progress store, mastery rules) are pushed (`d1ac3c7`, reworked by Reviews 002 and 003). Tasks 3 to 6 (CLI, `./lab`, `lab.cmd`, `cli-check.sh`, docs) were built in the Review 003 change and reworked by Review 004. Phase 4 awaits the owner's review.
+- **Independent Review 004:** F-017 to F-019 addressed (exercise-scoped verification, curriculum ordering, failure diagnostics). Pushed as `4252f4c`; `CI` and `Verification` passed on GitHub. Report `docs/reviews/REVIEW_004.md`, design in ADR-0011. Accepted by Review 005.
+- **Independent Review 005:** accepted F-017 to F-019, conditionally approved Phase 4 (subject to green GitHub workflows, which passed: D-056), and raised F-020 (non-terminating learner code made `lab verify` hang). F-020 addressed in this change: three nested time limits per tier, process-tree supervision, and timeouts reported as `UNVERIFIED`, never `INCORRECT` and never recorded. Report `docs/reviews/REVIEW_005.md`, design in ADR-0012 (D-057 to D-059). Needs the owner's review.
+- **Phase 4:** plan approved. Tasks 1 and 2 (progress store, mastery rules) are pushed (`d1ac3c7`, reworked by Reviews 002 and 003). Tasks 3 to 6 (CLI, `./lab`, `lab.cmd`, `cli-check.sh`, docs) were built in the Review 003 change and reworked by Reviews 004 and 005. Review 005 conditionally approved Phase 4; the F-020 resolution awaits the owner's review.
 - **Phase 5:** not started. It needs the owner's approval.
 
 ### Outstanding commitments (not built)
@@ -20,22 +21,24 @@
 | `UNCOVERED_FAILURE` validator check | OD-005 |
 | Windows verification, including `lab.cmd` | `KNOWN_LIMITATIONS.md` |
 | Licence (OD-001); docs portal tool (OD-002) | `DECISION_LOG.md` |
+| Intermittent failure of `ProcessSupervisorTest.killingTheCliItselfStopsTheProcessesItSupervises`: seen three times on 2026-12-29, always under heavy load (the CLI exits about 0.3 s after SIGTERM, its shutdown hook never ran, and the child survives). Leading hypothesis, not confirmed: SIGTERM before `addShutdownHook`, which runs after the child is started. The fix awaits the owner's decision | `docs/reviews/REVIEW_005.md` |
 
-### Current evidence (Review 004 working tree, JDK 25 Temurin, Maven wrapper 3.9.16, offline `-o`)
+### Current evidence (Review 005 working tree, JDK 25 Temurin, Maven wrapper 3.9.16, offline `-o`)
 
 All rows are **verified here** unless marked otherwise.
 
 | Command | Result |
 |---|---|
-| `./mvnw -o -B verify` (default) | BUILD SUCCESS. lab-support 1, lab-verify 118, lab-curriculum 167, lab-progress 160, lab-cli 57 tests, 0 failures. Exercise tests excluded |
+| F-020 on the baseline `4252f4c` (throwaway copy) | correct code: `lab verify` exit 0 in 13 s; a `while (true) { }` in `reversedCopy`: still running after 180 s |
+| `./mvnw -o -B verify` (default) | BUILD SUCCESS. lab-support 1, lab-verify 135, lab-curriculum 167, lab-progress 160, lab-cli 109 tests, 0 failures. Exercise tests excluded |
 | `tooling/scripts/reference-verify.sh 020-data-structures` | `COMPLETE passed=63`, exit 0 |
 | `tooling/scripts/verdict-trust-check.sh` | a run of 6 of 63 required tests is `UNVERIFIED` (exit 4) |
 | `tooling/scripts/learner-tests-check.sh` | all stages pass |
-| `tooling/scripts/cli-check.sh` | real Maven through `./lab`, one exercise implemented at a time with the other a starter: 11 isolation scenarios plus starter and whole-reference runs all pass (quick 26, full 31, stress 3) |
+| `tooling/scripts/cli-check.sh` | real Maven through `./lab`, one exercise implemented at a time with the other a starter: 11 isolation scenarios, timeout scenarios 12 to 14 (bounded, `UNVERIFIED`, nothing recorded, no process left), plus starter and whole-reference runs all pass (quick 26, full 31, stress 3) |
 | `tooling/scripts/negative-controls.sh 020-data-structures` | `reference-verify`: 31 controls, 0 not killed. `learner-verify`: 31 controls, 0 not killed |
-| Fault injection on the Review 004 logic | 33 mutants: 31 killed, 2 equivalent (see REVIEW_004) |
+| Fault injection on the Review 005 logic | 32 mutants: first pass 27 killed, 5 real gaps; each gap now has a test, and the re-run killed 32 of 32 (see REVIEW_005) |
 
-**Not verified:** Windows and `lab.cmd`, an online Maven run, a Surefire version other than 3.7.0, and everything under "Outstanding commitments".
+**Not verified:** Windows and `lab.cmd`, an online Maven run, a Surefire version other than 3.7.0, the GitHub workflows on this change, and everything under "Outstanding commitments".
 
 > **Historical reports.** Everything below this line records what was verified at the time it was written. Counts (47, 62, 21 and similar) and statements such as "nothing is pushed" were true then and are **superseded** by the current state above. They are kept as an audit trail and are not edited, except for explicit "superseded" notes.
 

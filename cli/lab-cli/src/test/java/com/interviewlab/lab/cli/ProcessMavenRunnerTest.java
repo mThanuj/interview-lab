@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 class ProcessMavenRunnerTest {
 
   private static MavenRunner.Invocation invocation(String... classes) {
-    return new MavenRunner.Invocation(Path.of("/repo"), "020-data-structures", "learner-verify", "run-7", Path.of("/repo/.lab/logs/x.log"), List.of(classes));
+    return new MavenRunner.Invocation(Path.of("/repo"), "020-data-structures", "learner-verify", "run-7", Path.of("/repo/.lab/logs/x.log"), List.of(classes), Timeouts.forTier(com.interviewlab.lab.progress.Profile.FULL, java.util.Map.of()));
   }
 
   private static List<String> command(MavenRunner.Invocation invocation, List<String> extra) {
@@ -44,6 +44,21 @@ class ProcessMavenRunnerTest {
     List<String> command = command(invocation("p.ATest"), List.of("-o", "-Dtest=Other"));
     assertThat(command.indexOf("-o")).isGreaterThan(command.indexOf("-Dtest=p.ATest,p.ATest$*"));
     assertThat(command.indexOf("-Dtest=Other")).isLessThan(command.indexOf("verify"));
+  }
+
+  @Test
+  void theTimeLimitsOfTheTierAreOnTheCommandLineBeforeExtraArguments() {
+    MavenRunner.Invocation inv = invocation("p.ATest");
+    List<String> command = command(inv, List.of("-o"));
+    assertThat(command).containsAll(inv.timeouts().mavenArguments());
+    assertThat(command.indexOf("-Dsurefire.timeout=" + inv.timeouts().run().toSeconds())).isLessThan(command.indexOf("-o"));
+    assertThat(command.indexOf("-Dsurefire.timeout=" + inv.timeouts().run().toSeconds())).isLessThan(command.indexOf("verify"));
+  }
+
+  @Test
+  void aLaterExtraArgumentCanRaiseTheLimitBecauseTheLastPropertyWins() {
+    List<String> command = command(invocation("p.ATest"), List.of("-Dsurefire.timeout=9999"));
+    assertThat(command.lastIndexOf("-Dsurefire.timeout=9999")).isGreaterThan(command.indexOf("-Dsurefire.timeout=300"));
   }
 
   @Test

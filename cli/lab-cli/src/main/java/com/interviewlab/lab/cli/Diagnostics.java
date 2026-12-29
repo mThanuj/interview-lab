@@ -1,5 +1,6 @@
 package com.interviewlab.lab.cli;
 
+import com.interviewlab.lab.verify.Termination;
 import com.interviewlab.lab.verify.TestFinding;
 import com.interviewlab.lab.verify.TestFinding.Kind;
 import com.interviewlab.lab.verify.Verdict;
@@ -24,6 +25,7 @@ import java.util.List;
 final class Diagnostics {
 
   static final int MAX_SHOWN = 10;
+  static final int MAX_PROBLEMS = 10;
   static final int MAX_BUILD_LINES = 8;
   static final int MAX_LINE_CHARS = 300;
   /** The log is read only this far, so a runaway log costs a bounded amount of work. */
@@ -31,9 +33,21 @@ final class Diagnostics {
 
   private Diagnostics() {}
 
-  static void print(PrintStream out, Path repoRoot, String unitId, VerdictReport report, Path log, Path reportsDir, boolean recorded) {
+  static void print(
+      PrintStream out, Path repoRoot, String unitId, VerdictReport report, Path log, Path reportsDir, boolean recorded, Timeouts timeouts) {
     if (report.verdict() == Verdict.UNVERIFIED) {
       printUnverified(out, report, log);
+      boolean ranOutOfTime = report.timedOut() > 0 || report.termination().kind() == Termination.Kind.TIMED_OUT;
+      if (report.timedOut() > 0 || !report.termination().normal()) {
+        printFindings(out, report);
+      }
+      if (ranOutOfTime) {
+        out.println("look for a loop that never ends, a recursion without a base case, or code that waits for something that never happens;");
+        out.println("`lab test " + unitId + "` is the quick check, and the failing test above shows where to look.");
+        if (timeouts != null) {
+          out.println(timeouts.describe());
+        }
+      }
     } else if (report.verdict() != Verdict.COMPLETE) {
       printFindings(out, report);
       out.println("stuck? `lab hint " + unitId + "` shows the next hint; nothing is shown unless you ask.");
@@ -52,11 +66,12 @@ final class Diagnostics {
   private static void printFindings(PrintStream out, VerdictReport report) {
     int shown = 0;
     int budget = MAX_SHOWN;
-    for (Kind kind : List.of(Kind.INCORRECT, Kind.INCOMPLETE, Kind.SKIPPED)) {
+    for (Kind kind : List.of(Kind.TIMEOUT, Kind.INCORRECT, Kind.INCOMPLETE, Kind.SKIPPED)) {
       int total = switch (kind) {
         case INCORRECT -> report.incorrect();
         case INCOMPLETE -> report.incomplete();
         case SKIPPED -> report.skipped();
+        case TIMEOUT -> report.timedOut();
       };
       if (total == 0) {
         continue;
@@ -85,6 +100,7 @@ final class Diagnostics {
       case INCORRECT -> "incorrect";
       case INCOMPLETE -> "not implemented yet";
       case SKIPPED -> "skipped";
+      case TIMEOUT -> "timed out";
     };
   }
 
@@ -108,8 +124,18 @@ final class Diagnostics {
   // ---- the run could not be trusted
 
   private static void printUnverified(PrintStream out, VerdictReport report, Path log) {
-    out.println("this unit could not be verified (the build or its reports could not be trusted, which is not a verdict on your code):");
-    report.problems().forEach(p -> out.println("  - " + cut(p)));
+    boolean ranOutOfTime = report.timedOut() > 0 || report.termination().kind() == Termination.Kind.TIMED_OUT;
+    String why =
+        report.termination().kind() == Termination.Kind.CANCELLED
+            ? "the check was cancelled, which is not a verdict on your code"
+            : ranOutOfTime
+                ? "a check ran out of time, which is not a verdict on your code"
+                : "the build or its reports could not be trusted, which is not a verdict on your code";
+    out.println("this unit could not be verified (" + why + "):");
+    report.problems().stream().limit(MAX_PROBLEMS).forEach(p -> out.println("  - " + cut(p)));
+    if (report.problems().size() > MAX_PROBLEMS) {
+      out.println("  ... " + (report.problems().size() - MAX_PROBLEMS) + " more not shown; see the Maven log");
+    }
     List<String> errors = buildErrors(log);
     if (!errors.isEmpty()) {
       boolean compile = errors.stream().anyMatch(l -> l.contains("COMPILATION ERROR") || l.contains(".java:["));

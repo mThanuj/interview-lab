@@ -17,6 +17,8 @@ import java.util.OptionalInt;
  *     from the test sources, never from the reports being classified
  * @param additionalClasses test classes whose results count if they ran (learner-authored tests)
  * @param mavenExitCode Maven's exit code, if known
+ * @param termination how the build ended: by itself, stopped for exceeding its time budget, or
+ *     cancelled (Independent Review 005, F-020); a stopped run can never be complete
  */
 public record VerificationRequest(
     Path reportsDir,
@@ -26,7 +28,21 @@ public record VerificationRequest(
     String subject,
     List<ExpectedTest> requiredTests,
     List<String> additionalClasses,
-    OptionalInt mavenExitCode) {
+    OptionalInt mavenExitCode,
+    Termination termination) {
+
+  /** A request for a build that ended by itself. */
+  public VerificationRequest(
+      Path reportsDir,
+      String mode,
+      String runId,
+      String mainSourceDirectory,
+      String subject,
+      List<ExpectedTest> requiredTests,
+      List<String> additionalClasses,
+      OptionalInt mavenExitCode) {
+    this(reportsDir, mode, runId, mainSourceDirectory, subject, requiredTests, additionalClasses, mavenExitCode, Termination.NORMAL);
+  }
 
   /** The distinct classes of the required tests, in plan order. */
   public List<String> requiredClasses() {
@@ -46,5 +62,6 @@ public record VerificationRequest(
     requiredTests = List.copyOf(requiredTests);
     additionalClasses = List.copyOf(additionalClasses);
     mavenExitCode = mavenExitCode == null ? OptionalInt.empty() : mavenExitCode;
+    termination = termination == null ? Termination.NORMAL : termination;
   }
 }

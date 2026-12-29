@@ -94,9 +94,9 @@ class LabCliTest extends CliTestBase {
               }
             }) {
           @Override
-          public int run(Invocation invocation) throws IOException {
+          public RunResult run(Invocation invocation) throws IOException {
             // Write as reference-verify, then move the reports to the directory the learner tier reads.
-            int exit = super.run(new Invocation(invocation.repoRoot(), invocation.moduleDir(), "reference-verify", invocation.runId(), invocation.log(), invocation.testClasses()));
+            RunResult exit = super.run(new Invocation(invocation.repoRoot(), invocation.moduleDir(), "reference-verify", invocation.runId(), invocation.log(), invocation.testClasses(), invocation.timeouts()));
             Path module = repo.resolve("modules").resolve(invocation.moduleDir()).resolve("target");
             copy(module.resolve("reference-verify"), module.resolve("learner-verify"));
             return exit;

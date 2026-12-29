@@ -21,3 +21,7 @@ A completion verdict feeds learner progress and the revision schedule. It must n
 - The CLI runs Maven with a fresh run id and takes its required classes from `UnitTestPlan`.
 - Verification is slightly slower, because profiles no longer share compiled classes.
 - Selectors in `unit.yaml` must be exact class names. Wildcards are rejected.
+
+## Update (2026-12-29, Review 005)
+
+A build that was stopped for exceeding its time budget, or cancelled, is carried to the classifier (`VerificationRequest.termination`) and makes the verdict `UNVERIFIED` whatever the reports contain, even when every reported test passed and Maven's exit code is 0. A test JUnit stopped for exceeding its limit is neither passed nor failed (`timedOut`) and also makes the verdict `UNVERIFIED`. See ADR-0012.

@@ -10,6 +10,9 @@ import java.util.List;
  * is evidence of (Independent Review 003, F-013). {@code findings} names the tests behind the
  * incomplete, incorrect, and skipped counts, sorted by class and test, at most {@value
  * #MAX_FINDINGS} of them; {@code findingsOmitted} counts the rest (Independent Review 004, F-019).
+ * {@code timedOut} counts tests that JUnit stopped for exceeding their time limit, and {@code
+ * termination} says whether the build itself was stopped; either makes the verdict {@link
+ * Verdict#UNVERIFIED}, never {@link Verdict#INCORRECT} (Independent Review 005, F-020).
  */
 public record VerdictReport(
     Verdict verdict,
@@ -23,10 +26,29 @@ public record VerdictReport(
     String runId,
     VerificationScope scope,
     List<TestFinding> findings,
-    int findingsOmitted) {
+    int findingsOmitted,
+    int timedOut,
+    Termination termination) {
 
   /** The most findings a report carries; the Surefire reports and the Maven log hold the rest. */
   public static final int MAX_FINDINGS = 50;
+
+  /** A report with findings that timed nothing out and whose build ended by itself. */
+  public VerdictReport(
+      Verdict verdict,
+      int passed,
+      int incomplete,
+      int incorrect,
+      int skipped,
+      int ignoredReports,
+      List<String> problems,
+      List<String> caveats,
+      String runId,
+      VerificationScope scope,
+      List<TestFinding> findings,
+      int findingsOmitted) {
+    this(verdict, passed, incomplete, incorrect, skipped, ignoredReports, problems, caveats, runId, scope, findings, findingsOmitted, 0, Termination.NORMAL);
+  }
 
   /** A report with no findings, for callers that only have counts. */
   public VerdictReport(
@@ -40,7 +62,7 @@ public record VerdictReport(
       List<String> caveats,
       String runId,
       VerificationScope scope) {
-    this(verdict, passed, incomplete, incorrect, skipped, ignoredReports, problems, caveats, runId, scope, List.of(), 0);
+    this(verdict, passed, incomplete, incorrect, skipped, ignoredReports, problems, caveats, runId, scope, List.of(), 0, 0, Termination.NORMAL);
   }
 
   public VerdictReport {
@@ -50,6 +72,10 @@ public record VerdictReport(
     problems = List.copyOf(problems);
     caveats = List.copyOf(caveats);
     findings = List.copyOf(findings);
+    termination = termination == null ? Termination.NORMAL : termination;
+    if (timedOut < 0) {
+      throw new IllegalArgumentException("timedOut cannot be negative");
+    }
     if (findingsOmitted < 0 || findings.size() > MAX_FINDINGS) {
       throw new IllegalArgumentException("findings are capped at " + MAX_FINDINGS);
     }

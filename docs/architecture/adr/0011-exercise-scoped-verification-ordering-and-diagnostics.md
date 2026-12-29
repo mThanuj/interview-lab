@@ -52,3 +52,7 @@ New validator codes make ambiguity an error: `AMBIGUOUS_ORDER` (two sibling dire
 - The quick tier does not include learner tests; the full tier does. This matches the earlier policy (learner tests are optional evidence, but when present in the unit's package they must pass).
 - The `-Dtest` property and the `failIfNoSpecifiedTests` property are Surefire 3.x names. `ProcessMavenRunnerTest` pins the command line, and `tooling/scripts/cli-check.sh` runs it against real Maven.
 - Ordering by directory prefix means renumbering a directory changes the learning order, as intended, and never an id.
+
+## Update (2026-12-29, Review 005)
+
+Bounding the run, and what a timeout means for the verdict, is ADR-0012. The exercise-scoped command line gained the time-limit properties; the class selection and ownership rules above are unchanged.

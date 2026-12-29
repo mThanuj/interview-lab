@@ -36,3 +36,7 @@ The CLI must run on macOS, Linux, and Windows, provide consistent help text, and
 - `lab list`, `lab due`, and every consumer of the loader follow the curriculum order (domain, level, topic, subtopic, unit prefixes), not the ids (F-018).
 - A verdict that is not COMPLETE prints the failed tests with messages, the not-implemented, incorrect, and skipped categories, and the locations of the Maven log and Surefire reports (F-019). Output is bounded; the log has everything.
 - `lab doctor` warns (exit code unchanged) about learner tests that no exercise owns.
+
+## Update (2026-12-29, Review 005)
+
+`lab verify` and `lab test` are time-limited (ADR-0012, F-020). `MavenRunner.run` returns a `RunResult` (exit code and how the build ended), and `ProcessMavenRunner` runs Maven under a `ProcessSupervisor` that stops the whole process tree on timeout, interrupt, or termination of the CLI. A timeout or cancellation exits 4 with `UNVERIFIED` and records nothing. `LAB_TIMEOUT_SCALE`, `LAB_TEST_TIMEOUT_SECONDS`, and `LAB_RUN_TIMEOUT_SECONDS` configure the limits.
