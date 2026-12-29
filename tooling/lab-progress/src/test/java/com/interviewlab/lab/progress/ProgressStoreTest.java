@@ -248,14 +248,14 @@ class ProgressStoreTest {
         "{\"schemaVersion\":" + ProgressFile.CURRENT_SCHEMA + ",\"units\":{\"DS-ARRAY-003\":{\"startedAt\":null,\"hintLevel\":0,"
             + "\"solutionViewed\":false,\"attempts\":[{\"at\":\"2026-12-28T10:00:00Z\","
             + "\"profile\":\"SLOW\",\"outcome\":\"COMPLETE\",\"passed\":1,\"incomplete\":0,"
-            + "\"incorrect\":0,\"skipped\":0,\"assisted\":false}]}}}");
+            + "\"incorrect\":0,\"skipped\":0,\"assisted\":false}],\"assessments\":[],\"strictSince\":null}}}");
   }
 
   @Test
   void anOutOfRangeHintLevelIsCorrupt() throws IOException {
     assertCorruptAndUntouched(
         "{\"schemaVersion\":" + ProgressFile.CURRENT_SCHEMA + ",\"units\":{\"DS-ARRAY-003\":{\"startedAt\":null,\"hintLevel\":6,"
-            + "\"solutionViewed\":false,\"attempts\":[]}}}");
+            + "\"solutionViewed\":false,\"attempts\":[],\"assessments\":[],\"strictSince\":null}}}");
   }
 
   @Test
@@ -264,21 +264,21 @@ class ProgressStoreTest {
         "{\"schemaVersion\":" + ProgressFile.CURRENT_SCHEMA + ",\"units\":{\"DS-ARRAY-003\":{\"startedAt\":null,\"hintLevel\":0,"
             + "\"solutionViewed\":false,\"attempts\":[{\"at\":\"2026-12-28T10:00:00Z\","
             + "\"profile\":\"FULL\",\"outcome\":\"COMPLETE\",\"passed\":-1,\"incomplete\":0,"
-            + "\"incorrect\":0,\"skipped\":0,\"assisted\":false}]}}}");
+            + "\"incorrect\":0,\"skipped\":0,\"assisted\":false}],\"assessments\":[],\"strictSince\":null}}}");
   }
 
   @Test
   void aBadTimestampIsCorrupt() throws IOException {
     assertCorruptAndUntouched(
         "{\"schemaVersion\":" + ProgressFile.CURRENT_SCHEMA + ",\"units\":{\"DS-ARRAY-003\":{\"startedAt\":\"tomorrow\",\"hintLevel\":0,"
-            + "\"solutionViewed\":false,\"attempts\":[]}}}");
+            + "\"solutionViewed\":false,\"attempts\":[],\"assessments\":[],\"strictSince\":null}}}");
   }
 
   @Test
   void aMissingRequiredNumberIsCorrupt() throws IOException {
     assertCorruptAndUntouched(
         "{\"schemaVersion\":" + ProgressFile.CURRENT_SCHEMA + ",\"units\":{\"DS-ARRAY-003\":{\"startedAt\":null,\"solutionViewed\":false,"
-            + "\"attempts\":[]}}}");
+            + "\"attempts\":[],\"assessments\":[],\"strictSince\":null}}}");
   }
 
   @Test

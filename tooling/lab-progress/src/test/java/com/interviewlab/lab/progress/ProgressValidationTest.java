@@ -42,7 +42,8 @@ class ProgressValidationTest {
   }
 
   private static String unit(String attempts) {
-    return "{\"startedAt\":null,\"hintLevel\":0,\"solutionViewed\":false,\"attempts\":[" + attempts + "]}";
+    return "{\"startedAt\":null,\"hintLevel\":0,\"solutionViewed\":false,\"attempts\":[" + attempts + "],"
+        + "\"assessments\":[],\"strictSince\":null}";
   }
 
   private static String document(String units) {
@@ -95,13 +96,14 @@ class ProgressValidationTest {
 
   @Test
   void aMissingAttemptsListIsCorruptNotNoAttempts() throws IOException {
-    assertCorrupt(document("{\"DS-ARRAY-001\":{\"startedAt\":null,\"hintLevel\":0,\"solutionViewed\":false}}"));
+    assertCorrupt(
+        document("{\"DS-ARRAY-001\":{\"startedAt\":null,\"hintLevel\":0,\"solutionViewed\":false,\"assessments\":[],\"strictSince\":null}}"));
   }
 
   @Test
   void anExplicitNullAttemptsListIsCorrupt() throws IOException {
     assertCorrupt(
-        document("{\"DS-ARRAY-001\":{\"startedAt\":null,\"hintLevel\":0,\"solutionViewed\":false,\"attempts\":null}}"));
+        document("{\"DS-ARRAY-001\":{\"startedAt\":null,\"hintLevel\":0,\"solutionViewed\":false,\"attempts\":null,\"assessments\":[],\"strictSince\":null}}"));
   }
 
   @Test
@@ -117,12 +119,13 @@ class ProgressValidationTest {
   @Test
   void aMissingStartedAtFieldIsCorruptBecauseEveryFieldIsWrittenExplicitly() throws IOException {
     assertCorrupt(
-        document("{\"DS-ARRAY-001\":{\"hintLevel\":0,\"solutionViewed\":false,\"attempts\":[]}}"));
+        document("{\"DS-ARRAY-001\":{\"hintLevel\":0,\"solutionViewed\":false,\"attempts\":[],\"assessments\":[],\"strictSince\":null}}"));
   }
 
   @Test
   void aMissingSolutionViewedFieldIsCorrupt() throws IOException {
-    assertCorrupt(document("{\"DS-ARRAY-001\":{\"startedAt\":null,\"hintLevel\":0,\"attempts\":[]}}"));
+    assertCorrupt(
+        document("{\"DS-ARRAY-001\":{\"startedAt\":null,\"hintLevel\":0,\"attempts\":[],\"assessments\":[],\"strictSince\":null}}"));
   }
 
   @Test

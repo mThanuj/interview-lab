@@ -69,6 +69,52 @@ public final class VerdictMapping {
             assisted));
   }
 
+  /**
+   * The assessment attempt for a verified assessment result, or empty for an UNVERIFIED one (G3).
+   *
+   * <p>The evidence is bound exactly as for a learning result: the expected scope must be the
+   * assessment mode, the report must carry that scope and the run id the caller started, and the
+   * plan must be exact, because an assessment whose tests are generated at run time cannot establish
+   * what it covered. Binding is checked before the UNVERIFIED shortcut. A learning tier or the
+   * reference mode is never an assessment: it is rejected here, just as {@link #attempt} rejects the
+   * assessment mode as "not a learner tier", so neither can be recorded as the other.
+   *
+   * @throws EvidenceMismatchException if the report is not evidence for {@code expected}
+   */
+  public static Optional<AssessmentAttempt> assessmentAttempt(
+      VerdictReport report, VerificationScope expected, String expectedRunId, Instant at, boolean assisted) {
+    UnitIds.require(expected.subject());
+    if (!AssessmentAttempt.MODE.equals(expected.mode())) {
+      throw new EvidenceMismatchException(
+          "mode '" + expected.mode() + "' is not the assessment mode, so it cannot be recorded as an assessment attempt");
+    }
+    if (!expected.equals(report.scope())) {
+      throw new EvidenceMismatchException(
+          "the report is for " + describe(report.scope()) + " but progress is being recorded for " + describe(expected));
+    }
+    if (!expectedRunId.equals(report.runId())) {
+      throw new EvidenceMismatchException(
+          "the report is from run '" + report.runId() + "', not the run '" + expectedRunId + "' that was started");
+    }
+    if (!expected.exact()) {
+      throw new EvidenceMismatchException(
+          "the assessment of " + expected.subject()
+              + " includes tests whose invocations are generated at run time, so its coverage cannot be established and it cannot be recorded");
+    }
+    if (!recordable(report)) {
+      return Optional.empty();
+    }
+    Outcome outcome =
+        switch (report.verdict()) {
+          case COMPLETE -> Outcome.COMPLETE;
+          case INCOMPLETE -> Outcome.INCOMPLETE;
+          case INCORRECT -> Outcome.INCORRECT;
+          case UNVERIFIED -> throw new IllegalStateException("unreachable: UNVERIFIED is not recordable");
+        };
+    return Optional.of(
+        AssessmentAttempt.of(at, outcome, report.passed(), report.incomplete(), report.incorrect(), report.skipped(), assisted));
+  }
+
   /** Checks that the report is evidence for {@code expected} and returns the tier it records as. */
   static Profile bind(VerdictReport report, VerificationScope expected, String expectedRunId) {
     UnitIds.require(expected.subject());

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 3,
+  "units": {
+    "DS-ARRAY-001": {
+      "startedAt": "2026-12-28T10:00:00Z",
+      "hintLevel": 2,
+      "solutionViewed": false,
+      "attempts": [
+        {"at": "2026-12-28T10:05:00Z", "profile": "QUICK", "outcome": "INCOMPLETE", "passed": 0, "incomplete": 45, "incorrect": 0, "skipped": 0, "assisted": false},
+        {"at": "2026-12-28T11:00:00Z", "profile": "FULL", "outcome": "COMPLETE", "passed": 63, "incomplete": 0, "incorrect": 0, "skipped": 0, "assisted": true}
+      ],
+      "assessments": [
+        {"at": "2026-12-29T09:00:00Z", "outcome": "INCORRECT", "passed": 3, "incomplete": 0, "incorrect": 2, "skipped": 0, "assisted": true},
+        {"at": "2026-12-29T09:30:00Z", "outcome": "COMPLETE", "passed": 5, "incomplete": 0, "incorrect": 0, "skipped": 0, "assisted": true}
+      ],
+      "strictSince": "2026-12-29T08:55:00Z"
+    },
+    "DS-ARRAY-002": {
+      "startedAt": null,
+      "hintLevel": 0,
+      "solutionViewed": false,
+      "attempts": [],
+      "assessments": [
+        {"at": "2026-12-29T10:00:00Z", "outcome": "COMPLETE", "passed": 4, "incomplete": 0, "incorrect": 0, "skipped": 0, "assisted": false}
+      ],
+      "strictSince": null
+    }
+  }
+}

@@ -41,6 +41,14 @@ public record Attempt(
     if (passed < 0 || incomplete < 0 || incorrect < 0 || skipped < 0) {
       throw new IllegalArgumentException("attempt counts must not be negative");
     }
+    requireConsistentCounts(outcome, passed, incomplete, incorrect, skipped);
+  }
+
+  /**
+   * Rejects an outcome its counts contradict (Independent Review 002, F-008). Shared with {@link
+   * AssessmentAttempt}, which carries the same evidence rules.
+   */
+  static void requireConsistentCounts(Outcome outcome, int passed, int incomplete, int incorrect, int skipped) {
     String counts =
         "passed=" + passed + ", incomplete=" + incomplete + ", incorrect=" + incorrect + ", skipped=" + skipped;
     switch (outcome) {
