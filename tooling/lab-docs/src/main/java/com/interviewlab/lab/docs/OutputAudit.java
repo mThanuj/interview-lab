@@ -1,8 +1,10 @@
 package com.interviewlab.lab.docs;
 
+import com.interviewlab.lab.curriculum.integrity.NonPublicHostScanner;
 import com.interviewlab.lab.curriculum.model.Violation;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -29,6 +31,8 @@ import java.util.TreeSet;
  *       searched, whatever its type, because an image can carry a path in its metadata, and each file is
  *       searched in the views {@link SpoilerAudit#views} makes, so a path hidden in an entity, a percent
  *       escape, or a script escape is found too.
+ *   <li>{@code OUTPUT_NON_PUBLIC_HOST}: a file contains a host the repository's own scanner ({@link
+ *       NonPublicHostScanner}) denies; the site may refer to public hosts only ({@link #nonPublicHosts}).
  *   <li>{@code OUTPUT_WITHOUT_PROVENANCE}, {@code PROVENANCE_WITHOUT_OUTPUT}, {@code
  *       OUTPUT_SOURCE_NOT_PUBLISHABLE}, {@code DUPLICATE_PROVENANCE}: the manifest and the output file
  *       list describe the same files, and every source a file names is a page or an image that {@link
@@ -127,6 +131,46 @@ final class OutputAudit {
 
   private static boolean exemptFromProvenance(String file) {
     return file.equals(OutputDirectory.MARKER) || file.equals(SiteWriter.PROVENANCE);
+  }
+
+  /**
+   * Runs the repository's {@link NonPublicHostScanner} over the output (ADR-0006: public hosts only, in
+   * the sources and in the generated site). The scanner reads a directory, so the files are written to a
+   * scratch directory first, one flat file each: the scanner skips directories by name ({@code out},
+   * {@code dist}, {@code target}, ...), and a page's path must not decide whether it is scanned. The
+   * scratch directory is removed. The message names the file and line, never the host.
+   */
+  static List<Violation> nonPublicHosts(Map<String, byte[]> files) throws IOException {
+    Path scratch = Files.createTempDirectory("lab-docs-hosts");
+    try {
+      Map<Path, String> nameOf = new LinkedHashMap<>();
+      int number = 0;
+      for (Map.Entry<String, byte[]> file : new TreeMap<>(files).entrySet()) {
+        Path flat = scratch.resolve("f" + number++);
+        Files.write(flat, file.getValue());
+        nameOf.put(flat, file.getKey());
+      }
+      List<Violation> violations = new ArrayList<>();
+      for (NonPublicHostScanner.Finding finding : NonPublicHostScanner.defaults().scan(scratch)) {
+        violations.add(
+            new Violation(
+                "OUTPUT_NON_PUBLIC_HOST",
+                Path.of(nameOf.get(finding.file())),
+                "line " + finding.lineNumber() + " refers to a non-public host (the repository's host scanner objects): the site may refer to public hosts only, so remove the reference or find the generator step that writes it"));
+      }
+      sort(violations);
+      return List.copyOf(violations);
+    } finally {
+      deleteTree(scratch);
+    }
+  }
+
+  private static void deleteTree(Path directory) throws IOException {
+    try (java.util.stream.Stream<Path> walk = Files.walk(directory)) {
+      for (Path path : walk.sorted(Comparator.reverseOrder()).toList()) {
+        Files.delete(path);
+      }
+    }
   }
 
   /** Everything in the markup, CSS, and script files that would be fetched from elsewhere. */
