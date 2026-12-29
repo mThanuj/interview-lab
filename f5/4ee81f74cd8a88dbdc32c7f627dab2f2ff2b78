@@ -1,0 +1,41 @@
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/BuildOptions.java
+  s_6dd7186eca431a::t_58b655a2b82a01 1-13
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/BuildReport.java
+  s_6dd7186eca431a::t_cef1d4e34398f3 1-23
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/SiteBuilder.java
+  s_6dd7186eca431a::t_2f218654d15eb0 1-238
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/BuildFixture.java
+  s_6dd7186eca431a::t_2718647c4b4a29 1-75
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/GitRepos.java
+  s_6dd7186eca431a::t_cc07923de93bca 1-37
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/SiteBuilderAuditsTest.java
+  s_6dd7186eca431a::t_5ccb9bb067839f 1-265
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/SiteBuilderOutputTest.java
+  s_214096f92b8a31::t_a7895c3ac31a9b 1-254
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/SiteBuilderTest.java
+  s_6dd7186eca431a::t_41aab799f8fc17 1-394
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "f54ee81f74cd8a88dbdc32c7f627dab2f2ff2b78",
+  "prompts": {},
+  "sessions": {
+    "s_214096f92b8a31": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d30b7993-21c1-473a-afff-3e6d289129c0",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    },
+    "s_6dd7186eca431a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a64569b3f1df51737",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
