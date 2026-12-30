@@ -108,12 +108,14 @@ class SiteWriterTest {
     SiteWriter.Plan plan = SiteWriter.plan(Assembling.assemble(repo), repo.root(), search());
     Map<String, byte[]> files = new TreeMap<>(plan.files());
     files.put("assets/added-by-a-caller.txt", "ADDED".getBytes(StandardCharsets.UTF_8));
+    files.put("zzzzzzzz-added-last.txt", "LAST".getBytes(StandardCharsets.UTF_8));
     files.remove("sitemap.html");
     SiteWriter.write(new SiteWriter.Plan(files, plan.manifest()), target(repo), NioFileOps.INSTANCE);
     List<String> written = new ArrayList<>(filesOf(out));
     written.remove(OutputDirectory.MARKER);
     assertThat(written).containsExactlyElementsOf(files.keySet());
     assertThat(Files.readString(out.resolve("assets/added-by-a-caller.txt"))).isEqualTo("ADDED");
+    assertThat(Files.readString(out.resolve("zzzzzzzz-added-last.txt"))).isEqualTo("LAST");
     assertThat(out.resolve(OutputDirectory.MARKER)).isRegularFile();
   }
 

@@ -205,7 +205,7 @@ class SiteBuilderOutputTest {
     assertThat(fixture.build(out).violations()).isEmpty();
   }
 
-  @Test
+  @RepeatedTest(20)
   void buildsForDifferentOutputsDoNotBlockEachOther() throws Exception {
     BlockingOps blocking = new BlockingOps();
     ExecutorService pool = Executors.newSingleThreadExecutor();

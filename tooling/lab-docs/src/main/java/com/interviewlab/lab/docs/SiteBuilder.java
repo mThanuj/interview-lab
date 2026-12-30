@@ -256,7 +256,7 @@ public final class SiteBuilder {
   }
 
   /** By file (a repository file as its repository path, an output file as its path in the site), then code, then message. */
-  private static Comparator<Violation> order(Path root) {
+  static Comparator<Violation> order(Path root) {
     return Comparator.comparing((Violation v) -> slashed(root, v.file())).thenComparing(Violation::code).thenComparing(Violation::message);
   }
 

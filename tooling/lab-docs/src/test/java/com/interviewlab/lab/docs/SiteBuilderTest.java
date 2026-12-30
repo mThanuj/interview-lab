@@ -7,6 +7,7 @@ import com.interviewlab.lab.curriculum.model.Violation;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
@@ -127,6 +128,20 @@ class SiteBuilderTest {
   }
 
   @Test
+  void aRepositoryFileAndAnOutputFileAreOrderedByThePathTheReaderSeesNotByTheAbsoluteOne() throws Exception {
+    // a violation's file is a repository file (absolute) or a file of the site (relative): both are
+    // ordered as the paths shown, so the order cannot depend on where the checkout is
+    List<Violation> found = new ArrayList<>(List.of(
+        new Violation("B_CODE", fixture.root.resolve("docs/z.md"), "m"),
+        new Violation("A_CODE", Path.of("assets/a.js"), "m"),
+        new Violation("A_CODE", fixture.root.resolve("README.md"), "z-message"),
+        new Violation("A_CODE", fixture.root.resolve("README.md"), "a-message")));
+    found.sort(SiteBuilder.order(fixture.root));
+    assertThat(found).extracting(v -> v.file().isAbsolute() ? fixture.root.relativize(v.file()).toString() : v.file().toString()).containsExactly("README.md", "README.md", "assets/a.js", "docs/z.md");
+    assertThat(found).extracting(Violation::message).containsExactly("a-message", "z-message", "m", "m");
+  }
+
+  @Test
   void theViolationOrderDoesNotDependOnWhereTheCheckoutIs() throws Exception {
     fixture.write("docs/z.md", "# Z\n\n[x](missing.md)\n");
     fixture.write("docs/a.md", "# A\n\n`lab zap` and [y](gone.md)\n");
@@ -166,6 +181,16 @@ class SiteBuilderTest {
     fixture.write("docs/reviews/r.md", "# R\n\n" + mac("carol") + "\n");
     BuildReport report = SiteBuilder.build(fixture.root, out, BuildFixture.COMMANDS);
     assertThat(report.violations()).extracting(Violation::code).containsExactly("DEVELOPER_PATH");
+    assertThat(out).doesNotExist();
+  }
+
+  @Test
+  void aFileNameThatCannotBeAPageAddressIsReportedBySelectionWithTheFileItself() throws Exception {
+    fixture.write("docs/has space.md", "# Spaces\n");
+    BuildReport report = fixture.check();
+    assertThat(report.violations()).extracting(Violation::code).containsExactly("UNSAFE_PAGE_PATH");
+    assertThat(report.violations().get(0).file()).isEqualTo(fixture.root.resolve("docs/has space.md"));
+    assertThat(fixture.build(out).violations()).isEqualTo(report.violations());
     assertThat(out).doesNotExist();
   }
 
@@ -248,6 +273,22 @@ class SiteBuilderTest {
   }
 
   @Test
+  void anImageInTheHintsDirectoryOfAUnitThatIsLeftOutIsNotCopiedAndTheLinkToItIsAProblem() throws Exception {
+    // the same rule as for the hint files, applied to the pages' images: the unit.yaml is not tracked,
+    // so the unit is left out, but the hints directory it declares is still off limits to every page
+    String unit = "curriculum/010-d/010-foundation/010-a/010-s/030-u/";
+    fixture.repo.unit("U-3", "010-d/010-foundation/010-a/010-s/030-u", "tips/");
+    fixture.repo.write(unit + "tips/pic.png", "PNG-OF-A-TIP");
+    GitRepos.add(fixture.root, unit + "README.md", unit + "tips/pic.png");
+    fixture.write("docs/a.md", "# A\n\n![a tip](../" + unit + "tips/pic.png)\n");
+    BuildReport report = fixture.check();
+    assertThat(report.violations()).extracting(Violation::code).containsExactly("ASSET_EXCLUDED");
+    assertThat(report.violations().get(0).file()).isEqualTo(fixture.root.resolve("docs/a.md"));
+    assertThat(fixture.build(out).violations()).isEqualTo(report.violations());
+    assertThat(out).doesNotExist();
+  }
+
+  @Test
   void gitInAPlainDirectoryExplainsTheWorkingTreeOptionAndTheWorkingTreeWorks() throws Exception {
     Path plain = tmp.resolve("plain");
     RepoFixture.create(plain);
@@ -267,6 +308,15 @@ class SiteBuilderTest {
       assertThatThrownBy(() -> SiteBuilder.build(fixture.root, unsafe, BuildFixture.COMMANDS)).as(unsafe.toString()).isInstanceOf(UnsafeOutputException.class);
     }
     assertThat(TestTrees.describe(fixture.root).stream().filter(l -> !l.startsWith(".git")).toList()).isEqualTo(before);
+  }
+
+  @Test
+  void theOutputIsJudgedBeforeAnythingIsReadSoAnUnsafeOneIsReportedEvenWhereGitCannotBeAsked() throws Exception {
+    Path plain = tmp.resolve("plain");
+    RepoFixture.create(plain);
+    assertThatThrownBy(() -> SiteBuilder.build(plain, plain, BuildFixture.COMMANDS)).isInstanceOf(UnsafeOutputException.class);
+    assertThatThrownBy(() -> SiteBuilder.build(plain, plain.resolve("docs"), BuildFixture.COMMANDS)).isInstanceOf(UnsafeOutputException.class);
+    assertThat(TestTrees.names(plain)).containsExactly("README.md");
   }
 
   @Test
@@ -357,6 +407,13 @@ class SiteBuilderTest {
     assertThat(expected).hasSize(4);
     assertThat(SiteBuilder.unitPagePaths(other.root, BuildOptions.DEFAULT)).isEqualTo(expected);
     assertThat(SiteBuilder.unitPagePaths(other.root, BuildOptions.DEFAULT)).startsWith(UNIT_DIR + "README.md", "curriculum/010-d/010-foundation/010-a/010-s/020-u/README.md");
+  }
+
+  @Test
+  void aUnitOutsideTheNumberedLayoutComesLastEvenThoughItsPathSortsFirst() throws Exception {
+    UnitYaml.of("U-ODD").into(fixture.repo, "-odd");
+    GitRepos.addAll(fixture.root);
+    assertThat(SiteBuilder.unitPagePaths(fixture.root, BuildOptions.DEFAULT)).containsExactly(UNIT_DIR + "README.md", "curriculum/010-d/010-foundation/010-a/010-s/020-u/README.md", "curriculum/-odd/README.md");
   }
 
   @Test
