@@ -1,0 +1,13 @@
+# Hidden defective variants for grading a learner's OWN tests of DS-ARRAY-002 (ADR-0014). Never
+# published (D-064). `breaks` is what a learner whose tests missed the defect is told, in words.
+schemaVersion: 1
+unit: DS-ARRAY-002
+defects:
+  - id: GD-DS-ARRAY-002-01
+    breaks: "prefixSums gives wrong running totals instead of failing when a prefix does not fit in an int"
+  - id: GD-DS-ARRAY-002-02
+    breaks: "prefixSums overwrites the array it was given with the sums and hands that same array back, not a new one"
+  - id: GD-DS-ARRAY-002-03
+    breaks: "transpose accepts a jagged matrix when the row that differs is the third row or a later one"
+  - id: GD-DS-ARRAY-002-04
+    breaks: "transpose hands back the input's own row, not a new row, for a matrix with one row and one column"

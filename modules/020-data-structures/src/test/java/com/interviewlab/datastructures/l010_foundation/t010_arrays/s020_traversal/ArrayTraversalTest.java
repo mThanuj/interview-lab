@@ -117,10 +117,19 @@ class ArrayTraversalTest {
 
   @Test
   void transposeOfEmptyMatrixOrMatrixWithNoColumnsIsAnEmptyArray() {
-    assertThat(ArrayTraversal.transpose(new int[0][])).isEmpty();
-    assertThat(ArrayTraversal.transpose(new int[][] {{}})).isEmpty();
-    assertThat(ArrayTraversal.transpose(new int[][] {{}, {}})).isEmpty();
-    assertThat(ArrayTraversal.transpose(new int[][] {{}, {}, {}})).isEmpty();
+    assertHasNoRows(ArrayTraversal.transpose(new int[0][]));
+    assertHasNoRows(ArrayTraversal.transpose(new int[][] {{}}));
+    assertHasNoRows(ArrayTraversal.transpose(new int[][] {{}, {}}));
+    assertHasNoRows(ArrayTraversal.transpose(new int[][] {{}, {}, {}}));
+  }
+
+  /**
+   * AssertJ's {@code isEmpty()} also accepts a 2D array whose rows are all empty, such as {@code
+   * new int[3][0]}, so "an empty array" is checked as "no rows at all".
+   */
+  private static void assertHasNoRows(int[][] result) {
+    assertThat(result).isNotNull();
+    assertThat(result.length).as("number of rows of %s", java.util.Arrays.deepToString(result)).isZero();
   }
 
   @Test
@@ -168,6 +177,10 @@ class ArrayTraversalTest {
     assertThatThrownBy(() -> ArrayTraversal.transpose(new int[][] {{1, 2}, {3, 4}, {5, 6}, {7, 8, 9}}))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessage("matrix is not rectangular: row 3 has length 3, expected 2");
+    // several rows differ from row 0: the first of them is the one reported, not the last
+    assertThatThrownBy(() -> ArrayTraversal.transpose(new int[][] {{1, 2}, {3}, {4, 5, 6}, {7}}))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage("matrix is not rectangular: row 1 has length 1, expected 2");
   }
 
   @Test

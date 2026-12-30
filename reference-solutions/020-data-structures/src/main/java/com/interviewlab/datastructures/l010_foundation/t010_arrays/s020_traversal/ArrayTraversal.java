@@ -9,6 +9,11 @@ import java.util.Objects;
  * element is an exact prefix sum, so every addition is checked with {@link Math#addExact}. {@code
  * transpose} is O(rows x cols) time and space; null and rectangularity checks run first so a bad
  * matrix fails before any copying.
+ *
+ * <p>The {@code columns == 0} guard of {@code transpose} is optional: {@code new int[0][rows]} is
+ * already an array with no rows. It is kept so that the special case is visible, and a mutation test
+ * that removes it is an equivalent mutant (see {@code verification.yaml}). Transposing in place is
+ * possible only for a square matrix, and this contract asks for a new matrix.
  */
 public final class ArrayTraversal {
 
