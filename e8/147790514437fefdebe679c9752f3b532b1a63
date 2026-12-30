@@ -1,0 +1,25 @@
+tooling/lab-docs/src/main/java/com/interviewlab/lab/docs/SiteBuilder.java
+  s_6dd7186eca431a::t_3866a7ae44e1a8 259
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/SiteBuilderOutputTest.java
+  s_6dd7186eca431a::t_35b1b11f978c69 208
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/SiteBuilderTest.java
+  s_6dd7186eca431a::t_1b0dfd53efaa39 10,130-143,187-196,275-290,313-321,412-418
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/SiteWriterTest.java
+  s_6dd7186eca431a::t_b9794e27d1181b 111,118
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "e8147790514437fefdebe679c9752f3b532b1a63",
+  "prompts": {},
+  "sessions": {
+    "s_6dd7186eca431a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a64569b3f1df51737",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
