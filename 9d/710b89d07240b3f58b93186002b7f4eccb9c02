@@ -1,0 +1,14 @@
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/OutputAuditHostsTest.java
+  h_2d5efb96d9194b 61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "9d710b89d07240b3f58b93186002b7f4eccb9c02",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
