@@ -1,0 +1,25 @@
+docs/curriculum/blueprint/BLUEPRINT.md
+  s_214096f92b8a31::t_32a474aa44dc6d 64,288,342
+docs/planning/ACCELERATED_PLAN.md
+  s_214096f92b8a31::t_52fa9e54fb54fe 72-73,78,178
+docs/planning/DECISION_LOG.md
+  s_214096f92b8a31::t_dd91f515f3bcb9 83-87,91
+docs/planning/PROGRESS.md
+  s_214096f92b8a31::t_a46f10e2d8c641 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "37f7c354f3d84bf750fc7bbf7ae0966c867b0ba4",
+  "prompts": {},
+  "sessions": {
+    "s_214096f92b8a31": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d30b7993-21c1-473a-afff-3e6d289129c0",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
