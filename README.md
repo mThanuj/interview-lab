@@ -2,7 +2,9 @@
 
 A repository-first Java learning environment for software engineering and interview preparation. Everything you need is in this repository: lessons, starter code, provided tests, hints, and reference solutions.
 
-**Status:** Phases 0 to 3 are approved: build foundation, curriculum infrastructure, and one verified vertical slice (arrays: `DS-ARRAY-001`, `DS-ARRAY-002`). Phase 4 (learning CLI and progress store) is built and awaiting review. See `docs/planning/PROGRESS.md` for current evidence and `docs/planning/KNOWN_LIMITATIONS.md` for what is not yet verified.
+**Status (2026-12-30):** early and under active development. Phases 0 to 4 are approved: build foundation, curriculum infrastructure, one verified vertical slice, and the learning CLI with its local progress store. Phase 5 (the documentation portal) is in progress under milestone M1, which also covers the verification gate (property tests, mutation testing, graded learner tests, strict-mode assessments) and the curriculum blueprint. The owner's interim M1 review confirmed progress but is not M1 acceptance, so no further curriculum units are being merged until M1 is approved.
+
+**What exists today:** only two curriculum units, both on arrays (`DS-ARRAY-001`, `DS-ARRAY-002`). They have the full verification standard applied, with reference solutions, negative controls, and mutation testing in CI. Everything else in the blueprint is planned, not built. The Windows wrapper (`lab.cmd`) has not been verified on Windows. See `docs/planning/PROGRESS.md` for the current evidence and `docs/planning/KNOWN_LIMITATIONS.md` for what is not yet verified.
 
 ## Requirements
 
@@ -47,6 +49,7 @@ On the unmodified starters it fails by design, and every failure is `NotImplemen
 ./lab verify DS-ARRAY-001       # the full check that decides completion
 ./lab verify --stress DS-ARRAY-001   # large inputs; never changes completion
 ./lab solution DS-ARRAY-001     # asks first; marks the unit assisted
+./lab assess DS-ARRAY-001       # sit the unit's assessment unaided (strict mode); --end leaves it
 ./lab status DS-ARRAY-001       # your attempts and revision date
 ./lab due                       # completed units due for revision
 ./lab doctor                    # JDK, Maven Wrapper, curriculum, progress file
@@ -69,7 +72,7 @@ docs/                planning, testing, curriculum, review reports, architecture
 .github/             CI workflows (public GitHub Actions only)
 ```
 
-The documentation portal is added in a later phase. See `docs/planning/IMPLEMENTATION_PLAN.md`.
+The documentation portal is being built in Phase 5 and is not complete yet. See `docs/planning/IMPLEMENTATION_PLAN.md` and `docs/planning/PHASE_5_PLAN.md`.
 
 ## Public dependencies only
 
