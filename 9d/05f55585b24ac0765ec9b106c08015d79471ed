@@ -1,0 +1,19 @@
+cli/lab-cli/src/test/java/com/interviewlab/lab/cli/DocsCommandTest.java
+  s_6dd7186eca431a::t_c96fdc32308e87 21,35,71-93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "9d05f55585b24ac0765ec9b106c08015d79471ed",
+  "prompts": {},
+  "sessions": {
+    "s_6dd7186eca431a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a64569b3f1df51737",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
