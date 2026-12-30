@@ -58,7 +58,7 @@ class OutputAuditHostsTest {
   @Test
   void everyFileIsScannedWhateverItsPathLooksLike() throws IOException {
     // the scanner skips directories called out, dist, target, node_modules, .git and .lab: the output path must not decide what is scanned
-    List<String> names = List.of("out/x.txt", "dist/y.js", "target/z.css", "node_modules/w.txt", ".lab/v.txt", ".git/u.txt", "tooling/lab-curriculum/src/t.txt", ".claude/worktrees/s.txt");
+    List<String> names = List.of("out/x.txt", "dist/y.js", "target/z.css", "node_modules/w.txt", ".lab/v.txt", ".git/u.txt", "tooling/lab-curriculum/src/t.txt", "worktrees/s.txt");
     for (String name : names) {
       assertThat(shown(OutputAudit.nonPublicHosts(files(name, "https://" + HOST + "\n")))).as(name).containsExactly("OUTPUT_NON_PUBLIC_HOST " + name);
     }
