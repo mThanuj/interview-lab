@@ -90,7 +90,11 @@ jobs:
       - name: A seeded defect is found by a property, minimised and reproducible (ADR-0014)
         run: tooling/scripts/property-check.sh 020-data-structures
       - name: A learner's own tests are graded against hidden defects (ADR-0014)
-        run: tooling/scripts/graded-tests-check.sh
+        run: |
+          set -e
+          for unit in DS-ARRAY-001 DS-ARRAY-002; do
+            tooling/scripts/graded-tests-check.sh "$unit"
+          done
       - name: Assessments are run unaided and never by a learning profile
         run: |
           set -e

@@ -47,7 +47,7 @@ JDK 25 is required; set `JAVA_HOME` to it. Use the Maven Wrapper from the reposi
 | Controls killed by the completion check | `tooling/scripts/negative-controls.sh <module> learner-verify` |
 | The learner CLI with real Maven | `tooling/scripts/cli-check.sh` |
 | A seeded defect is found by a property, minimised and reproducible | `tooling/scripts/property-check.sh <module>` |
-| Grading a learner's own tests against hidden defects | `tooling/scripts/graded-tests.sh <module> <unit-id>`, checked by `tooling/scripts/graded-tests-check.sh` |
+| Grading a learner's own tests against hidden defects | `tooling/scripts/graded-tests.sh <module> <unit-id>`, checked by `tooling/scripts/graded-tests-check.sh [unit-id]` (each unit with graded defects) |
 | Assessments run unaided and never by a learning profile | `tooling/scripts/assessment-check.sh <module> [--with-fixture]` |
 | Mutation score against each unit's threshold (PIT needs a loopback socket, so CI runs it) | `tooling/scripts/mutation-check.sh <module>` |
 | The curriculum blueprint | `tooling/scripts/blueprint-check.sh` (`--self-test` first) |
