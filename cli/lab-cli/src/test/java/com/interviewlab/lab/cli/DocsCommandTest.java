@@ -18,6 +18,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
@@ -31,6 +32,7 @@ import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
@@ -64,6 +66,29 @@ class DocsCommandTest {
     write(UNIT + "hints/1.md", "# Hint\n\nzanzibarquux is the trick, and hintOnlyHelper does it.\n");
     git("init", "-q");
     git("add", "-A");
+  }
+
+  /**
+   * A process outside the test (the machine's own tooling that watches git commands) can still be writing
+   * into {@code .git} when the framework deletes the temporary directory, and one late file fails a test
+   * whose assertions all passed. So everything under the directory is deleted here first, again until it is gone.
+   */
+  @AfterEach
+  void removeTheFixtureBeforeTheFrameworkDoes() throws Exception {
+    for (int attempt = 0; attempt < 40 && hasChildren(tmp); attempt++) {
+      try (Stream<Path> walk = Files.walk(tmp)) {
+        walk.filter(p -> !p.equals(tmp)).sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
+      }
+      if (hasChildren(tmp)) {
+        Thread.sleep(50);
+      }
+    }
+  }
+
+  private static boolean hasChildren(Path dir) throws IOException {
+    try (Stream<Path> children = Files.list(dir)) {
+      return children.findAny().isPresent();
+    }
   }
 
   // ---- helpers
