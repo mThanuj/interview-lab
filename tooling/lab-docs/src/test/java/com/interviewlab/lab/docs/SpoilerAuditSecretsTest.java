@@ -115,6 +115,71 @@ class SpoilerAuditSecretsTest {
     assertThat(collect(repo).secrets()).containsExactly(secret("stays", UNIT + "/hints/2.md:1"));
   }
 
+  // ---- the extension point: assessment answer keys under reference-solutions/<module>/assessments/ (D-064)
+
+  private static final String KEY = "reference-solutions/m/assessments/U-1.md";
+
+  @Test
+  void everyLineOfAnAssessmentAnswerKeyIsASecretWithItsFileAndLine() throws IOException {
+    RepoFixture repo = repo("hints/");
+    repo.write(KEY, "# Answer key for U-1\n\nThe correct answer explains the half-open range.\n");
+    assertThat(collect(repo).secrets())
+        .containsExactlyInAnyOrder(
+            secret("# Answer key for U-1", KEY + ":1"), secret("The correct answer explains the half-open range.", KEY + ":3"));
+  }
+
+  @Test
+  void answerKeysOfEveryModuleAndAtAnyDepthCountButOtherReferenceSolutionFilesDoNot() throws IOException {
+    RepoFixture repo = repo("hints/");
+    repo.write("reference-solutions/other-module/assessments/U-9.md", "key line of another module\n");
+    repo.write("reference-solutions/m/assessments/extra/deep.md", "key line one level down\n");
+    repo.write("reference-solutions/m/notes/readme.md", "a note that is not an answer key\n");
+    repo.write("reference-solutions/assessments/U-3.md", "not under a module directory\n");
+    repo.write("docs/assessments/U-4.md", "an assessments directory outside reference-solutions\n");
+    assertThat(collect(repo).secrets())
+        .containsExactlyInAnyOrder(
+            secret("key line of another module", "reference-solutions/other-module/assessments/U-9.md:1"),
+            secret("key line one level down", "reference-solutions/m/assessments/extra/deep.md:1"));
+  }
+
+  @Test
+  void theDirectoryNamesAreMatchedWithoutRegardToCase() throws IOException {
+    RepoFixture repo = repo("hints/");
+    repo.write("Reference-Solutions/m/Assessments/U-1.md", "key line in odd case\n");
+    assertThat(collect(repo).secrets()).containsExactly(secret("key line in odd case", "Reference-Solutions/m/Assessments/U-1.md:1"));
+  }
+
+  @Test
+  void anAnswerKeyThatIsBinaryMissingOrUntrackedContributesNothing() throws IOException {
+    RepoFixture repo = repo("hints/");
+    repo.write("reference-solutions/m/assessments/bin.md", "text\0binary");
+    repo.write("reference-solutions/m/assessments/gone.md", "will be deleted");
+    Files.delete(repo.root().resolve("reference-solutions/m/assessments/gone.md"));
+    repo.untracked("reference-solutions/m/assessments/untracked.md", "an untracked key line");
+    assertThat(collect(repo).secrets()).isEmpty();
+  }
+
+  @Test
+  void anAnswerKeyLineThatAPublishedPageAlsoSaysIsDroppedFromTheActiveSecrets() throws IOException {
+    RepoFixture repo = repo("hints/");
+    repo.write("docs/a.md", "# A\n\nThe answer mentions the half-open range convention.\n");
+    repo.write(KEY, "The answer mentions the half-open range convention.\nOnly the key says this distinctive sentence.\n");
+    SpoilerAuditSecrets.Collected collected = collect(repo);
+    assertThat(collected.secrets()).hasSize(2);
+    assertThat(SpoilerAudit.activeSecrets(collected.secrets(), collected.publishedSourceTexts()).values()).containsExactly(KEY + ":2");
+  }
+
+  @Test
+  void anAnswerKeyLineInTheOutputIsFoundAndNamesTheKeyFile() throws IOException {
+    RepoFixture repo = repo("hints/");
+    repo.write(KEY, "Only the key says this distinctive sentence.\n");
+    SpoilerAuditSecrets.Collected collected = collect(repo);
+    java.util.Map<String, byte[]> output = java.util.Map.of("docs/a.html", "<p>only the KEY says this distinctive sentence</p>".getBytes(StandardCharsets.UTF_8));
+    List<com.interviewlab.lab.curriculum.model.Violation> found = SpoilerAudit.audit(output, collected.secrets(), collected.publishedSourceTexts(), collected.visiblePaths());
+    assertThat(found).extracting(com.interviewlab.lab.curriculum.model.Violation::code).containsExactly("SPOILER_IN_OUTPUT");
+    assertThat(found.get(0).message()).contains(KEY + ":1").doesNotContain("distinctive sentence");
+  }
+
   @Test
   void thePublishedSourcesArePagesAndUnitMetadataAndNothingElse() throws IOException {
     RepoFixture repo = repo("hints/");

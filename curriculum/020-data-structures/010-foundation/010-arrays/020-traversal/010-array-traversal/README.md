@@ -52,11 +52,11 @@ From the repository root:
 Quick check while you work, then the full check, which decides whether the exercise is complete:
 
 ```bash
-./mvnw -P learner-quick -pl modules/020-data-structures -am verify
-./mvnw -P learner-verify -pl modules/020-data-structures -am verify
+./lab test DS-ARRAY-002
+./lab verify DS-ARRAY-002
 ```
 
-A `Not implemented yet` failure means the method is still a starter. Any other failure means the contract is not yet met; the failure names the input that broke it. Large inputs are checked separately with `-P learner-stress`.
+A `Not implemented yet` failure means the method is still a starter. Any other failure means the contract is not yet met; the failure names the input that broke it. Large inputs are checked separately with `./lab verify --stress DS-ARRAY-002`.
 
 ## Time and space
 

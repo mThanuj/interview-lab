@@ -415,6 +415,60 @@ class DocChecksTest {
     assertThat(codes(check("curriculum/d/u/README.md", "# T\n\n```text\n" + OBSOLETE + "\n```\n"))).containsExactly("OBSOLETE_LEARNER_COMMAND");
   }
 
+  // ---- MULTIPLE_TITLES (a page has exactly one level-1 heading: the one h1 of the page)
+
+  @Test
+  void aSecondLevelOneHeadingIsReportedAtItsLine() {
+    List<Violation> found = check("docs/a.md", "# First\n\ntext\n\n# Second\n\nmore\n");
+    assertThat(codes(found)).containsExactly("MULTIPLE_TITLES");
+    assertThat(found.get(0).message()).contains("line 5").contains("exactly one").contains("## ");
+    assertThat(found.get(0).file()).isEqualTo(ROOT.resolve("docs/a.md"));
+  }
+
+  @Test
+  void everyLevelOneHeadingAfterTheFirstIsReportedOnce() {
+    List<Violation> found = check("docs/a.md", "# One\n\n# Two\n\n# Three\n");
+    assertThat(codes(found)).containsExactly("MULTIPLE_TITLES", "MULTIPLE_TITLES");
+    assertThat(found.get(0).message()).contains("line 3");
+    assertThat(found.get(1).message()).contains("line 5");
+  }
+
+  @Test
+  void aSetextLevelOneHeadingIsAnH1Too() {
+    assertThat(codes(check("docs/a.md", "# ATX\n\ntext\n\nSetext\n======\n"))).containsExactly("MULTIPLE_TITLES");
+    assertThat(codes(check("docs/a.md", "First\n=====\n\nSecond\n======\n"))).containsExactly("MULTIPLE_TITLES");
+  }
+
+  @Test
+  void aLevelOneHeadingInAQuoteOrAListIsStillAnH1() {
+    assertThat(codes(check("docs/a.md", "# T\n\n> # Quoted\n"))).containsExactly("MULTIPLE_TITLES");
+    assertThat(codes(check("docs/a.md", "# T\n\n- # In a list\n"))).containsExactly("MULTIPLE_TITLES");
+  }
+
+  @Test
+  void lowerLevelsAndLookalikesAreNotTitles() {
+    String md = "# T\n\n## A\n\n### B\n\n#hashtag\n\n####### seven\n\ntext # not at the start\n\n    # indented code\n\n```bash\n# a comment\n```\n\n<h1>raw html is escaped, never an h1</h1>\n";
+    assertThat(check("docs/a.md", md)).isEmpty();
+  }
+
+  @Test
+  void aPageWithNoLevelOneHeadingIsTheRenderersFindingNotThisRules() {
+    assertThat(check("docs/a.md", "## Only a second level\n")).isEmpty();
+  }
+
+  @Test
+  void theRuleAppliesToEveryPublishedPageIncludingRecords() {
+    publishedPages()
+        .forEach(
+            page -> assertThat(codes(check(page, "# A\n\n# B\n"))).as(page).containsExactly("MULTIPLE_TITLES"));
+  }
+
+  @Test
+  void aCodeSpanInAnExtraTitleIsStillCheckedByTheOtherRules() {
+    List<Violation> found = check("docs/a.md", "# A\n\n# B `modules/m/Nope.java`\n");
+    assertThat(codes(found)).containsExactly("MISSING_REPO_PATH", "MULTIPLE_TITLES");
+  }
+
   // ---- order, files, and the exact rule list
 
   @Test

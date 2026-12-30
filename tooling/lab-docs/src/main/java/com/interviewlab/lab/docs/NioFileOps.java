@@ -10,9 +10,9 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
 
 /** The real file system. */
-final class NioFileOps implements FileOps {
+public final class NioFileOps implements FileOps {
 
-  static final NioFileOps INSTANCE = new NioFileOps();
+  public static final NioFileOps INSTANCE = new NioFileOps();
 
   private NioFileOps() {}
 

@@ -47,6 +47,10 @@ import org.commonmark.parser.Parser;
  *       code block that selects a learner profile together with a module ({@code -P learner-...} and
  *       {@code -pl modules/...}). That verifies every exercise of the module, which learners do not do
  *       (ADR-0011); they use {@code ./lab}.
+ *   <li>{@code MULTIPLE_TITLES}: a level-1 heading after the first one. The renderer turns every level-1
+ *       heading (written with {@code #} or underlined, in a quote or a list too) into an {@code <h1>}, and
+ *       a page has exactly one, which is its title; a page with none is the renderer's {@code
+ *       MISSING_TITLE}. Each extra heading is reported at its line.
  * </ul>
  *
  * <p>The first two checks do not apply to {@code docs/planning/} and {@code docs/reviews/}: those are
@@ -128,9 +132,6 @@ final class DocChecks {
       }
       boolean records = EXEMPT_FROM_PATH_AND_COMMAND_CHECKS.stream().anyMatch(page::startsWith);
       boolean learnerFacing = page.startsWith("curriculum/");
-      if (records && !learnerFacing) {
-        continue;
-      }
       Node document = PARSER.parse(markdown);
       document.accept(new PageVisitor(page, markdown, tracked, labCommands, !records, learnerFacing, found));
     }
@@ -183,6 +184,7 @@ final class DocChecks {
     private final boolean checkPathsAndCommands;
     private final boolean checkLearnerCommands;
     private final List<Finding> found;
+    private int titles;
 
     PageVisitor(String page, String markdown, TrackedFiles tracked, Set<String> labCommands, boolean checkPathsAndCommands, boolean checkLearnerCommands, List<Finding> found) {
       this.page = page;
@@ -192,6 +194,15 @@ final class DocChecks {
       this.checkPathsAndCommands = checkPathsAndCommands;
       this.checkLearnerCommands = checkLearnerCommands;
       this.found = found;
+    }
+
+    @Override
+    public void visit(org.commonmark.node.Heading heading) {
+      if (heading.getLevel() == 1 && ++titles > 1) {
+        int line = lineOf(heading);
+        add("MULTIPLE_TITLES", line, "line " + line + " is a second level-1 heading, but a page has exactly one, its title: make it a level-2 heading (## ) or lower");
+      }
+      visitChildren(heading);
     }
 
     @Override
