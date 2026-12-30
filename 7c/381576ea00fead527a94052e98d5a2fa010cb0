@@ -1,0 +1,21 @@
+curriculum/020-data-structures/010-foundation/010-arrays/010-fundamentals/010-array-basics/unit.yaml
+  s_fa85c65812023f::t_46fe28c3f3a47f 39
+curriculum/020-data-structures/010-foundation/010-arrays/020-traversal/010-array-traversal/unit.yaml
+  s_fa85c65812023f::t_036b848b3e877f 41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "7c381576ea00fead527a94052e98d5a2fa010cb0",
+  "prompts": {},
+  "sessions": {
+    "s_fa85c65812023f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a097bf87b93db2bf7",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
