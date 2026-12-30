@@ -69,13 +69,13 @@ M0  plan approved
  v
 M1  owner review (Phase 5 + gate + blueprint)  -- required before any new unit is merged (Review 007)
  |
- +-- Day 2 content: DS, ALG, PS, JF            +-- WS-4: Phase 6 CLI commands
- +-- Day 3 content: CONC (needs harness C0), LLD, JI, TEST (needs G7)
+ +-- Day 2 content: DS, AL, PS, JF             +-- WS-4: Phase 6 CLI commands
+ +-- Day 3 content: CC (needs harness C0), LLD, JI, TS (needs G7)
  |                                             +-- WS-4: interview engine
  v
 M2  owner review of Days 2-3 (asynchronous; Day 4 continues)
  |
- +-- Day 4 content: DB, NET, HLD, DIST (needs simulator D0), BE (needs Spring probe), OPS
+ +-- Day 4 content: DB, NET, HLD, DIST (needs simulator D0), BE (needs Spring probe), DEV
  |                                             +-- WS-6: capstone spec, question banks
  v
 Day 5: capstone, interview content, learning-management stretch, integration, comprehensive verification
@@ -175,7 +175,7 @@ Every existing count (lab-support 1, lab-verify 135, lab-curriculum 167, lab-pro
 
 - **Ownership is exclusive** (section 5). A stream that needs a change in a file it does not own asks WS-0, which makes it on `main` and tells the streams to start their next batch from it.
 - **One worktree per batch**, branched from the latest `main`, named `ws/<stream>/<batch>`, and removed after the merge. Streams never rebase or force-push; WS-0 merges with `--no-ff` and pushes only after the integration build passes.
-- **Reserved namespaces:** unit IDs per domain prefix (`DS-`, `ALG-`, `PS-`, `JF-`, `JI-`, `TEST-`, `CONC-`, `LLD-`, `DB-`, `NET-`, `HLD-`, `DIST-`, `BE-`, `OPS-`, `CAP-`), directory order numbers, and Java packages are all assigned in the blueprint, so two streams cannot pick the same one.
+- **Reserved namespaces:** unit IDs per domain prefix (`DS-`, `AL-`, `PS-`, `JF-`, `JI-`, `TS-`, `CC-`, `LLD-`, `DB-`, `NET-`, `HLD-`, `DIST-`, `BE-`, `DEV-`, `CAP-`; the codes the loader accepts, D-080), directory order numbers, and Java packages are all assigned in the blueprint, so two streams cannot pick the same one.
 - **Per-domain coverage files** (`docs/curriculum/coverage/<domain>.md`), linked from `COVERAGE_MATRIX.md`, so the per-unit rows never collide. This is a small document restructure, recorded as a decision.
 - **Freeze after M1:** the metadata schema and the verification infrastructure do not change during content days except for a tested bug fix made by WS-0, so the target does not move under the streams.
 - **Build contention:** streams run only their own module's tests while authoring; the full chain runs at integration checkpoints on `main`.

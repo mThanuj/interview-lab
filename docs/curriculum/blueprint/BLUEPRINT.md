@@ -61,7 +61,7 @@ An ID is `<PREFIX>-<TOPIC>-<NNN>`, for example `DS-DYNARRAY-001`. The prefix bel
 | `060-testing` | `TS` | `140-devops` | `DEV` |
 | `070-concurrency` | `CC` | `080-low-level-design` | `LLD` |
 
-The capstone unit uses `CAP`. The accelerated plan's section 8 names the prefixes `ALG`, `TEST`, `CONC`, and `OPS`; the blueprint uses `AL`, `TS`, `CC`, and `DEV` instead, because those are the codes ADR-0007, `curriculum/README.md`, and the loader (`CurriculumValidator.ID`) already enforce, and a unit with another prefix would fail `INVALID_ID`. `CAP` is not accepted by the loader yet; see section 10.
+The capstone unit uses `CAP`. The accelerated plan's section 8 names the prefixes `ALG`, `TEST`, `CONC`, and `OPS`; the blueprint uses `AL`, `TS`, `CC`, and `DEV` instead, because those are the codes ADR-0007, `curriculum/README.md`, and the loader (`CurriculumValidator.ID`) already enforce, and a unit with another prefix would fail `INVALID_ID`. `CAP` is accepted by the loader and listed in `curriculum/README.md` (D-080); `blueprint-check.sh --strict-loader` runs in CI.
 
 ### 4.2 Directories, levels, and order
 
@@ -285,7 +285,7 @@ The 31 stretch units are built only if the budget allows, after the core is merg
 
 Where the blueprint is not a direct copy of section 4 of the accelerated plan, with the reason:
 
-1. **ID prefixes** are `AL`, `TS`, `CC`, `DEV` (what ADR-0007, `curriculum/README.md`, and the loader enforce), not `ALG`, `TEST`, `CONC`, `OPS`. The capstone is `CAP`, which needs a loader change (section 10).
+1. **ID prefixes** are `AL`, `TS`, `CC`, `DEV` (what ADR-0007, `curriculum/README.md`, and the loader enforce), not `ALG`, `TEST`, `CONC`, `OPS`. The capstone is `CAP`, which the loader accepts (D-080).
 2. **One capstone row** (`CAP-KV-001`, tier `capstone`, not counted in the 50) is added so the Day 5 stream has an ID, a directory, and a package; the plan assigns the capstone's directories to the blueprint but lists no row for it. Its prerequisites are core units only.
 3. **Levels follow difficulty.** The plan speaks of foundation level broadly; here the first unit of each domain is foundation and later units are intermediate (for example `DS-HASHMAP-001`, `CC-BLOCKINGQ-001`, `NET-HTTP-001`), because the hierarchy must keep its meaning. Only stretch units are advanced.
 4. **Day 3 streams are rebalanced.** The plan gives C3 ten units on Day 3 (internals, testing, algorithms, problem solving) against four for C1 and C2. Here the three problem-solving units move to C2, giving 4, 7, and 7. Archetype F and S units remain eligible for the cheaper model.
@@ -339,7 +339,7 @@ Anything the specification names that is not in a row above is in the post-v1 ba
 
 ## 10. Open points for M1
 
-1. **Loader prefix `CAP`.** `CAP-KV-001` is rejected by `CurriculumValidator.ID` and is not in the `curriculum/README.md` table. Both need `CAP` before Day 5 (the checker prints a note until then, and an error with `--strict-loader`).
+1. **Loader prefix `CAP`.** Resolved (D-080): `CurriculumValidator.ID` accepts `CAP` and `curriculum/README.md` lists it, a test keeps the two in step, and CI runs `blueprint-check.sh --strict-loader`, which makes a prefix the loader rejects an error.
 2. **Module skeletons.** The 13 new module directories need the root `pom.xml` lines. Adding them in one commit before Day 2 keeps the streams off the root POM. Whether a module with no tests yet builds cleanly under every profile should be confirmed once, on the first skeleton.
 3. **Archetype N units** have no starter, and `lab start` and `lab verify` read `starter.mainRoot` (`Catalog.moduleDir`), so a command on an N unit needs a defined behaviour in Phase 6 (the assessment profile, G3).
 4. **Probes** (`H2-PROBE`, `SPRING-PROBE`) decide at the start of Day 4 whether `DB-SQL-001`, `DB-TXN-001`, `BE-REST-001`, and `BE-RATELIMIT-001` are built as written, in their JDK-only form, or deferred.
