@@ -266,9 +266,11 @@ class ModuleTestPlanTest {
   void theRealModulePlansMatchTheCountsMavenReportsForEachProfile() throws IOException {
     // Counts observed from real Maven runs (Review 001 evidence): reference 63, learner-verify 58,
     // learner-quick 46, learner-stress 5. The five jqwik properties (ADR-0014, tagged full) add 5 to
-    // reference and learner-verify and nothing to quick or stress: 68, 63, 46, 5.
-    assertThat(ModuleTestPlan.discover(realTests(), VerificationMode.REFERENCE_VERIFY)).hasSize(68);
-    assertThat(ModuleTestPlan.discover(realTests(), VerificationMode.LEARNER_VERIFY)).hasSize(63);
+    // reference and learner-verify and nothing to quick or stress: 68, 63, 46, 5. The exhaustive
+    // null-and-ragged-row test of DS-ARRAY-002 (gate G6, tagged full) adds one more to each of the
+    // first two: 69, 64, 46, 5.
+    assertThat(ModuleTestPlan.discover(realTests(), VerificationMode.REFERENCE_VERIFY)).hasSize(69);
+    assertThat(ModuleTestPlan.discover(realTests(), VerificationMode.LEARNER_VERIFY)).hasSize(64);
     assertThat(ModuleTestPlan.discover(realTests(), VerificationMode.LEARNER_QUICK)).hasSize(46);
     assertThat(ModuleTestPlan.discover(realTests(), VerificationMode.LEARNER_STRESS)).hasSize(5);
   }

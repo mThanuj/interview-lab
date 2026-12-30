@@ -371,6 +371,9 @@ got=0; ./lab solution --yes "$A" >"$WORK/out.txt" 2>"$WORK/err.txt" || got=$?
 [ "$got" -eq 1 ] || { cat "$WORK/out.txt" "$WORK/err.txt" >&2; fail "lab solution in strict mode: expected exit 1, got $got"; }
 if grep -q 'reference-solutions' "$WORK/out.txt"; then fail "the solution was shown in strict mode"; fi
 equals "$(progress_json "$A" hints)" "0 false" "nothing was recorded as viewed"
+# DS-ARRAY-002 has real assessment tests now (gate G6); take them out of the throwaway copy so that the
+# refusal of a unit with no automated assessment is still exercised.
+rm -rf "${MOD:?}/src/test/assessment/java/$PKG_B"
 expect "a unit with no automated assessment is refused" 1 "" ./lab assess "$B"
 grep -q 'no automated assessment' "$WORK/err.txt" || fail "the refusal does not say why"
 
