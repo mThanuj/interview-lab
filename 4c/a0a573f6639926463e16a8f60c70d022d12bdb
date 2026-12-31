@@ -1,0 +1,33 @@
+cli/lab-cli/src/test/java/com/interviewlab/lab/cli/PortalRealRepositoryTest.java
+  s_214096f92b8a31::t_8933f66846338f 39-40,43,60,113-124,127-139
+docs/curriculum/blueprint/BLUEPRINT.md
+  s_214096f92b8a31::t_de389d915cec28 90-91,94,96-107,123
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/DocChecksRealRepositoryTest.java
+  s_214096f92b8a31::t_6866727a0107e4 46-48
+tooling/lab-docs/src/test/java/com/interviewlab/lab/docs/SpoilerAuditRealRepositoryTest.java
+  s_514ffad814a35e::t_df33886c3d05da 65-68,71,73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "4ca0a573f6639926463e16a8f60c70d022d12bdb",
+  "prompts": {},
+  "sessions": {
+    "s_214096f92b8a31": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d30b7993-21c1-473a-afff-3e6d289129c0",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    },
+    "s_514ffad814a35e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fd15f544-bb67-417d-a7a2-ed51da0b0330",
+        "model": "unknown"
+      },
+      "human_author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
