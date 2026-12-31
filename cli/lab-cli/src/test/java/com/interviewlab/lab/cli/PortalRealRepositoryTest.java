@@ -35,22 +35,12 @@ import picocli.CommandLine;
  */
 class PortalRealRepositoryTest {
 
-  private static final String BLUEPRINT = "docs/curriculum/blueprint/BLUEPRINT.md";
-
   /**
-   * What the checks find in the real repository today. {@code BLUEPRINT.md} (the curriculum blueprint,
-   * for the owner's approval at milestone M1) names the 13 domain module directories it plans, in code
-   * spans, and the command {@code lab topics}. The directories are created by the module skeletons right
-   * after M1 (BLUEPRINT section 4.4), and {@code lab topics} lands on Day 2 (D-066); the spans become
-   * true then and these entries go. The same list is in {@code DocChecksRealRepositoryTest}.
+   * What the checks find in the real repository today: nothing. A finding that appears fails this test
+   * until it is fixed; nothing is pinned and no document is exempt.
    */
   private static List<String> pinned() {
-    List<String> pinned = new ArrayList<>();
-    for (int i = 0; i < 13; i++) {
-      pinned.add("MISSING_REPO_PATH " + BLUEPRINT);
-    }
-    pinned.add("UNKNOWN_COMMAND " + BLUEPRINT);
-    return pinned;
+    return List.of();
   }
 
   private static Path root;
@@ -67,7 +57,7 @@ class PortalRealRepositoryTest {
   }
 
   @Test
-  void theRealRepositoryHasExactlyThePinnedFindingsAndNoOther() throws IOException {
+  void theRealRepositoryHasNoFindings() throws IOException {
     BuildReport report = SiteBuilder.check(root, registry);
     assertThat(shown(report)).containsExactlyElementsOf(pinned());
     assertThat(report.violations()).extracting(Violation::code).doesNotContain("OBSOLETE_LEARNER_COMMAND", "DEVELOPER_PATH", "BROKEN_LINK", "SPOILER_IN_OUTPUT", "OUTPUT_DEVELOPER_PATH");
@@ -120,18 +110,33 @@ class PortalRealRepositoryTest {
   }
 
   @Test
-  void theRealCommandChecksTheRealRepositoryAndExitsWith4ListingOnlyThePinnedFindings() throws Exception {
+  void theRealCommandChecksTheRealRepositoryAndExitsWith0() throws Exception {
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     ByteArrayOutputStream err = new ByteArrayOutputStream();
-    Environment env =
-        new Environment(root, root.resolve(".lab/progress.json"), Clock.systemUTC(), new PrintStream(out, true, StandardCharsets.UTF_8), new PrintStream(err, true, StandardCharsets.UTF_8), null, null, () -> "run", Map.of());
-    int exit = Lab.execute(new String[] {"docs", "check"}, env);
-    String errors = err.toString(StandardCharsets.UTF_8);
-    assertThat(exit).as(errors + out.toString(StandardCharsets.UTF_8)).isEqualTo(4);
-    // 14 findings, sorted by file and code: the ten listed are the 13 missing paths' first ten, and four are counted
-    assertThat(errors).contains("14 problems").contains("MISSING_REPO_PATH").contains(BLUEPRINT).contains("... and 4 more").doesNotContain("OBSOLETE_LEARNER_COMMAND");
-    assertThat(errors.lines().filter(l -> l.startsWith("  MISSING_REPO_PATH ")).count()).isEqualTo(10);
-    assertThat(out.toString(StandardCharsets.UTF_8)).doesNotContain("the documentation checks pass");
+    int exit = Lab.execute(new String[] {"docs", "check"}, environment(out, err));
+    assertThat(exit).as(err.toString(StandardCharsets.UTF_8) + out.toString(StandardCharsets.UTF_8)).isZero();
+    assertThat(out.toString(StandardCharsets.UTF_8)).contains("the documentation checks pass").contains("nothing was written");
+    assertThat(err.toString(StandardCharsets.UTF_8)).isEmpty();
+  }
+
+  @Test
+  void theRealCommandBuildsThePortalOfTheRealRepositoryIntoATemporaryDirectory(@org.junit.jupiter.api.io.TempDir Path temp) throws Exception {
+    Path portal = temp.resolve("portal");
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    ByteArrayOutputStream err = new ByteArrayOutputStream();
+    int exit = Lab.execute(new String[] {"docs", "build", "--out", portal.toString()}, environment(out, err));
+    assertThat(exit).as(err.toString(StandardCharsets.UTF_8) + out.toString(StandardCharsets.UTF_8)).isZero();
+    assertThat(out.toString(StandardCharsets.UTF_8)).contains("built the portal").contains("index.html");
+    assertThat(portal.resolve("index.html")).isRegularFile();
+    try (java.util.stream.Stream<Path> files = Files.walk(portal)) {
+      List<String> written = files.filter(Files::isRegularFile).map(f -> portal.relativize(f).toString().replace('\\', '/')).toList();
+      assertThat(written).noneMatch(f -> f.contains("/hints/") || f.startsWith("hints/"));
+      assertThat(written).anyMatch(f -> f.startsWith("assets/") && f.endsWith("search.js"));
+    }
+  }
+
+  private static Environment environment(ByteArrayOutputStream out, ByteArrayOutputStream err) {
+    return new Environment(root, root.resolve(".lab/progress.json"), Clock.systemUTC(), new PrintStream(out, true, StandardCharsets.UTF_8), new PrintStream(err, true, StandardCharsets.UTF_8), null, null, () -> "run", Map.of());
   }
 
   private static List<String> trackedFiles() throws Exception {

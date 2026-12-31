@@ -87,22 +87,24 @@ with every hyphen in a name replaced by an underscore. `DS-ARRAY-002` is `com.in
 
 One Maven module per domain, named by the domain directory as `modules/020-data-structures` is, with the artifact id equal to the domain name and the base package `com.interviewlab.` plus the domain name without hyphens:
 
+A module directory is written in code format only where it exists today. The others are planned and written as plain text until their module skeletons are created, right after milestone M1.
+
 | Module directory | Artifact | Base package | Exists |
 |---|---|---|---|
-| `modules/010-java-fundamentals` | `java-fundamentals` | `com.interviewlab.javafundamentals` | no |
+| modules/010-java-fundamentals | `java-fundamentals` | `com.interviewlab.javafundamentals` | no |
 | `modules/020-data-structures` | `data-structures` | `com.interviewlab.datastructures` | yes |
-| `modules/030-algorithms` | `algorithms` | `com.interviewlab.algorithms` | no |
-| `modules/040-problem-solving` | `problem-solving` | `com.interviewlab.problemsolving` | no |
-| `modules/050-java-internals` | `java-internals` | `com.interviewlab.javainternals` | no |
-| `modules/060-testing` | `testing` | `com.interviewlab.testing` | no |
-| `modules/070-concurrency` | `concurrency` | `com.interviewlab.concurrency` | no |
-| `modules/080-low-level-design` | `low-level-design` | `com.interviewlab.lowleveldesign` | no |
-| `modules/090-databases` | `databases` | `com.interviewlab.databases` | no |
-| `modules/100-networking` | `networking` | `com.interviewlab.networking` | no |
-| `modules/110-high-level-design` | `high-level-design` | `com.interviewlab.highleveldesign` | no |
-| `modules/120-distributed-systems` | `distributed-systems` | `com.interviewlab.distributedsystems` | no |
-| `modules/130-backend-engineering` | `backend-engineering` | `com.interviewlab.backendengineering` | no |
-| `modules/140-devops` | `devops` | `com.interviewlab.devops` | no |
+| modules/030-algorithms | `algorithms` | `com.interviewlab.algorithms` | no |
+| modules/040-problem-solving | `problem-solving` | `com.interviewlab.problemsolving` | no |
+| modules/050-java-internals | `java-internals` | `com.interviewlab.javainternals` | no |
+| modules/060-testing | `testing` | `com.interviewlab.testing` | no |
+| modules/070-concurrency | `concurrency` | `com.interviewlab.concurrency` | no |
+| modules/080-low-level-design | `low-level-design` | `com.interviewlab.lowleveldesign` | no |
+| modules/090-databases | `databases` | `com.interviewlab.databases` | no |
+| modules/100-networking | `networking` | `com.interviewlab.networking` | no |
+| modules/110-high-level-design | `high-level-design` | `com.interviewlab.highleveldesign` | no |
+| modules/120-distributed-systems | `distributed-systems` | `com.interviewlab.distributedsystems` | no |
+| modules/130-backend-engineering | `backend-engineering` | `com.interviewlab.backendengineering` | no |
+| modules/140-devops | `devops` | `com.interviewlab.devops` | no |
 
 Creating a module is the content stream's job, from `modules/020-data-structures/pom.xml`: change `artifactId`, `name`, `description`, and `reference.sourceDirectory`, and keep the stamping properties and the per-profile build directories (`AGENTS.md`). Add `reference-solutions/<module>/src/main/java` and `negative-controls/`. The one edit outside the stream's own directories is the `<module>` line in the root `pom.xml`, which WS-0 owns; so that five streams do not edit it at once, the integrator adds all 13 lines in one commit before Day 2 (section 10).
 
@@ -118,7 +120,7 @@ Competencies are the loader's vocabulary. The effort is what the learner is told
 
 Both modes read metadata; neither duplicates an implementation (specification 5.3).
 
-- **Topic mode.** A unit's `domain` and `topic` come from its directories and its `unit.yaml`. The units of a topic, in order, are the units whose directories share that topic directory, sorted by the prefixes. `lab topics <domain>` (Phase 6) lists them. The Java for a topic lives in that topic's package, once.
+- **Topic mode.** A unit's `domain` and `topic` come from its directories and its `unit.yaml`. The units of a topic, in order, are the units whose directories share that topic directory, sorted by the prefixes. A topics command that lists them is planned for Phase 6. The Java for a topic lives in that topic's package, once.
 - **Pattern mode.** The `patterns` field of `unit.yaml` lists tags from `vocabulary.tsv` (`two pointers`, `sliding window`, `prefix sums`, `fast and slow pointers`, `binary search`, `monotonic stack`, `overlapping intervals`, `heap`, `bfs`, `dfs`, `union find`, `backtracking`, `dynamic programming`, `mixed`). A pattern group is every unit carrying a tag, across domains: `sliding window` lists the problem-solving unit; `bfs` and `dfs` list the algorithms unit; `prefix sums` lists `DS-ARRAY-002`. The tag goes on a unit whose exercise is solving problems with the pattern, not on a data-structure unit that merely builds the supporting structure. Problem-solving units must carry at least one tag (`PATTERN_REQUIRED`).
 - Mixed practice and interview mode, the other two modes of 5.3, are in the post-v1 backlog; the `mixed` tag and the stretch unit `PS-MIXED-001` are the first step.
 

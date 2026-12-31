@@ -62,11 +62,15 @@ class SpoilerAuditRealRepositoryTest {
     Set<String> overlayFiles =
         tracked.files().stream().filter(p -> p.startsWith("reference-solutions/") && p.contains("/src/main/java/")).collect(Collectors.toCollection(TreeSet::new));
     assertThat(overlayFiles).hasSizeGreaterThanOrEqualTo(2);
+    // the assessment answer keys (D-064), found by their path alone like the others
+    Set<String> answerKeyFiles =
+        tracked.files().stream().filter(p -> p.startsWith("reference-solutions/") && p.contains("/assessments/")).collect(Collectors.toCollection(TreeSet::new));
+    assertThat(answerKeyFiles).hasSizeGreaterThanOrEqualTo(2);
 
     Set<String> origins = collected.secrets().stream().map(SpoilerAuditRealRepositoryTest::originFile).collect(Collectors.toCollection(TreeSet::new));
-    assertThat(origins).containsAll(hintFiles).containsAll(overlayFiles);
+    assertThat(origins).containsAll(hintFiles).containsAll(overlayFiles).containsAll(answerKeyFiles);
     assertThat(origins).noneMatch(o -> o.contains("_templates") || o.contains("negative-controls"));
-    assertThat(origins).allMatch(o -> hintFiles.contains(o) || overlayFiles.contains(o));
+    assertThat(origins).allMatch(o -> hintFiles.contains(o) || overlayFiles.contains(o) || answerKeyFiles.contains(o));
   }
 
   @Test

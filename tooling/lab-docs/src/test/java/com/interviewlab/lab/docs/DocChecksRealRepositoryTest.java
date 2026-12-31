@@ -43,16 +43,9 @@ class DocChecksRealRepositoryTest {
   private static final List<String> CURRENT_FINDINGS = findings();
 
   private static List<String> findings() {
-    List<String> all = new java.util.ArrayList<>();
-    // The blueprint (WS-3) names the 13 domain module directories it plans (BLUEPRINT.md lines 92 to 105) in code
-    // spans. They become real when the module skeletons are created right after milestone M1 (BLUEPRINT section 4.4),
-    // and the 13 entries go then.
-    for (int i = 0; i < 13; i++) {
-      all.add("MISSING_REPO_PATH docs/curriculum/blueprint/BLUEPRINT.md");
-    }
-    // The blueprint names `lab topics <domain>`, a command that lands on Day 2 (D-066); the entry goes then.
-    all.add("UNKNOWN_COMMAND docs/curriculum/blueprint/BLUEPRINT.md");
-    return List.copyOf(all);
+    // None: the repository's documentation passes every check. The blueprint's planned module directories are
+    // written as plain text until their skeletons exist, and its mention of a topics command is prose.
+    return List.of();
   }
 
   @Test
